@@ -274,9 +274,13 @@ fun MiuixRowIcon(@DrawableRes id: Int) {
     )
 }
 
+/** A longer value without spaces gets a line of its own in [MiuixInfoLine]. */
+private const val INLINE_VALUE_LENGTH = 20
+
 /**
  * A label / value line; [valueColor] null uses the summary color, or the primary color when the
- * value can be tapped.
+ * line can be tapped. A long value without spaces, such as an EID, goes below the label, where it
+ * fits on one line at the usual font sizes; if it still wraps, it does so after a group of four.
  */
 @Composable
 fun MiuixInfoLine(
@@ -284,39 +288,57 @@ fun MiuixInfoLine(
     value: String,
     valueColor: Color? = null,
     mono: Boolean = false,
-    onValueClickLabel: String? = null,
-    onValueClick: (() -> Unit)? = null,
+    onClickLabel: String? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = MiuixTheme.colorScheme
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val below = mono && value.length > INLINE_VALUE_LENGTH && ' ' !in value
+    // The whole line reacts, because the value moves when it changes between short and long
+    val modifier = Modifier
+        .fillMaxWidth()
+        .then(
+            if (onClick == null) Modifier else Modifier.clickable(
+                interactionSource = null,
+                indication = null,
+                onClickLabel = onClickLabel,
+                onClick = onClick,
+            ),
+        )
+        .padding(horizontal = 16.dp, vertical = 12.dp)
+
+    @Composable
+    fun Label() {
         Text(
             text = label,
             modifier = Modifier.padding(end = 16.dp),
             color = colors.onSurface,
             fontSize = 15.sp,
         )
+    }
+
+    @Composable
+    fun Value(valueModifier: Modifier) {
         Text(
-            text = value,
-            modifier = Modifier
-                .weight(1f)
-                .then(
-                    if (onValueClick == null) Modifier else Modifier.clickable(
-                        interactionSource = null,
-                        indication = null,
-                        onClickLabel = onValueClickLabel,
-                        onClick = onValueClick,
-                    ),
-                ),
-            color = valueColor ?: if (onValueClick != null) colors.primary else colors.onSurfaceVariantSummary,
+            // Zero-width spaces are the only places where a long value may wrap
+            text = if (below) value.chunked(4).joinToString("\u200B") else value,
+            modifier = valueModifier,
+            color = valueColor ?: if (onClick != null) colors.primary else colors.onSurfaceVariantSummary,
             fontSize = 14.sp,
             fontFamily = if (mono) FontFamily.Monospace else null,
-            textAlign = TextAlign.End,
+            textAlign = if (below) TextAlign.Start else TextAlign.End,
         )
+    }
+
+    if (below) {
+        Column(modifier = modifier) {
+            Label()
+            Value(Modifier.fillMaxWidth().padding(top = 4.dp))
+        }
+    } else {
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+            Label()
+            Value(Modifier.weight(1f))
+        }
     }
 }
 

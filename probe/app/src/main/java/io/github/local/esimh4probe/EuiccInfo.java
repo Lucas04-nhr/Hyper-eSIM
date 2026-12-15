@@ -74,9 +74,11 @@ final class EuiccInfo {
         return se0 != null && se1 != null && !se0.eid.equals(se1.eid);
     }
 
-    /** The EID without its middle part, which identifies the card. */
-    static String maskEid(String eid) {
-        return eid.length() <= 12 ? eid : eid.substring(0, 8) + "••••" + eid.substring(eid.length() - 4);
+    /** An EID, AID or serial number without its middle part; at least half of it is hidden. */
+    static String mask(String value) {
+        int length = value.length();
+        return value.substring(0, Math.min(8, length / 4)) + "••••"
+                + value.substring(length - Math.min(4, length / 4));
     }
 
     /** Reads everything over an open ISD-R channel; only EUICCInfo2 is required to work. */

@@ -88,8 +88,8 @@ fun setInfoPageContent(activity: InfoPageActivity, state: InfoPageState) {
                                     value = line.value,
                                     valueColor = line.ok?.let { if (it) ok else bad },
                                     mono = line.mono,
-                                    onValueClickLabel = line.tapLabel,
-                                    onValueClick = line.onValueTap?.let { onTap ->
+                                    onClickLabel = line.tapLabel,
+                                    onClick = line.onTap?.let { onTap ->
                                         {
                                             haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                                             onTap.run()

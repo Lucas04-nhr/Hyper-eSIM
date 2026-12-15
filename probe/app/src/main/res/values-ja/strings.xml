@@ -298,8 +298,8 @@
     <string name="euicc_free_ram">空きメモリ</string>
     <string name="euicc_isdr">ISD-R AID</string>
     <string name="euicc_section_eid">EID</string>
-    <string name="euicc_eid_show">EID をすべて表示</string>
-    <string name="euicc_eid_hide">EID を隠す</string>
+    <string name="euicc_value_show">すべて表示</string>
+    <string name="euicc_value_hide">隠す</string>
     <string name="euicc_se_in_use">%1$s（使用中）</string>
     <string name="euicc_section_estk">eSTK.me</string>
     <string name="estk_sku">モデル（SKU）</string>

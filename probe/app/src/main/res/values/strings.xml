@@ -298,8 +298,8 @@
     <string name="euicc_free_ram">Free memory</string>
     <string name="euicc_isdr">ISD-R AID</string>
     <string name="euicc_section_eid">EID</string>
-    <string name="euicc_eid_show">Show full EID</string>
-    <string name="euicc_eid_hide">Hide EID</string>
+    <string name="euicc_value_show">Show in full</string>
+    <string name="euicc_value_hide">Hide</string>
     <string name="euicc_se_in_use">%1$s (in use)</string>
     <string name="euicc_section_estk">eSTK.me</string>
     <string name="estk_sku">Model (SKU)</string>

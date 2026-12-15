@@ -13,14 +13,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Details of the eUICC in SIM2 and its pending notifications, read through the LPA process
- * (see {@link LpaHooks}). For eSTK.me cards it adds the product details ({@link EstkInfo}). The EIDs
- * are masked until the user taps them; they are not stored or logged. It never receives an ICCID.
+ * (see {@link LpaHooks}). For eSTK.me cards it adds the product details ({@link EstkInfo}). The EIDs,
+ * the AID and the serial number are masked until the user taps them, and the page does not store or
+ * log them. It never receives an ICCID.
  */
 public final class EuiccInfoActivity extends InfoPageActivity {
-    /** The last answer, to show or hide the EIDs without reading the card again. */
+    /** The last answer, to show or hide values without reading the card again. */
     private volatile Bundle lastAnswer;
-    /** The EIDs that the user tapped to see in full. */
-    private final Set<String> shownEids = ConcurrentHashMap.newKeySet();
+    /** The EIDs, AIDs and serial numbers that the user tapped to see in full. */
+    private final Set<String> shownValues = ConcurrentHashMap.newKeySet();
 
     @Override
     String pageTitle() {
@@ -52,14 +53,14 @@ public final class EuiccInfoActivity extends InfoPageActivity {
             addSize(card, R.string.euicc_free_storage, info.freeNonVolatile);
             addSize(card, R.string.euicc_free_ram, info.freeVolatile);
         }
-        addText(card, R.string.euicc_isdr, answer.getString(EuiccInfoIpc.KEY_ISDR_AID));
+        addMasked(card, R.string.euicc_isdr, answer.getString(EuiccInfoIpc.KEY_ISDR_AID));
 
         if (info.hasTwoSes()) {
             out.add(se(SeOptions.name(IsdrAid.PREF_SE0), info.se0, info.eid));
             out.add(se(SeOptions.name(IsdrAid.PREF_SE1), info.se1, info.eid));
         } else if (info.eid != null) {
             Section eid = new Section(getString(R.string.euicc_section_eid));
-            addEid(eid, info.eid);
+            addMasked(eid, R.string.euicc_section_eid, info.eid);
             out.add(eid);
         }
         if (info.estk != null) out.add(estk(info.estk));
@@ -79,16 +80,20 @@ public final class EuiccInfoActivity extends InfoPageActivity {
         Section section = new Section(se.eid.equals(eidInUse) ? getString(R.string.euicc_se_in_use, name) : name);
         addSize(section, R.string.euicc_free_storage, se.freeNonVolatile);
         addSize(section, R.string.euicc_free_ram, se.freeVolatile);
-        addEid(section, se.eid);
+        addMasked(section, R.string.euicc_section_eid, se.eid);
         return section;
     }
 
-    /** Adds the EID; tapping it shows or hides its middle part. */
-    private void addEid(Section section, String eid) {
-        boolean shown = shownEids.contains(eid);
-        section.tappableLine(getString(R.string.euicc_section_eid), shown ? eid : EuiccInfo.maskEid(eid), true,
-                getString(shown ? R.string.euicc_eid_hide : R.string.euicc_eid_show), () -> {
-                    if (!shownEids.remove(eid)) shownEids.add(eid);
+    /** Adds a value that identifies the card; tapping it shows or hides its middle part. */
+    private void addMasked(Section section, int label, String value) {
+        if (value == null) {
+            addText(section, label, null);
+            return;
+        }
+        boolean shown = shownValues.contains(value);
+        section.tappableLine(getString(label), shown ? value : EuiccInfo.mask(value), true,
+                getString(shown ? R.string.euicc_value_hide : R.string.euicc_value_show), () -> {
+                    if (!shownValues.remove(value)) shownValues.add(value);
                     show(sections(lastAnswer));
                 });
     }
@@ -96,7 +101,7 @@ public final class EuiccInfoActivity extends InfoPageActivity {
     private Section estk(EstkInfo info) {
         Section section = new Section(getString(R.string.euicc_section_estk));
         addKnown(section, R.string.estk_sku, info.sku);
-        addKnown(section, R.string.estk_serial, info.serial);
+        if (info.serial != null) addMasked(section, R.string.estk_serial, info.serial);
         addKnown(section, R.string.estk_bootloader, info.bootloader);
         addKnown(section, R.string.euicc_firmware, info.firmware);
         addKnown(section, R.string.estk_language, info.language);

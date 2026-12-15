@@ -298,8 +298,8 @@
     <string name="euicc_free_ram">剩餘記憶體</string>
     <string name="euicc_isdr">ISD-R AID</string>
     <string name="euicc_section_eid">EID</string>
-    <string name="euicc_eid_show">顯示完整 EID</string>
-    <string name="euicc_eid_hide">隱藏 EID</string>
+    <string name="euicc_value_show">顯示完整內容</string>
+    <string name="euicc_value_hide">隱藏</string>
     <string name="euicc_se_in_use">%1$s（使用中）</string>
     <string name="euicc_section_estk">eSTK.me</string>
     <string name="estk_sku">型號（SKU）</string>

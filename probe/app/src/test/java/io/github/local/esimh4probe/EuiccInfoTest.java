@@ -67,8 +67,10 @@ public class EuiccInfoTest {
     }
 
     @Test
-    public void masksTheMiddleOfTheEid() {
-        assertEquals("89044045••••0012", EuiccInfo.maskEid("89044045000000000000000000000012"));
+    public void masksTheMiddleOfAValue() {
+        assertEquals("89044045••••0012", EuiccInfo.mask("89044045000000000000000000000012"));
+        assertEquals("12••••90", EuiccInfo.mask("1234567890"));
+        assertEquals("••••", EuiccInfo.mask("123"));
     }
 
     @Test
