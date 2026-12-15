@@ -32,14 +32,14 @@ import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
 
-/** What an [InfoPageActivity] shows in the Miuix style; the activity writes it on the UI thread. */
+/** What an [InfoPageActivity] shows; the activity writes it on the UI thread. */
 class InfoPageState {
     /** Null until the page has been read for the first time. */
     var sections by mutableStateOf<List<InfoPageActivity.Section>?>(null)
     var refreshing by mutableStateOf(false)
 }
 
-/** The Miuix style of every [InfoPageActivity], with Miuix's pull to refresh. */
+/** The page of every [InfoPageActivity], with Miuix's pull to refresh. */
 fun setInfoPageContent(activity: InfoPageActivity, state: InfoPageState) {
     activity.setContent {
         val controller = remember {

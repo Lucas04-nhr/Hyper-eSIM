@@ -64,24 +64,15 @@
     <string name="info_lpa">Xiaomi LPA</string>
     <string name="row_master">eSIM bridge</string>
     <string name="row_device_status">Status</string>
-    <string name="row_device_status_summary">Device info, LPA mount and eUICC service</string>
     <string name="row_master_on">On</string>
     <string name="row_master_off">Off</string>
     <string name="row_system_esim">System eSIM</string>
-    <string name="row_system_esim_summary">Syncs with the eSIM switch in mobile network settings</string>
     <string name="row_carrier_bridge">Carrier app installs</string>
-    <string name="row_carrier_bridge_summary">Let carrier and roaming apps open the install dialog</string>
     <string name="row_lpa_uri">Open LPA:// links</string>
-    <string name="row_lpa_uri_summary">Open activation links in the Xiaomi installer</string>
     <string name="row_rewrite_text">Fix eSIM text in Settings</string>
-    <string name="row_rewrite_text_summary">Replace the \"Replace SIM 2\" hint in mobile network settings</string>
     <string name="row_umount_guard">Keep LPA after umount</string>
-    <string name="row_umount_guard_summary">Keep a copy in /data/app so apps unmounted by SukiSU or KernelSU can still install</string>
     <string name="row_estk_se1">Use SE1 for eSTK.me</string>
-    <string name="row_estk_se1_summary">Off uses SE0 (standard ISD-R)</string>
     <string name="row_tester">Show Test Tab</string>
-    <string name="row_tester_summary">Mock eSIM install checks in the bottom bar</string>
-    <string name="row_theme_summary">Style, dark mode, bottom bar, background</string>
     <string name="esim_sub_module_off">Turn on the bridge first</string>
     <string name="esim_sub_on">On · synced with system settings</string>
     <string name="esim_sub_off">Off · tap to turn on the eSIM in slot 2</string>
@@ -100,10 +91,6 @@
     <string name="se1_sub_off">Using SE0 (standard ISD-R)</string>
     <string name="tester_sub_on">Shown in the bottom bar</string>
     <string name="tester_sub_off">Hidden</string>
-    <string name="hint_need_esim_card">Needs the bridge on and a physical eSIM in slot 2</string>
-    <string name="hint_need_hook">Needs the bridge on and an active telephony hook</string>
-    <string name="hint_need_mount">Available after the LPA is mounted</string>
-    <string name="hint_need_master">Turn on the eSIM bridge first</string>
     <string name="snack_refreshed">Status refreshed</string>
     <string name="snack_mobile_network_failed">Could not open mobile network settings</string>
     <string name="snack_enable_master_first">Turn on the eSIM bridge in Settings first</string>
@@ -159,7 +146,6 @@
     <!-- About (bottom of the settings page) -->
     <string name="section_about">About</string>
     <string name="section_authors">Authors</string>
-    <string name="about_version">Version</string>
     <string name="about_commit">Commit</string>
     <string name="about_license_value">GNU GPL v3.0</string>
     <string name="licenses_title">Open Source Licenses</string>
@@ -291,9 +277,7 @@
     <string name="dialog_root_timeout_title">No answer in time</string>
     <string name="dialog_root_timeout_message">The script did not finish within 60 seconds. It may still be running. Wait a moment, then pull down on the home page to check the status.</string>
     <string name="row_euicc_info">eSIM card details</string>
-    <string name="row_euicc_info_summary">Free space, firmware, servers and pending notifications</string>
     <string name="row_troubleshoot">Troubleshooting</string>
-    <string name="row_troubleshoot_summary">Check each step and export logs</string>
     <string name="qs_unavailable">Unavailable</string>
     <string name="info_reading">Reading…</string>
     <string name="euicc_section_card">Card</string>

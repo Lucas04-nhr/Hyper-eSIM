@@ -21,8 +21,8 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     `SimTextRewriter`, `Troubleshooting`: logic without Android imports, covered by the JVM unit tests in
     `probe/app/src/test`. Keep them free of Android imports and update the tests with them.
   - `CardTypeGuard.java`: fail-closed ISD-R detection and switch-state cache.
-  - `MainActivity.java` (Material 3) and `MainScreen.kt` (Miuix Compose) render the same pages;
-    `DashboardModel.java` / `MainUiState.kt` hold the state both layouts share.
+  - `MainActivity.java` holds the logic of the main screen and `MainScreen.kt` its Compose pages;
+    `DashboardModel.java` / `MainUiState.kt` hold the state they show.
   - `TesterPage.java`: the "Test" tab (simulated carrier provisioning).
   - `Onboarding.java`: first-run pages and the legal and privacy statement, shown by
     `OnboardingActivity` (first launch) and `LegalActivity` (About page). Keep the statement true:
@@ -30,11 +30,10 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     `STATEMENT_VERSION` when users have to agree again. Agreeing needs scrolling to the end and
     typing the code (`AgreementCode`) shown between the network and permissions sections; the About
     page shows the statement without the code.
-  - Secondary pages come in pairs: `*Activity.java` plus a Compose `*Screen.kt` for Miuix.
-    Read-only information pages extend `InfoPageActivity`, which renders both styles
-    (`InfoPageScreen.kt` for Miuix).
+  - Secondary pages come in pairs: `*Activity.java` plus a Compose `*Screen.kt`.
+    Read-only information pages extend `InfoPageActivity`, shown by `InfoPageScreen.kt`.
 - `probe/ui`: shared UI module (`io.github.local.esimh4ui`): theme config, glass and background
-  effects, bottom bar, pager, press feedback, language setting, `MiuixKit.kt`.
+  effects, bottom bar, language setting, the message dialog (`UiKit.java`), `MiuixKit.kt`.
 - `module_src/`: shell scripts and configuration of the flashable module. CI runs ShellCheck on them.
 - `build_module.py`: packages the flashable module from `module_src/` (ships the arm64-v8a APK of the ABI split).
 - `finalize_release.py`: checks the outputs and writes SHA-256 sums.
@@ -87,10 +86,10 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 
 ## UI conventions
 
-The app has two UI styles that the user can switch between: Material 3 and Miuix.
+The app has one UI style, Miuix. Material 3 support was removed; do not add it back.
 
-- **Miuix means Compose everywhere.** Every page shown in the Miuix style must be written in
-  Compose with Miuix components, not with Views.
+- **Compose everywhere.** Every page must be written in Compose with Miuix components, not with
+  Views.
 - Reference implementations for the Miuix look: SukiSU Ultra's Miuix theme and the
   `compose-miuix-ui/miuix` example app. Match them for progressive background blur, glass and
   floating-glass top bars, buttons whose background fades in on scroll, the floating liquid-glass
@@ -103,8 +102,7 @@ The app has two UI styles that the user can switch between: Material 3 and Miuix
 - Use system `Toast` for all messages, not custom snackbars.
 - Tappable cards use the Miuix press-feedback tilt with haptic feedback.
 - Settings sliders show a value indicator and the theme's colors.
-- Page state is shared between the Material and Miuix layouts. Add new state to the shared model,
-  not to one layout.
+- Keep page state in the model classes (`DashboardModel`, `MainUiState`), not in the composables.
 - When the mock app is disabled, hide the "mock install" button on the home page.
 - Launcher icon: themed monochrome foreground only (no legacy icons), kept inside the adaptive
   icon safe zone so that launchers with strong masks do not crop it.

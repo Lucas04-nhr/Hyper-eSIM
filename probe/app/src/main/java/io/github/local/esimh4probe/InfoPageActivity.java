@@ -6,13 +6,7 @@ package io.github.local.esimh4probe;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
-import android.util.TypedValue;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
-import io.github.local.esimh4ui.RefreshScrollView;
-import io.github.local.esimh4ui.Scaffold;
 import io.github.local.esimh4ui.ThemedActivity;
 import io.github.local.esimh4ui.UiKit;
 import java.util.ArrayList;
@@ -20,8 +14,8 @@ import java.util.List;
 
 /**
  * A secondary page made of titled cards with label / value lines, notes and buttons. A subclass
- * supplies {@link #load}; pull down, or come back to the page, to read again. The Miuix style
- * shows the Compose page ({@code InfoPageScreen.kt}), the Material 3 style the View page below.
+ * supplies {@link #load}; pull down, or come back to the page, to read again. The page
+ * itself is in {@code InfoPageScreen.kt}.
  */
 public abstract class InfoPageActivity extends ThemedActivity {
     /** Reading is often instant; keep the pull indicator visible this long so the pull registers. */
@@ -82,11 +76,8 @@ public abstract class InfoPageActivity extends ThemedActivity {
         }
     }
 
-    /** Miuix style: what the Compose page shows; null in the Material 3 style. */
-    private InfoPageState composeState;
-    private Scaffold scaffold;
-    private RefreshScrollView page;
-    private LinearLayout content;
+    /** What the Compose page shows. */
+    private final InfoPageState composeState = new InfoPageState();
     private boolean loading;
     private boolean loadAgain;
 
@@ -103,21 +94,8 @@ public abstract class InfoPageActivity extends ThemedActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (UiKit.isMiuix()) {
-            composeState = new InfoPageState();
-            UiKit.applyEdgeToEdge(this, palette);
-            InfoPageScreen.setInfoPageContent(this, composeState);
-            return;
-        }
-        String title = pageTitle();
-        scaffold = new Scaffold(this, palette, title, null, true);
-        content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        addNote(content, getString(R.string.info_reading), 18);
-        page = scaffold.addPage(content, io.github.local.esimh4ui.R.id.ui_page_1, title);
-        page.setOnRefreshListener(() -> refresh(true));
-        setContentView(scaffold.root);
         UiKit.applyEdgeToEdge(this, palette);
+        InfoPageScreen.setInfoPageContent(this, composeState);
         // onResume reads the values.
     }
 
@@ -127,15 +105,9 @@ public abstract class InfoPageActivity extends ThemedActivity {
         if (!isThemeRecreating()) refresh(false);
     }
 
-    @Override
-    protected void onDestroy() {
-        if (scaffold != null) scaffold.release();
-        super.onDestroy();
-    }
-
     /** Reads the page again; {@code pulled} shows the pull-to-refresh indicator meanwhile. */
     void refresh(boolean pulled) {
-        if (pulled) setRefreshing(true);
+        if (pulled) composeState.setRefreshing(true);
         if (loading) {
             loadAgain = true;
             return;
@@ -153,7 +125,7 @@ public abstract class InfoPageActivity extends ThemedActivity {
             runOnUiThread(() -> {
                 loading = false;
                 if (isFinishing() || isDestroyed()) return;
-                if (result != null) show(result);
+                if (result != null) composeState.setSections(result);
                 if (loadAgain) {
                     loadAgain = false;
                     refresh(false);
@@ -161,7 +133,7 @@ public abstract class InfoPageActivity extends ThemedActivity {
                 }
                 long left = MIN_REFRESH_MS - (SystemClock.elapsedRealtime() - started);
                 getWindow().getDecorView().postDelayed(() -> {
-                    if (!loading) setRefreshing(false);
+                    if (!loading) composeState.setRefreshing(false);
                 }, Math.max(0L, left));
             });
         }, "EsimH4-InfoPage").start();
@@ -174,47 +146,5 @@ public abstract class InfoPageActivity extends ThemedActivity {
 
     void toast(int text) {
         Toast.makeText(getApplicationContext(), text, Toast.LENGTH_LONG).show();
-    }
-
-    private void setRefreshing(boolean refreshing) {
-        if (composeState != null) composeState.setRefreshing(refreshing);
-        if (page != null) page.setRefreshing(refreshing);
-    }
-
-    private void show(List<Section> sections) {
-        if (composeState != null) {
-            composeState.setSections(sections);
-            return;
-        }
-        content.removeAllViews();
-        for (Section section : sections) {
-            content.addView(UiKit.createSectionHeader(this, palette, section.title));
-            LinearLayout card = UiKit.createCard(this, palette);
-            if (section.note != null) addNote(card, section.note, 0);
-            for (Line line : section.lines) {
-                TextView value = UiKit.addInfoLine(this, palette, card, line.label, line.value, line.mono);
-                if (line.ok != null && !line.ok) value.setTextColor(palette.error);
-            }
-            for (Action action : section.actions) {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (card.getChildCount() > 0) lp.topMargin = UiKit.dp(this, 12);
-                card.addView(UiKit.createActionButton(
-                        this, palette, UiKit.ButtonStyle.TONAL, 0, action.label, 44, action.onClick), lp);
-            }
-            content.addView(card);
-        }
-    }
-
-    private void addNote(LinearLayout parent, String text, int topMarginDp) {
-        TextView note = new TextView(this);
-        note.setText(text);
-        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        note.setLineSpacing(UiKit.dpf(this, 2.5f), 1.0f);
-        note.setTextColor(palette.onSurfaceVariant);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = UiKit.dp(this, topMarginDp);
-        parent.addView(note, lp);
     }
 }

@@ -22,8 +22,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,7 +39,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
@@ -80,11 +77,10 @@ import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /**
- * Shows the Miuix theme page, written with the Miuix Compose components. [ThemeActivity] calls
- * this in the Miuix style; the Material 3 style still uses the View page.
+ * Shows the theme page, written with the Miuix Compose components. [ThemeActivity] calls this.
  *
  * The page reads the settings as state, so it follows every change without being recreated.
- * Language and interface style changes restart the UI task through the launcher splash.
+ * Language changes restart the UI task through the launcher splash.
  * The platform recreates it when the effective dark mode changes.
  */
 fun setThemeContent(activity: ThemeActivity, showLanguage: Boolean) {
@@ -119,7 +115,6 @@ fun ThemePage(
 ) {
     val colors = MiuixTheme.colorScheme
     val scope = rememberCoroutineScope()
-    var appearanceTapCount by rememberSaveable { mutableIntStateOf(0) }
 
     var miuixVersion by remember { mutableIntStateOf(ThemeConfig.miuixVersion) }
     var barGlass by remember { mutableStateOf(ThemeConfig.barGlass) }
@@ -259,42 +254,10 @@ fun ThemePage(
                 ),
             ) {
                 item(key = "appearanceTitle") {
-                    SmallTitle(
-                        text = stringResource(R.string.theme_section_appearance),
-                        modifier = Modifier.clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) {
-                            if (appearanceTapCount < 7) appearanceTapCount++
-                        },
-                    )
+                    SmallTitle(text = stringResource(R.string.theme_section_appearance))
                 }
                 item(key = "appearance") {
                     SettingsCard(cardColor) {
-                        AnimatedVisibility(
-                            visible = appearanceTapCount >= 7,
-                            enter = expandVertically(tween(250)) + fadeIn(tween(250)),
-                            exit = shrinkVertically(tween(250)) + fadeOut(tween(200)),
-                        ) {
-                        VersionedDropdownPreference(
-                            title = stringResource(R.string.theme_style),
-                            summary = stringResource(R.string.theme_style_summary),
-                            items = listOf(
-                                stringResource(R.string.theme_style_miuix),
-                                stringResource(R.string.theme_style_material3),
-                            ),
-                            selectedIndex = if (UiKit.isMiuix()) 0 else 1,
-                            backdrop = backdrop,
-                            startAction = { RowIcon(R.drawable.ic_style_24) },
-                            onSelectedIndexChange = {
-                                if (it == 0) {
-                                    ThemeConfig.setStyle(activity, UiKit.Style.MIUIX)
-                                } else {
-                                    ThemeConfig.setStyle(activity, UiKit.Style.MATERIAL3)
-                                }
-                            },
-                        )
-                        }
                         VersionedDropdownPreference(
                             title = stringResource(R.string.theme_night),
                             items = listOf(

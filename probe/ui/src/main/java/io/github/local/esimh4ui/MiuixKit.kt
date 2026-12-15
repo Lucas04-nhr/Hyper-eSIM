@@ -304,7 +304,7 @@ fun MiuixInfoLine(label: String, value: String, valueColor: Color? = null, mono:
 enum class StatusMode { LOADING, OK, ERROR }
 
 /**
- * The SukiSU-style status card (the Compose twin of [StatusBanner] in the Miuix style): green
+ * The SukiSU-style status card of the home page: green
  * with a check mark and tags when working, a plain card with a red hint and an optional
  * action otherwise.
  */
@@ -314,7 +314,7 @@ fun MiuixStatusCard(
     mode: StatusMode,
     title: String,
     text: String? = null,
-    tags: List<StatusBanner.Tag> = emptyList(),
+    tags: List<BannerTag> = emptyList(),
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
@@ -407,7 +407,7 @@ private fun BigTitle(text: String, color: Color, modifier: Modifier = Modifier) 
 
 /** SukiSU StatusTag: 6dp corners, 4/2dp padding, 9sp heavy text. */
 @Composable
-private fun StatusTag(palette: UiKit.Palette, tag: StatusBanner.Tag, okAccent: Color) {
+private fun StatusTag(palette: UiKit.Palette, tag: BannerTag, okAccent: Color) {
     val dynamic = ThemeConfig.dynamicColor
     val bg: Color
     val fg: Color

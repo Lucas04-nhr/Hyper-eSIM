@@ -14,7 +14,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 
 /**
- * Persistent appearance settings (UI style, dark mode, dynamic color, background, bottom bar),
+ * Persistent appearance settings (dark mode, dynamic color, background, bottom bar),
  * modelled after the theme page of SukiSU managers.
  */
 public final class ThemeConfig {
@@ -23,9 +23,8 @@ public final class ThemeConfig {
     public static final int NIGHT_DARK = 2;
 
     private static final String PREFS_NAME = "ui_prefs";
-    private static final String KEY_STYLE = "ui_style";
     private static final String KEY_NIGHT = "night_mode";
-    private static final String KEY_DYNAMIC_PREFIX = "dynamic_color_";
+    private static final String KEY_DYNAMIC = "dynamic_color_MIUIX";
     private static final String KEY_BG_BLUR = "bg_blur";
     private static final String KEY_BG_DIM = "bg_dim";
     private static final String KEY_CARD_ALPHA = "card_alpha";
@@ -43,15 +42,14 @@ public final class ThemeConfig {
     public static final int BACK_CLASSIC = 2;
     public static final int BACK_NONE = 3;
     public static final int BACK_MIUIX = 4;
-    /** AOSP, Scale, Classic, None, Miuix; shared by both UI styles. */
+    /** AOSP, Scale, Classic, None, Miuix. */
     public static int predictiveBack = 0;
     /** 0: follow gesture, 1: right, 2: left. */
     public static int backExitDirection = 0;
 
-    public static UiKit.Style style = UiKit.Style.MIUIX;
     public static int nightMode = NIGHT_FOLLOW_SYSTEM;
-    /** Dynamic (Monet) color; stored per style: on by default for Material 3, off for Miuix. */
-    public static boolean dynamicColor = true;
+    /** Dynamic (Monet) color. */
+    public static boolean dynamicColor = false;
     /** Background blur radius in dp (0..25). */
     public static int bgBlur = 0;
     /** Background dim in percent (0..80). */
@@ -78,11 +76,8 @@ public final class ThemeConfig {
     public static void load(Context ctx) {
         if (loaded) return;
         SharedPreferences sp = prefs(ctx);
-        style = UiKit.Style.MATERIAL3.name().equals(sp.getString(KEY_STYLE, null))
-                ? UiKit.Style.MATERIAL3
-                : UiKit.Style.MIUIX;
         nightMode = sp.getInt(KEY_NIGHT, NIGHT_FOLLOW_SYSTEM);
-        dynamicColor = sp.getBoolean(KEY_DYNAMIC_PREFIX + style.name(), style == UiKit.Style.MATERIAL3);
+        dynamicColor = sp.getBoolean(KEY_DYNAMIC, false);
         bgBlur = sp.getInt(KEY_BG_BLUR, 0);
         bgDim = sp.getInt(KEY_BG_DIM, 20);
         cardAlpha = sp.getInt(KEY_CARD_ALPHA, 85);
@@ -145,15 +140,6 @@ public final class ThemeConfig {
         version++;
     }
 
-    public static void setStyle(Context ctx, UiKit.Style value) {
-        if (style == value) return;
-        style = value;
-        dynamicColor = prefs(ctx).getBoolean(KEY_DYNAMIC_PREFIX + value.name(), value == UiKit.Style.MATERIAL3);
-        prefs(ctx).edit().putString(KEY_STYLE, value.name()).apply();
-        version++;
-        AppRestart.restart(ctx);
-    }
-
     public static void setNightMode(Context ctx, int mode) {
         nightMode = mode;
         prefs(ctx).edit().putInt(KEY_NIGHT, mode).apply();
@@ -176,7 +162,7 @@ public final class ThemeConfig {
 
     public static void setDynamicColor(Context ctx, boolean value) {
         dynamicColor = value;
-        prefs(ctx).edit().putBoolean(KEY_DYNAMIC_PREFIX + style.name(), value).apply();
+        prefs(ctx).edit().putBoolean(KEY_DYNAMIC, value).apply();
         version++;
     }
 

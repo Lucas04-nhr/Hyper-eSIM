@@ -94,10 +94,10 @@ import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /**
- * Shows the About page in the Miuix style, laid out like the About page of the Miuix example app:
+ * Shows the About page, laid out like the About page of the Miuix example app:
  * the HyperOS background effect behind the app icon, name and version, then cards for the
  * repository, the licenses and build, and the authors. Scrolling fades the header and the effect
- * out and the bar title in. [AboutActivity] calls this; the Material 3 style uses [AboutSection].
+ * out and the bar title in. [AboutActivity] calls this.
  */
 fun setAboutContent(activity: AboutActivity, isDark: Boolean) {
     activity.setContent {
@@ -298,7 +298,7 @@ internal fun AboutPage(
                                 for (person in data.people) {
                                     ArrowPreference(
                                         title = person.name,
-                                        summary = AboutSection.personSummary(activity, person),
+                                        summary = "@" + person.login,
                                         startAction = { Avatar(person) },
                                         onClick = { open(person.url) },
                                     )

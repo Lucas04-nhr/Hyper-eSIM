@@ -60,12 +60,12 @@ internal const val PROJECT_LICENSE = "projectLicense"
 internal const val ORIGINAL_LICENSE = "originalLicense"
 
 /**
- * Shows the open source licenses page in the Miuix style, laid out like the Miuix example app's
+ * Shows the open source licenses page, laid out like the Miuix example app's
  * third party licenses page: one card per library ("1.13.0, Apache-2.0"), under the same top bar
  * as the theme page.
  * Tapping a library opens its web page; the license texts of this project and of the original
  * project are separate Compose destinations, with predictive back returning to the list.
- * [LicensesActivity] calls this; the Material 3 style uses its View page.
+ * [LicensesActivity] calls this.
  */
 fun setLicensesContent(activity: LicensesActivity) {
     activity.setContent {

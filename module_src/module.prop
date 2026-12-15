@@ -3,4 +3,4 @@ name=Hyper eSIM
 version=v@VERSION_NAME@
 versionCode=@VERSION_CODE@
 author=Lucas04-nhr
-description=Third-party module, not affiliated with Xiaomi. Removable eUICC (ESTKme / Xiaobai / 9eSIM / Xesim) in SIM2 on HyperOS 4. Native eSIM feature, Xiaomi LPA v4.1.0.1, Material 3 control switches, and SukiSU/KernelSU umount immunity.
+description=Third-party module, not affiliated with Xiaomi. Removable eUICC (ESTKme / Xiaobai / 9eSIM / Xesim) in SIM2 on HyperOS 4. Native eSIM feature, Xiaomi LPA v4.1.0.1, control app with Miuix interface, and SukiSU/KernelSU umount immunity.

@@ -98,11 +98,10 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import io.github.local.esimh4ui.R as UiR
 
 /**
- * The main screen in the Miuix style, written with the Miuix Compose components: home, the
+ * The main screen, written with the Miuix Compose components: home, the
  * optional Test tab and settings in a pager, with the Miuix bottom bar and, on each page, a
- * large-title top bar and Miuix's pull to refresh. [MainActivity] calls this and keeps the logic;
- * the Material 3 style uses its View pages. Dialogs (diagnostics, root) are the shared
- * View dialogs of [UiKit], which follow the Miuix style too.
+ * large-title top bar and Miuix's pull to refresh. [MainActivity] calls this and keeps the logic.
+ * Dialogs (diagnostics, root) are the shared View dialogs of [UiKit].
  */
 fun setMainContent(activity: MainActivity, state: MainUiState) {
     activity.setContent {

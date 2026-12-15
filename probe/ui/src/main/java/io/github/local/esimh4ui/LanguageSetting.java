@@ -3,7 +3,6 @@
 
 package io.github.local.esimh4ui;
 
-import android.app.Activity;
 import android.app.LocaleManager;
 import android.content.Context;
 import android.os.LocaleList;
@@ -42,10 +41,6 @@ public final class LanguageSetting {
         return FOLLOW_SYSTEM;
     }
 
-    public static String currentLabel(Context ctx) {
-        return labels(ctx)[current(ctx)];
-    }
-
     /** Applies the locale, then replaces the UI task through the launcher splash. */
     public static void apply(Context ctx, int index) {
         if (index < 0 || index >= TAGS.length || index == current(ctx)) return;
@@ -55,10 +50,5 @@ public final class LanguageSetting {
                 ? LocaleList.getEmptyLocaleList()
                 : LocaleList.forLanguageTags(TAGS[index]));
         AppRestart.restart(ctx);
-    }
-
-    public static void showPicker(Activity activity, UiKit.Palette p) {
-        UiKit.showChoiceDialog(activity, p, activity.getString(R.string.lang_title),
-                labels(activity), current(activity), index -> apply(activity, index));
     }
 }

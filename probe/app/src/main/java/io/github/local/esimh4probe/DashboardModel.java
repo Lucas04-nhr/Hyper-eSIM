@@ -5,7 +5,7 @@ package io.github.local.esimh4probe;
 
 import android.content.Context;
 import android.telephony.TelephonyManager;
-import io.github.local.esimh4ui.StatusBanner;
+import io.github.local.esimh4ui.BannerTag;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -13,8 +13,7 @@ import org.json.JSONObject;
 
 /**
  * What the home and settings tabs show, computed once from a {@link ProbeInspector} report.
- * The Material 3 View pages ({@link MainActivity}) and the Miuix Compose pages
- * ({@code MainScreen.kt}) both read it, so the two styles always agree.
+ * The pages in {@code MainScreen.kt} read it.
  */
 public final class DashboardModel {
     /** The status banner's action button. */
@@ -63,7 +62,7 @@ public final class DashboardModel {
     final String bannerTitle;
     /** Error hint (banner not ok) or version line (banner ok). */
     final String bannerText;
-    final List<StatusBanner.Tag> bannerTags;
+    final List<BannerTag> bannerTags;
     final BannerAction bannerAction;
     final String bannerActionText;
 
@@ -133,11 +132,11 @@ public final class DashboardModel {
             bannerText = ctx.getString(R.string.status_version_lpa, ProbeInspector.MODULE_LABEL, lpaVer);
             bannerAction = BannerAction.NONE;
             bannerActionText = null;
-            List<StatusBanner.Tag> tags = new ArrayList<>();
-            tags.add(new StatusBanner.Tag(ctx.getString(cardType == 1 ? R.string.tag_esim : R.string.tag_no_esim),
+            List<BannerTag> tags = new ArrayList<>();
+            tags.add(new BannerTag(ctx.getString(cardType == 1 ? R.string.tag_esim : R.string.tag_no_esim),
                     cardType == 1));
-            if (se1) tags.add(new StatusBanner.Tag(ctx.getString(R.string.tag_se1), false));
-            if (lpaUpdatedSys) tags.add(new StatusBanner.Tag(ctx.getString(R.string.tag_umount), false));
+            if (se1) tags.add(new BannerTag(ctx.getString(R.string.tag_se1), false));
+            if (lpaUpdatedSys) tags.add(new BannerTag(ctx.getString(R.string.tag_umount), false));
             bannerTags = tags;
         }
 

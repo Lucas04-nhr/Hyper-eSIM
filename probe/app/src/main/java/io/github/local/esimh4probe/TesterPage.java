@@ -9,24 +9,14 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.telephony.euicc.DownloadableSubscription;
 import android.telephony.euicc.EuiccManager;
-import android.text.InputType;
 import android.util.Log;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
-import io.github.local.esimh4ui.StatusBanner;
-import io.github.local.esimh4ui.UiKit;
+import io.github.local.esimh4ui.BannerTag;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -38,9 +28,8 @@ import java.util.Locale;
  * LPA:// URI bridging and the authorization dialog safely. Codes on {@code test.esim.local} are
  * stopped by the compat module after the user confirms, so nothing is written to the card.
  *
- * <p>The logic and state live here; {@link #build} adds the Material 3 View page, and the Miuix
- * Compose page ({@code MainScreen.kt}) reads {@link #status()} and {@link #log()} after
- * {@link Listener#onChanged}. The host activity calls {@link #start} (or {@link #build}) and
+ * <p>The logic and state live here; the page ({@code MainScreen.kt}) reads {@link #status()} and
+ * {@link #log()} after {@link Listener#onChanged}. The host activity calls {@link #start} and
  * forwards {@link #onResume}, {@link #release} and {@link #onActivityResult} to this page.
  */
 final class TesterPage {
@@ -76,9 +65,9 @@ final class TesterPage {
         final String title;
         /** Version line when ready, otherwise the reason it is not ready. */
         final String text;
-        final List<StatusBanner.Tag> tags;
+        final List<BannerTag> tags;
 
-        Status(boolean checking, boolean ready, String title, String text, List<StatusBanner.Tag> tags) {
+        Status(boolean checking, boolean ready, String title, String text, List<BannerTag> tags) {
             this.checking = checking;
             this.ready = ready;
             this.title = title;
@@ -88,14 +77,9 @@ final class TesterPage {
     }
 
     private final Activity activity;
-    private final UiKit.Palette palette;
     private Listener listener;
     private Status status;
     private boolean started;
-    private StatusBanner banner;
-    private EditText codeInput;
-    private TextView logView;
-    private LinearLayout logSection;
     private boolean logVisible;
     private final HiddenEntryGesture logGesture = new HiddenEntryGesture();
 
@@ -110,7 +94,6 @@ final class TesterPage {
         }
         if (logGesture.tap(activity, R.string.log_taps_remaining, R.string.log_shown)) {
             logVisible = true;
-            if (logSection != null) UiKit.setAnimatedVisibility(logSection, View.VISIBLE);
             notifyChanged();
         }
     }
@@ -169,9 +152,8 @@ final class TesterPage {
         }
     };
 
-    TesterPage(Activity activity, UiKit.Palette palette) {
+    TesterPage(Activity activity) {
         this.activity = activity;
-        this.palette = palette;
         this.status = new Status(true, false, activity.getString(R.string.tester_state_checking), null,
                 new ArrayList<>());
     }
@@ -200,14 +182,12 @@ final class TesterPage {
 
     void hideLog() {
         logVisible = false;
-        if (logSection != null) UiKit.setAnimatedVisibility(logSection, View.GONE);
         notifyChanged();
     }
 
     void clearLog() {
         logBuffer.setLength(0);
         logBuffer.append(str(R.string.log_cleared)).append("\n");
-        if (logView != null) logView.setText(logBuffer.toString());
         notifyChanged();
     }
 
@@ -221,111 +201,6 @@ final class TesterPage {
 
     private String str(int res) {
         return activity.getString(res);
-    }
-
-    /** Builds the Material 3 View page and calls {@link #start}. */
-    View build() {
-        Activity ctx = activity;
-        LinearLayout col = new LinearLayout(ctx);
-        col.setOrientation(LinearLayout.VERTICAL);
-        boolean miuix = UiKit.isMiuix();
-
-        // Red / green readiness banner
-        banner = new StatusBanner(ctx, palette);
-        banner.setOnClickListener(v -> onStatusTap());
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        blp.topMargin = UiKit.dp(ctx, 4);
-        banner.setLayoutParams(blp);
-        banner.showLoading(str(R.string.tester_state_checking));
-        col.addView(banner);
-
-        // Card 1: mock carrier actions
-        col.addView(UiKit.createSectionHeader(ctx, palette, str(R.string.tester_mock_title)));
-        LinearLayout testCard = UiKit.createCard(ctx, palette);
-
-        TextView tvSafety = new TextView(ctx);
-        tvSafety.setText(R.string.tester_safety_note);
-        tvSafety.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        tvSafety.setLineSpacing(UiKit.dpf(ctx, 2f), 1.0f);
-        tvSafety.setTextColor(palette.onSurfaceVariant);
-        testCard.addView(tvSafety);
-
-        codeInput = new EditText(ctx);
-        LinearLayout.LayoutParams ciLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ciLp.topMargin = UiKit.dp(ctx, 12);
-        codeInput.setLayoutParams(ciLp);
-        codeInput.setText(DEFAULT_MOCK_CODE);
-        codeInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        codeInput.setSingleLine(true);
-        codeInput.setTypeface(Typeface.MONOSPACE);
-        codeInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        codeInput.setTextColor(palette.onSurface);
-        codeInput.setPadding(UiKit.dp(ctx, 14), UiKit.dp(ctx, 12), UiKit.dp(ctx, 14), UiKit.dp(ctx, 12));
-        codeInput.setBackground(miuix
-                ? UiKit.roundedRect(ctx, palette.tileBg, 12f, 0, 0)
-                : UiKit.roundedRect(ctx, palette.tileBg, 14f, Math.max(1, UiKit.dp(ctx, 1)), palette.outlineVariant));
-        testCard.addView(codeInput);
-
-        addFullWidth(testCard, UiKit.createActionButton(
-                ctx, palette, UiKit.ButtonStyle.TONAL, 0, str(R.string.tester_reset_code), 44, () -> {
-                    codeInput.setText(DEFAULT_MOCK_CODE);
-                    logCodeReset();
-                }), 10);
-
-        addFullWidth(testCard, UiKit.createActionButton(
-                ctx, palette, UiKit.ButtonStyle.FILLED, R.drawable.ic_science_24,
-                str(R.string.tester_test1), 48, () -> {
-                    String code = codeInput.getText() != null ? codeInput.getText().toString().trim() : "";
-                    if (code.isEmpty()) codeInput.setText(DEFAULT_MOCK_CODE);
-                    startMockDownload(code);
-                }), 12);
-        addFullWidth(testCard, UiKit.createActionButton(
-                ctx, palette, UiKit.ButtonStyle.TONAL, 0, str(R.string.tester_test2), 44, () ->
-                        startLpaUriTest(codeInput.getText() != null ? codeInput.getText().toString() : "")), 10);
-        addFullWidth(testCard, UiKit.createActionButton(
-                ctx, palette, UiKit.ButtonStyle.OUTLINED, 0,
-                str(R.string.tester_test3), 44, this::startStandardActivationTest), 10);
-        col.addView(testCard);
-
-        // Callback console is revealed by the shared seven-tap gesture.
-        logSection = new LinearLayout(ctx);
-        logSection.setOrientation(LinearLayout.VERTICAL);
-        logSection.setVisibility(logVisible ? View.VISIBLE : View.GONE);
-        logSection.addView(UiKit.createSectionHeader(ctx, palette, str(R.string.tester_console_title)));
-        col.addView(logSection);
-
-        LinearLayout logCard = UiKit.createCard(ctx, palette);
-        logView = new TextView(ctx);
-        logView.setMinimumHeight(UiKit.dp(ctx, 120));
-        logView.setPadding(UiKit.dp(ctx, 14), UiKit.dp(ctx, 12), UiKit.dp(ctx, 14), UiKit.dp(ctx, 12));
-        logView.setBackground(UiKit.roundedRect(ctx, palette.tileBg, UiKit.radius(16f, 12f), 0, 0));
-        logView.setTypeface(Typeface.MONOSPACE);
-        logView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        logView.setLineSpacing(UiKit.dpf(ctx, 3f), 1.0f);
-        logView.setTextColor(palette.onSurface);
-        logView.setTextIsSelectable(true);
-        logCard.addView(logView);
-        logSection.addView(logCard);
-        addFullWidth(logSection, UiKit.createActionButton(
-                ctx, palette, UiKit.ButtonStyle.TONAL, 0,
-                str(R.string.tester_clear_log), 44, this::clearLog), 10);
-        addFullWidth(logSection, UiKit.createActionButton(
-                ctx, palette, UiKit.ButtonStyle.TONAL, 0,
-                str(R.string.tester_hide_log), 44, this::hideLog), 10);
-
-        start();
-        showStatus();
-        logView.setText(logBuffer.toString());
-        return col;
-    }
-
-    private void addFullWidth(LinearLayout parent, View child, int topMarginDp) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = UiKit.dp(activity, topMarginDp);
-        parent.addView(child, lp);
     }
 
     void onResume() {
@@ -359,24 +234,12 @@ final class TesterPage {
     /** Reads the readiness status again (pull to refresh calls this). */
     void refreshStatus() {
         status = readStatus();
-        showStatus();
         notifyChanged();
-    }
-
-    private void showStatus() {
-        if (banner == null) return;
-        if (status.checking) {
-            banner.showLoading(status.title);
-        } else if (status.ready) {
-            banner.showOk(status.title, status.text, status.tags);
-        } else {
-            banner.showError(status.text, status.title, null, null);
-        }
     }
 
     private Status readStatus() {
         String notReady = str(R.string.tester_state_not_ready);
-        List<StatusBanner.Tag> none = new ArrayList<>();
+        List<BannerTag> none = new ArrayList<>();
         try {
             boolean lpaPrivMounted = ProbeInspector.isLpaPrivMounted(activity.getPackageManager());
             EuiccManager em = activity.getSystemService(EuiccManager.class);
@@ -393,10 +256,10 @@ final class TesterPage {
             } else if (cardType != 1) {
                 return new Status(false, false, notReady, str(R.string.tester_reason_card), none);
             }
-            List<StatusBanner.Tag> tags = new ArrayList<>();
-            tags.add(new StatusBanner.Tag(str(R.string.tag_sim2_esim), true));
-            tags.add(new StatusBanner.Tag("LPA", false));
-            tags.add(new StatusBanner.Tag("eUICC", false));
+            List<BannerTag> tags = new ArrayList<>();
+            tags.add(new BannerTag(str(R.string.tag_sim2_esim), true));
+            tags.add(new BannerTag("LPA", false));
+            tags.add(new BannerTag("eUICC", false));
             return new Status(false, true, str(R.string.tester_state_ready), version, tags);
         } catch (Throwable t) {
             return new Status(false, false, notReady,
@@ -467,9 +330,6 @@ final class TesterPage {
     private void appendLog(String msg) {
         String ts = new SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new Date());
         logBuffer.append("[").append(ts).append("] ").append(msg).append("\n");
-        if (logView != null) {
-            logView.setText(logBuffer.toString());
-        }
         Log.i(TAG, msg);
         notifyChanged();
     }

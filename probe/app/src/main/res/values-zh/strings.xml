@@ -64,24 +64,15 @@
     <string name="info_lpa">小米 LPA</string>
     <string name="row_master">eSIM 桥接</string>
     <string name="row_device_status">状态</string>
-    <string name="row_device_status_summary">设备信息、LPA 挂载与 eUICC 服务</string>
     <string name="row_master_on">已开启</string>
     <string name="row_master_off">已关闭</string>
     <string name="row_system_esim">系统 eSIM</string>
-    <string name="row_system_esim_summary">与移动网络设置中的 eSIM 开关同步</string>
     <string name="row_carrier_bridge">运营商应用写卡</string>
-    <string name="row_carrier_bridge_summary">允许运营商和漫游应用打开写卡弹窗</string>
     <string name="row_lpa_uri">打开 LPA:// 链接</string>
-    <string name="row_lpa_uri_summary">用小米写卡页打开激活链接</string>
     <string name="row_rewrite_text">修正设置中的 eSIM 文案</string>
-    <string name="row_rewrite_text_summary">替换移动网络设置中的“替换 SIM 卡 2”提示</string>
     <string name="row_umount_guard">umount 后保留 LPA</string>
-    <string name="row_umount_guard_summary">在 /data/app 保留一份副本，避免 SukiSU 或 KernelSU 卸载挂载后写卡闪退</string>
     <string name="row_estk_se1">eSTK.me 使用 SE1</string>
-    <string name="row_estk_se1_summary">关闭时使用 SE0（标准 ISD-R）</string>
     <string name="row_tester">显示测试标签页</string>
-    <string name="row_tester_summary">在底部导航栏显示模拟写卡测试</string>
-    <string name="row_theme_summary">风格、深色模式、底栏、背景</string>
     <string name="esim_sub_module_off">请先开启桥接</string>
     <string name="esim_sub_on">已开启 · 与系统设置同步</string>
     <string name="esim_sub_off">已关闭 · 点击开启卡槽 2 的 eSIM</string>
@@ -100,10 +91,6 @@
     <string name="se1_sub_off">正在使用 SE0（标准 ISD-R）</string>
     <string name="tester_sub_on">已在底部导航栏显示</string>
     <string name="tester_sub_off">已隐藏</string>
-    <string name="hint_need_esim_card">需要开启桥接，且卡槽 2 有实体 eSIM</string>
-    <string name="hint_need_hook">需要开启桥接，且电话 Hook 已生效</string>
-    <string name="hint_need_mount">LPA 挂载后可用</string>
-    <string name="hint_need_master">请先开启 eSIM 桥接</string>
     <string name="snack_refreshed">状态已刷新</string>
     <string name="snack_mobile_network_failed">无法打开移动网络设置</string>
     <string name="snack_enable_master_first">请先在设置中开启 eSIM 桥接</string>
@@ -159,7 +146,6 @@
     <!-- 关于（设置页底部） -->
     <string name="section_about">关于</string>
     <string name="section_authors">作者</string>
-    <string name="about_version">版本</string>
     <string name="about_commit">提交</string>
     <string name="about_license_value">GNU GPL v3.0</string>
     <string name="licenses_title">开源许可</string>
@@ -291,9 +277,7 @@
     <string name="dialog_root_timeout_title">操作超时</string>
     <string name="dialog_root_timeout_message">脚本未在 60 秒内完成，可能仍在运行。请稍候，再在首页下拉查看状态。</string>
     <string name="row_euicc_info">eSIM 卡详情</string>
-    <string name="row_euicc_info_summary">剩余空间、固件、服务器和待发送通知</string>
     <string name="row_troubleshoot">故障排查</string>
-    <string name="row_troubleshoot_summary">逐项检查并导出日志</string>
     <string name="qs_unavailable">不可用</string>
     <string name="info_reading">正在读取…</string>
     <string name="euicc_section_card">卡片</string>

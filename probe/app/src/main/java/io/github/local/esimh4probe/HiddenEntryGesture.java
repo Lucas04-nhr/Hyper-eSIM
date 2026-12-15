@@ -7,7 +7,7 @@ import android.content.Context;
 import android.os.SystemClock;
 import android.widget.Toast;
 
-/** Shared seven-tap gesture for hidden tools in both UI styles. */
+/** Shared seven-tap gesture for hidden tools. */
 final class HiddenEntryGesture {
     private int taps;
     private long lastTap;

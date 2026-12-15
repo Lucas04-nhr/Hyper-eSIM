@@ -30,7 +30,7 @@ Fixes:
 
 New features:
 
-- A Miuix interface written in Compose, with glass effects, a floating bottom bar and predictive back, next to the Material 3 interface.
+- A Miuix interface written in Compose, with glass effects, a floating bottom bar and predictive back.
 - Support for cards that use a vendor-specific ISD-R AID, and SE1 selection for eSTK.me.
 - Pages for eSIM card details (with pending notifications), device status and troubleshooting.
 - A Quick Settings tile, stable and nightly update checks, and log export.

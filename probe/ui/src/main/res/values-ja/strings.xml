@@ -5,10 +5,6 @@
     <string name="ui_back">戻る</string>
     <string name="theme_title">テーマ</string>
     <string name="theme_section_appearance">外観</string>
-    <string name="theme_style">UI スタイル</string>
-    <string name="theme_style_summary">Material 3 または Miuix</string>
-    <string name="theme_style_material3">Material 3</string>
-    <string name="theme_style_miuix">Miuix</string>
     <string name="theme_miuix_version">UI バージョン</string>
     <string name="theme_amoled">AMOLED ブラック背景</string>
     <string name="theme_amoled_summary">ダークモードで背景を完全な黒にします</string>
@@ -17,10 +13,8 @@
     <string name="theme_night_light">ライト</string>
     <string name="theme_night_dark">ダーク</string>
     <string name="theme_dynamic_color">ダイナミックカラー</string>
-    <string name="theme_dynamic_color_summary_material3">壁紙の色を使用します</string>
     <string name="theme_dynamic_color_summary_miuix">HyperOS の青の代わりに壁紙の色を使用します</string>
     <string name="theme_section_bottom_bar">上部バーと下部バー</string>
-    <string name="theme_miuix_only">Miuix スタイルのみ</string>
     <string name="theme_bar_glass">すりガラス効果</string>
     <string name="theme_bar_glass_summary">上部バーと下部バーの背後をぼかします</string>
     <string name="theme_bar_floating">フローティング下部バー</string>
@@ -28,8 +22,6 @@
     <string name="theme_section_background">背景</string>
     <string name="theme_bg_image">背景画像</string>
     <string name="theme_bg_image_summary">すべてのページの背景に表示します</string>
-    <string name="theme_bg_image_set">設定済み</string>
-    <string name="theme_bg_image_unset">未設定</string>
     <string name="theme_bg_image_replace">別の画像を選択</string>
     <string name="theme_bg_image_remove">背景を削除</string>
     <string name="theme_bg_blur">背景のぼかし</string>
