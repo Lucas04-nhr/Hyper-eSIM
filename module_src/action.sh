@@ -3,6 +3,7 @@
 # Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
 MODDIR=${0%/*}
 . "$MODDIR/common.sh"
+. "$MODDIR/i18n.sh"
 mkdir -p "$STATE"
 chmod 700 "$STATE"
 
@@ -13,7 +14,7 @@ set_mode_off() {
   setprop sys.xiaomi_esim_h4.active 0
   setprop sys.xiaomi_esim_h4.mount_ok 0
   echo "RESULT=OFF_APPLIED"
-  logmsg "已切换为关闭。运行状态已清理还原，请重启手机以撤销底层能力声明。"
+  logmsg "$(msg turned_off)"
 }
 
 set_mode_on() {
@@ -33,15 +34,15 @@ set_mode_on() {
     fi
     apply_mode_on
     echo "RESULT=ACTIVE_NOW"
-    logmsg "已恢复为开启状态（当前 LPA 系统特权已挂载生效，无需重启）。"
+    logmsg "$(msg active_now)"
   else
     setprop sys.xiaomi_esim_h4.mount_ok 0
     if is_ksu_missing_metamodule; then
       echo "RESULT=MISSING_METAMODULE"
-      logmsg "⚠️ 警告：检测到 KernelSU/SukiSU 未启用系统挂载元模块（推荐 Hybrid Mount 或 meta-overlayfs）！请先安装并启用元模块后再重启手机。"
+      logmsg "$(msg on_need_metamodule)"
     else
       echo "RESULT=NEED_REBOOT"
-      logmsg "已切换为开启。请重启手机，加载系统 eSIM 特权能力声明和小米 LPA。"
+      logmsg "$(msg on_need_reboot)"
     fi
   fi
 }
