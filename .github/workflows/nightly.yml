@@ -282,7 +282,7 @@ jobs:
           code="$(jq -r '.elements[0].versionCode' "$metadata")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          # Debug and stable artifacts are excluded from nightly update checks.
+          # The app's update check reads nightly and stable names, but not debug ones.
           suffix="nightly"
           [ "$BUILD_TYPE" = "debug" ] && suffix="nightly-debug"
           [ "$RELEASE_BUILD" = "true" ] && suffix="stable"

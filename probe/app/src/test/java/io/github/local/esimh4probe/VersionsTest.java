@@ -14,18 +14,34 @@ import org.junit.Test;
 public class VersionsTest {
     @Test
     public void readsTheBuildNumberOfNightlies() {
-        Versions.Nightly nightly = Versions.parseNightly("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.657.zip");
+        Versions.Build nightly = Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.657.zip");
         assertEquals(657L, nightly.code);
         assertEquals("0.6.1(657)", nightly.label());
     }
 
     @Test
+    public void readsTheBuildNumberOfStableBuilds() {
+        Versions.Build stable = Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v1.2.0-stable.1020.zip");
+        assertEquals(1020L, stable.code);
+        assertEquals("1.2.0(1020)", stable.label());
+    }
+
+    @Test
+    public void findsLaterBuildsOfTheSameVersion() {
+        String stable = "XiaomiEsimLPA-HyperOS4-v1.2.0-stable.1020.zip";
+        assertTrue(Versions.isLaterBuild(stable, "1.2.0", 1019));
+        assertFalse(Versions.isLaterBuild(stable, "1.2.0", 1020));
+        assertFalse(Versions.isLaterBuild(stable, "1.2.0", 1021));
+        assertFalse(Versions.isLaterBuild(stable, "1.3.0", 1019));
+        assertFalse(Versions.isLaterBuild("XiaomiEsimLPA-HyperOS4-v1.2.0.zip", "1.2.0", 1019));
+    }
+
+    @Test
     public void ignoresOtherArtifacts() {
-        assertNull(Versions.parseNightly("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly-debug.657.zip"));
-        assertNull(Versions.parseNightly("XiaomiEsimLPA-HyperOS4-v0.6.1-stable.601.zip"));
-        assertNull(Versions.parseNightly("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.20261201.dad834a.zip"));
-        assertNull(Versions.parseNightly("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.20261201.zip"));
-        assertNull(Versions.parseNightly("Xiaomi-eSIM-mapping-v0.6.1-nightly.657.zip"));
+        assertNull(Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly-debug.657.zip"));
+        assertNull(Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.20261201.dad834a.zip"));
+        assertNull(Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.20261201.zip"));
+        assertNull(Versions.parseBuild("Xiaomi-eSIM-mapping-v0.6.1-nightly.657.zip"));
     }
 
     @Test

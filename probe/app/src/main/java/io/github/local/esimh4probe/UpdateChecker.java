@@ -188,8 +188,13 @@ public final class UpdateChecker {
         JSONObject release = get(API + AboutInfo.PROJECT_REPO + "/releases/latest");
         if (release == null || release.optBoolean("draft") || release.optBoolean("prerelease")) return null;
         String tag = release.getString("tag_name");
-        if (!Versions.isNewer(tag, installed.versionName, installed.versionCode)) return null;
         Download update = asset(release.getJSONArray("assets"));
+        // A nightly of the same version has the same version name, so its build number decides.
+        // Build numbers of forks and local builds (no commit) are not comparable.
+        boolean laterBuild = update != null && installed.commit != null
+                && AboutInfo.PROJECT_REPO.equals(installed.repo)
+                && Versions.isLaterBuild(update.name, installed.versionName, installed.versionCode);
+        if (!laterBuild && !Versions.isNewer(tag, installed.versionName, installed.versionCode)) return null;
         if (update == null) throw new IOException("No compatible release asset in " + AboutInfo.PROJECT_REPO);
         update.version = Versions.label(tag);
         update.repository = AboutInfo.PROJECT_REPO;
@@ -298,6 +303,7 @@ public final class UpdateChecker {
         return intent;
     }
 
+    /** The newest build, nightly or stable: both take their numbers from the same sequence. */
     private static Download nightly(AboutInfo installed) throws Exception {
         // Build numbers are only comparable within the repository this build came from.
         String repository = installed.repo;
@@ -307,10 +313,10 @@ public final class UpdateChecker {
             JSONArray items = response.getJSONArray("artifacts");
             // Newest first, but a rebuild of an older commit keeps its lower number.
             JSONObject newest = null;
-            Versions.Nightly newestBuild = null;
+            Versions.Build newestBuild = null;
             for (int i = 0; i < items.length(); i++) {
                 JSONObject item = items.getJSONObject(i);
-                Versions.Nightly build = Versions.parseNightly(item.getString("name"));
+                Versions.Build build = Versions.parseBuild(item.getString("name"));
                 if (build == null || item.optBoolean("expired")) continue;
                 if (newestBuild == null || build.code > newestBuild.code) {
                     newest = item;

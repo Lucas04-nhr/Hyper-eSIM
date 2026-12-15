@@ -13,15 +13,15 @@ final class Versions {
     /** Release tags of the form "601-v0.6.1", with the version code in front. */
     private static final Pattern CODED_TAG = Pattern.compile("^(\\d+)-[vV]?(\\d+(?:\\.\\d+)*)$");
     /** At most 7 digits: older builds used the date (20261127) instead of a build number. */
-    private static final Pattern NIGHTLY =
-            Pattern.compile("^XiaomiEsimLPA-HyperOS4-v(.+)-nightly\\.(\\d{1,7})\\.zip$");
+    private static final Pattern BUILD =
+            Pattern.compile("^XiaomiEsimLPA-HyperOS4-v(.+)-(?:nightly|stable)\\.(\\d{1,7})\\.zip$");
 
-    /** A nightly module artifact; the build number in its name is the APK's version code. */
-    static final class Nightly {
+    /** A nightly or stable module file; the build number in its name is the APK's version code. */
+    static final class Build {
         final String version;
         final long code;
 
-        private Nightly(String version, long code) {
+        private Build(String version, long code) {
             this.version = version;
             this.code = code;
         }
@@ -33,11 +33,11 @@ final class Versions {
 
     private Versions() {}
 
-    /** Null for anything else, such as debug, stable or APK artifacts. */
-    static Nightly parseNightly(String artifactName) {
-        Matcher match = NIGHTLY.matcher(artifactName);
+    /** Null for anything else, such as debug or APK artifacts. */
+    static Build parseBuild(String fileName) {
+        Matcher match = BUILD.matcher(fileName);
         if (!match.matches()) return null;
-        return new Nightly(match.group(1), Long.parseLong(match.group(2)));
+        return new Build(match.group(1), Long.parseLong(match.group(2)));
     }
 
     /** "0.6.1(601)" for a coded tag, otherwise the tag itself. */
@@ -52,6 +52,15 @@ final class Versions {
         if (coded.matches()) return coded.group(2);
         Matcher version = VERSION.matcher(tag);
         return version.matches() ? version.group(1) : null;
+    }
+
+    /**
+     * Whether the module {@code fileName} is a later build of the installed version, such as the
+     * stable build of a commit that had a nightly before. Both must come from the same repository.
+     */
+    static boolean isLaterBuild(String fileName, String installedName, long installedCode) {
+        Build build = parseBuild(fileName);
+        return build != null && build.version.equals(installedName) && build.code > installedCode;
     }
 
     /** Whether the release {@code tag} is newer than the installed build. */
