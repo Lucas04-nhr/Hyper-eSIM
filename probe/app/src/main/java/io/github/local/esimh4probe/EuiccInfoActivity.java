@@ -52,8 +52,8 @@ public final class EuiccInfoActivity extends InfoPageActivity {
         addText(card, R.string.euicc_isdr, answer.getString(EuiccInfoIpc.KEY_ISDR_AID));
 
         if (info.hasTwoSes()) {
-            out.add(se("SE0", info.se0, info.eid));
-            out.add(se("SE1", info.se1, info.eid));
+            out.add(se(SeOptions.name(IsdrAid.PREF_SE0), info.se0, info.eid));
+            out.add(se(SeOptions.name(IsdrAid.PREF_SE1), info.se1, info.eid));
         } else if (info.eid != null) {
             Section eid = new Section(getString(R.string.euicc_section_eid));
             addEid(eid, info.eid);

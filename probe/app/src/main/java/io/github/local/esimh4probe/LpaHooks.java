@@ -39,6 +39,10 @@ final class LpaHooks {
     static final String ARG_PING = "ping";
     /** Provider argument: reads {@link EuiccInfo} for the app. */
     static final String ARG_EUICC_INFO = "euicc_info";
+    /** Provider argument: how many SEs the card has and which one is in use. */
+    static final String ARG_SE_STATUS = "se_status";
+    static final String KEY_SE_COUNT = "se_count";
+    static final String KEY_SE_IN_USE = "se_in_use";
     /** Provider argument: lets the LPA send the pending notifications of the card. */
     static final String ARG_SEND_NOTIFICATIONS = "send_notifications";
 
@@ -109,7 +113,7 @@ final class LpaHooks {
             Context ctx = ((ContentProvider) chain.getThisObject()).getContext();
             Object arg = chain.getArg(1);
             boolean appRequest = ARG_PING.equals(arg) || ARG_EUICC_INFO.equals(arg)
-                    || ARG_SEND_NOTIFICATIONS.equals(arg);
+                    || ARG_SE_STATUS.equals(arg) || ARG_SEND_NOTIFICATIONS.equals(arg);
             if (appRequest ? !CompatModule.isAuthorizedAppOrSystem(ctx, uid) : uid != 0 && uid != 1001) {
                 result.putString("status", "denied");
                 return result;
@@ -129,6 +133,10 @@ final class LpaHooks {
                 OmapiBridge.setContext(ctx);
                 if (ARG_EUICC_INFO.equals(arg)) {
                     writeEuiccInfo(result);
+                } else if (ARG_SE_STATUS.equals(arg)) {
+                    result.putString(KEY_SE_IN_USE, OmapiBridge.sePref());
+                    result.putInt(KEY_SE_COUNT, OmapiBridge.seCount());
+                    result.putString("status", "ok");
                 } else if (ARG_SEND_NOTIFICATIONS.equals(arg)) {
                     sendNotifications(loader, result);
                 } else {
@@ -445,7 +453,7 @@ final class LpaHooks {
             if (!active() || OmapiBridge.IN_DIRECT_RIL.get() || (int) chain.getArg(0) != 1) return chain.proceed();
             String reqAid = (String) chain.getArg(1);
             boolean isdr = IsdrAid.isStandard(reqAid);
-            String pref = EuiccCardReader.isdrSePref();
+            String pref = isdr ? OmapiBridge.sePref() : IsdrAid.PREF_AUTO;
             String[] aids = isdr ? IsdrAid.order(pref) : new String[]{reqAid};
             Object result = null;        // first non-NO_SUCH_ELEMENT failure, passed to OMAPI fallback
             Object noSuchResult = null;  // last NO_SUCH_ELEMENT response

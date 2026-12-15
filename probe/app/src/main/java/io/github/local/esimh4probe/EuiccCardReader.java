@@ -31,7 +31,7 @@ final class EuiccCardReader {
     /** Argument of {@link #PROBE_METHOD}: SIM2 was empty since the last probe, so drop cached state. */
     static final String PROBE_CARD_CHANGED = "card_changed";
 
-    /** ISD-R selection set by action.sh: "auto" (default), "se0" or "se1" (eSTK.me). */
+    /** SE selection set by action.sh: "auto" (default), "se0" or "se1" (eSTK.me). */
     static final String PROP_ISDR_SE = "sys.xiaomi_esim_h4.isdr_se";
 
     static final int RIL_STATUS_NO_ERROR = 1;
@@ -88,7 +88,10 @@ final class EuiccCardReader {
 
     private EuiccCardReader() {}
 
-    /** Current ISD-R selection: "auto", "se0" or "se1". */
+    /**
+     * The SE selection of the user: "auto", "se0" or "se1". The LPA process uses
+     * {@link OmapiBridge#sePref} instead, which also knows the card.
+     */
     static String isdrSePref() {
         if (SYS_PROP_GET == null) return IsdrAid.PREF_AUTO;
         try {
@@ -223,15 +226,21 @@ final class EuiccCardReader {
      * Throws {@link NoSuchElementException} only when the card has none of the ISD-R AIDs.
      */
     static <T> T readViaRil(Context ctx, IsdrReader<T> reader) throws Exception {
-        return readViaRil(ctx, IsdrAid.order(isdrSePref()), true, reader);
+        return readViaRil(ctx, isdrSePref(), reader);
+    }
+
+    /** The same for the SE selection {@code pref}. */
+    static <T> T readViaRil(Context ctx, String pref, IsdrReader<T> reader) throws Exception {
+        return readViaRil(ctx, IsdrAid.order(pref), pref, true, reader);
     }
 
     /** The same for one exact AID; the ISD-R AID that worked last stays as it is. */
     static <T> T readAppletViaRil(Context ctx, String aid, IsdrReader<T> reader) throws Exception {
-        return readViaRil(ctx, new String[]{aid}, false, reader);
+        return readViaRil(ctx, new String[]{aid}, IsdrAid.PREF_AUTO, false, reader);
     }
 
-    private static <T> T readViaRil(Context ctx, String[] aids, boolean isdr, IsdrReader<T> reader) throws Exception {
+    private static <T> T readViaRil(Context ctx, String[] aids, String pref, boolean isdr, IsdrReader<T> reader)
+            throws Exception {
         if (ctx == null) {
             throw new IllegalStateException("Context unavailable for RIL probe");
         }
@@ -252,7 +261,6 @@ final class EuiccCardReader {
         // every candidate reports STATUS_NO_SUCH_ELEMENT; any other failure is kept and rethrown.
         int channel = -1;
         Exception otherErr = null;
-        String pref = isdrSePref();
         for (String aid : aids) {
             if (otherErr != null && !IsdrAid.mayTryAfterError(pref, aid)) continue;
             Object openResp;

@@ -13,7 +13,6 @@
     <string name="btn_turn_on">Turn on</string>
     <string name="tag_esim">SIM2 eSIM</string>
     <string name="tag_no_esim">No eSIM</string>
-    <string name="tag_se1">SE1</string>
     <string name="tag_umount">Umount guard</string>
     <string name="status_attention">Needs attention</string>
     <string name="status_wait_mount">The Xiaomi LPA is not mounted yet</string>
@@ -71,7 +70,8 @@
     <string name="row_lpa_uri">Open LPA:// links</string>
     <string name="row_rewrite_text">Fix eSIM text in Settings</string>
     <string name="row_umount_guard">Keep LPA after umount</string>
-    <string name="row_estk_se1">Use SE1 for eSTK.me</string>
+    <string name="row_se">eSTK.me SE selection</string>
+    <string name="se_auto">Auto</string>
     <string name="row_tester">Show Test Tab</string>
     <string name="esim_sub_module_off">Turn on the bridge first</string>
     <string name="esim_sub_on">On · synced with system settings</string>
@@ -87,8 +87,11 @@
     <string name="umount_sub_active">On · a copy is kept in /data/app</string>
     <string name="umount_sub_overlay">Off · overlay mount only</string>
     <string name="umount_sub_waiting">Available after the LPA is mounted</string>
-    <string name="se1_sub_on">Using SE1</string>
-    <string name="se1_sub_off">Using SE0 (standard ISD-R)</string>
+    <string name="se_sub_auto_in_use">Using %1$s, selected automatically</string>
+    <string name="se_sub_auto">Uses the SE that has an enabled profile</string>
+    <string name="se_sub_fixed">Always uses %1$s</string>
+    <string name="se_sub_single">Only for eSTK.me cards with two SEs</string>
+    <string name="se_sub_unknown">The SEs of the card have not been checked yet</string>
     <string name="tester_sub_on">Shown in the bottom bar</string>
     <string name="tester_sub_off">Hidden</string>
     <string name="snack_refreshed">Status refreshed</string>
@@ -129,8 +132,7 @@
     <string name="dialog_need_reboot_message">The bridge is on. Reboot the phone to mount the Xiaomi LPA.</string>
     <string name="dialog_master_off_title">Bridge turned off</string>
     <string name="dialog_master_off_message">Settings for slot 2 were restored. Reboot to remove the system changes.</string>
-    <string name="dialog_se1_title">Switched to SE1</string>
-    <string name="dialog_se0_title">Switched to SE0</string>
+    <string name="dialog_se_title">SE selection changed</string>
     <string name="dialog_se_message">New eSIM sessions use the selected SE. Settings caches the EID and profile list, so reboot before managing profiles.</string>
     <string name="dialog_root_title">Root access needed</string>
     <string name="dialog_root_message">This setting needs root. Grant root to \"%1$s\" in KernelSU, SukiSU, Magisk or APatch, then try again.</string>
@@ -340,7 +342,7 @@
     <string name="ts_fix_phone_hook">In LSPosed, enable this app with the scope com.android.phone, then reboot.</string>
     <string name="ts_fix_lpa_hook">In LSPosed, enable this app with the scope com.miui.euicc, then reboot.</string>
     <string name="ts_fix_card_absent">Slot 2 is empty. Insert the eSIM card into SIM slot 2.</string>
-    <string name="ts_fix_card_regular">The card in slot 2 was not recognized as an eSIM card. If it is one, reinsert it and tap \"Re-detect\" on the home page. For eSTK.me, also check the SE1 setting.</string>
+    <string name="ts_fix_card_regular">The card in slot 2 was not recognized as an eSIM card. If it is one, reinsert it and tap \"Re-detect\" on the home page. For eSTK.me, also check the SE selection setting.</string>
     <string name="ts_fix_card_detecting">The card in slot 2 is still being detected. Wait a moment and pull down. If this stays, reinsert the card.</string>
     <string name="ts_fix_switch">Turn on System eSIM in Settings, or use the Quick Settings tile.</string>
     <string name="ts_hooks_phone">Phone process</string>

@@ -13,7 +13,6 @@
     <string name="btn_turn_on">開啟</string>
     <string name="tag_esim">SIM2 eSIM</string>
     <string name="tag_no_esim">無實體 eSIM</string>
-    <string name="tag_se1">SE1</string>
     <string name="tag_umount">umount 保護</string>
     <string name="status_attention">需要處理</string>
     <string name="status_wait_mount">小米 LPA 尚未掛載</string>
@@ -71,7 +70,8 @@
     <string name="row_lpa_uri">開啟 LPA:// 連結</string>
     <string name="row_rewrite_text">修正設定中的 eSIM 文字</string>
     <string name="row_umount_guard">umount 後保留 LPA</string>
-    <string name="row_estk_se1">eSTK.me 使用 SE1</string>
+    <string name="row_se">eSTK.me SE 選擇</string>
+    <string name="se_auto">自動</string>
     <string name="row_tester">顯示測試分頁</string>
     <string name="esim_sub_module_off">請先開啟橋接</string>
     <string name="esim_sub_on">已開啟 · 與系統設定同步</string>
@@ -87,8 +87,11 @@
     <string name="umount_sub_active">已開啟 · /data/app 中保留了副本</string>
     <string name="umount_sub_overlay">已關閉 · 僅 Overlay 掛載</string>
     <string name="umount_sub_waiting">LPA 掛載後可用</string>
-    <string name="se1_sub_on">正在使用 SE1</string>
-    <string name="se1_sub_off">正在使用 SE0（標準 ISD-R）</string>
+    <string name="se_sub_auto_in_use">正在使用 %1$s（自動選擇）</string>
+    <string name="se_sub_auto">使用有已啟用方案的 SE</string>
+    <string name="se_sub_fixed">固定使用 %1$s</string>
+    <string name="se_sub_single">僅適用於有兩個 SE 的 eSTK.me 卡</string>
+    <string name="se_sub_unknown">尚未檢測到卡片的 SE 資訊</string>
     <string name="tester_sub_on">已在底部導覽列顯示</string>
     <string name="tester_sub_off">已隱藏</string>
     <string name="snack_refreshed">狀態已重新整理</string>
@@ -129,8 +132,7 @@
     <string name="dialog_need_reboot_message">橋接已開啟。請重新開機以掛載小米 LPA。</string>
     <string name="dialog_master_off_title">橋接已關閉</string>
     <string name="dialog_master_off_message">已恢復卡槽 2 的設定。重新開機後會移除系統變更。</string>
-    <string name="dialog_se1_title">已切換到 SE1</string>
-    <string name="dialog_se0_title">已切換到 SE0</string>
+    <string name="dialog_se_title">SE 選擇已變更</string>
     <string name="dialog_se_message">新的 eSIM 工作階段會使用所選 SE。系統設定會快取 EID 和方案清單，請重新開機後再管理方案。</string>
     <string name="dialog_root_title">需要 Root 權限</string>
     <string name="dialog_root_message">此設定需要 Root 權限。請在 KernelSU、SukiSU、Magisk 或 APatch 中為「%1$s」授予 Root 後再試。</string>
@@ -340,7 +342,7 @@
     <string name="ts_fix_phone_hook">請在 LSPosed 中啟用本應用程式並勾選作用域 com.android.phone，然後重新啟動。</string>
     <string name="ts_fix_lpa_hook">請在 LSPosed 中啟用本應用程式並勾選作用域 com.miui.euicc，然後重新啟動。</string>
     <string name="ts_fix_card_absent">卡槽 2 為空。請將 eSIM 卡插入卡槽 2。</string>
-    <string name="ts_fix_card_regular">卡槽 2 中的卡未被識別為 eSIM 卡。如確為 eSIM 卡，請重新插入，再點按首頁的「重新檢測」。使用 eSTK.me 時，也請檢查 SE1 設定。</string>
+    <string name="ts_fix_card_regular">卡槽 2 中的卡未被識別為 eSIM 卡。如確為 eSIM 卡，請重新插入，再點按首頁的「重新檢測」。使用 eSTK.me 時，也請檢查「eSTK.me SE 選擇」設定。</string>
     <string name="ts_fix_card_detecting">正在偵測卡槽 2 中的卡。請稍候再下拉重新整理。如長時間無變化，請重新插卡。</string>
     <string name="ts_fix_switch">請在設定中開啟系統 eSIM，或使用快速設定方塊。</string>
     <string name="ts_hooks_phone">電話處理程序</string>

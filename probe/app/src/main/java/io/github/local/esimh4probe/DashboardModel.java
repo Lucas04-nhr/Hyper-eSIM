@@ -87,9 +87,13 @@ public final class DashboardModel {
     final Row lpaUriBridge;
     final Row rewriteText;
     final Row umountGuard;
-    final Row estkSe1;
 
-    DashboardModel(Context ctx, JSONObject r) {
+    // SE selection of eSTK.me cards; null until the card was looked at
+    final SeOptions se;
+    final boolean seEnabled;
+    final String seSummary;
+
+    DashboardModel(Context ctx, JSONObject r, SeOptions se) {
         boolean moduleActive = r.optBoolean("moduleActive", false);
         boolean lpaPrivMounted = r.optBoolean("lpaPrivMounted", false);
         boolean lpaUpdatedSys = r.optBoolean("lpaUpdatedSystemApp", false);
@@ -108,7 +112,7 @@ public final class DashboardModel {
         boolean carrierBridgeOn = r.optBoolean("carrierBridgeEnabled", true);
         boolean lpaUriBridgeOn = r.optBoolean("lpaUriBridgeEnabled", true);
         boolean rewriteTextOn = r.optBoolean("rewriteTextEnabled", true);
-        boolean se1 = "se1".equals(EuiccCardReader.isdrSePref());
+        String seInUse = se != null && se.count == IsdrAid.SES_TWO ? SeOptions.name(se.inUse) : null;
 
         // 1. Status banner (SukiSU style: green card when working, plain card with a red hint
         //    and an action otherwise)
@@ -135,7 +139,7 @@ public final class DashboardModel {
             List<BannerTag> tags = new ArrayList<>();
             tags.add(new BannerTag(ctx.getString(cardType == 1 ? R.string.tag_esim : R.string.tag_no_esim),
                     cardType == 1));
-            if (se1) tags.add(new BannerTag(ctx.getString(R.string.tag_se1), false));
+            if (seInUse != null) tags.add(new BannerTag(seInUse, false));
             if (lpaUpdatedSys) tags.add(new BannerTag(ctx.getString(R.string.tag_umount), false));
             bannerTags = tags;
         }
@@ -238,6 +242,20 @@ public final class DashboardModel {
             subUmount = ctx.getString(R.string.umount_sub_waiting);
         }
         umountGuard = new Row(lpaUpdatedSys, moduleActive && lpaPrivMounted, subUmount);
-        estkSe1 = new Row(se1, moduleActive, ctx.getString(se1 ? R.string.se1_sub_on : R.string.se1_sub_off));
+
+        this.se = se;
+        seEnabled = moduleActive && se != null && se.values.size() > 1;
+        if (se == null) {
+            seSummary = ctx.getString(R.string.status_loading_summary);
+        } else if (se.count == IsdrAid.SES_ONE) {
+            seSummary = ctx.getString(R.string.se_sub_single);
+        } else if (se.count != IsdrAid.SES_TWO) {
+            seSummary = ctx.getString(R.string.se_sub_unknown);
+        } else if (seInUse == null) {
+            seSummary = ctx.getString(R.string.se_sub_auto);
+        } else {
+            seSummary = ctx.getString(IsdrAid.PREF_AUTO.equals(se.selected)
+                    ? R.string.se_sub_auto_in_use : R.string.se_sub_fixed, seInUse);
+        }
     }
 }

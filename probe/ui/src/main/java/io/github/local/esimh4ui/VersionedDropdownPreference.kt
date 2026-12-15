@@ -18,6 +18,7 @@ fun VersionedDropdownPreference(
     onSelectedIndexChange: (Int) -> Unit,
     summary: String? = null,
     startAction: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
 ) {
     if (ThemeConfig.miuixVersion == 4) {
         GlassDropdownPreference(
@@ -27,6 +28,7 @@ fun VersionedDropdownPreference(
             selectedIndex = selectedIndex,
             backdrop = backdrop,
             startAction = startAction,
+            enabled = enabled,
             onSelectedIndexChange = onSelectedIndexChange,
         )
     } else {
@@ -36,6 +38,7 @@ fun VersionedDropdownPreference(
             items = items,
             selectedIndex = selectedIndex,
             startAction = startAction,
+            enabled = enabled,
             onSelectedIndexChange = onSelectedIndexChange,
         )
     }

@@ -2,7 +2,7 @@
 
 The release workflow publishes the section of the tagged version as the release notes.
 
-## 1.0.3
+## 1.1.0
 
 - Fixed update checks and downloads failing with `NOT_ENOUGH_SCTS` on Android 17 when an app such as AdGuard filters HTTPS traffic. Its certificate must be installed as a system certificate.
 - Withdrawing your agreement now restarts Android right after the eSIM bridge is turned off. The phone does not fully reboot, so that temporary root is kept. The confirm button can be tapped after 10 seconds.
@@ -16,6 +16,7 @@ The release workflow publishes the section of the tagged version as the release 
 - The update dialog now shows a progress bar while the update downloads. It can be closed without stopping the download.
 - The eSIM card details page now shows the model, serial number, bootloader, firmware and language of eSTK.me cards that report them.
 - The same page now shows the EID. For an eSTK.me card with two SEs, it shows the EID, free storage and free memory of each one. The middle digits of the EID stay hidden until you tap the button below.
+- The "Use SE1 for eSTK.me" switch is now "eSTK.me SE selection" with Auto, SE0 and SE1. It can be changed when the card has two SEs. Auto uses the SE that has the enabled profile. Your setting is kept.
 - Updating the module no longer asks for a reboot when the hooks and system files have not changed. This works on KernelSU, SukiSU Ultra and KernelSU Next versions that support hot install, starting with the first update after this version.
 
 ## 1.0.2

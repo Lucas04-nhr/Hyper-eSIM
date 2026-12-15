@@ -31,7 +31,7 @@ import org.json.JSONObject;
  * carrier install checks. Settings tab: feature switches, theme and about.
  *
  * <p>The pages are in {@code MainScreen.kt}; they read {@link DashboardModel} and change settings
- * through {@link #requestSwitch}.
+ * through {@link #requestSwitch} and {@link #requestSe}.
  */
 public final class MainActivity extends ThemedActivity {
     private static final String TAG = "EsimH4Probe";
@@ -49,7 +49,6 @@ public final class MainActivity extends ThemedActivity {
     static final String SW_LPA_URI_BRIDGE = "lpa_uri_bridge";
     static final String SW_REWRITE_TEXT = "rewrite_text";
     static final String SW_UMOUNT_GUARD = "umount_guard";
-    static final String SW_ESTK_SE1 = "estk_se1";
 
     private static final ExecutorService IO_EXEC = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "EsimH4-UIWorker");
@@ -62,6 +61,8 @@ public final class MainActivity extends ThemedActivity {
     /** Callbacks waiting for the current dashboard refresh; touched on the UI thread only. */
     private final List<Runnable> refreshDone = new ArrayList<>();
     private JSONObject lastReport = null;
+    /** Null until the card was looked at; touched on the UI thread only. */
+    private SeOptions lastSe;
 
     /** The Compose screen's state; null until the user agreed to the statement. */
     private MainUiState composeUi;
@@ -366,18 +367,18 @@ public final class MainActivity extends ThemedActivity {
                     refreshDashboard();
                 });
                 break;
-            case SW_ESTK_SE1:
-                runRootAction(new String[]{"isdr_se", on ? "se1" : "auto"}, done, output -> {
-                    showInfoDialog(
-                            getString(on ? R.string.dialog_se1_title : R.string.dialog_se0_title),
-                            getString(R.string.dialog_se_message));
-                    refreshDashboard();
-                });
-                break;
             default:
                 done.accept(false);
                 break;
         }
+    }
+
+    /** Selects the SE of eSTK.me cards, a value of {@link SeOptions}; {@code done} as above. */
+    void requestSe(String value, Consumer<Boolean> done) {
+        runRootAction(new String[]{"isdr_se", value}, done, output -> {
+            showInfoDialog(getString(R.string.dialog_se_title), getString(R.string.dialog_se_message));
+            refreshDashboard();
+        });
     }
 
     /** Shows or hides the Test tab. */
@@ -524,7 +525,8 @@ public final class MainActivity extends ThemedActivity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     lastReport = report;
-                    composeUi.setModel(new DashboardModel(this, report));
+                    composeUi.setModel(new DashboardModel(this, report, lastSe));
+                    refreshSe();
                 });
             } catch (Throwable e) {
                 Log.e(TAG, "inspect failed", e);
@@ -539,6 +541,26 @@ public final class MainActivity extends ThemedActivity {
                     for (Runnable r : done) r.run();
                 });
             }
+        });
+    }
+
+    /**
+     * Asks the LPA process for the SEs of the card. Not part of the report, because looking at a
+     * new card takes a moment and the dashboard should not wait for it.
+     */
+    private void refreshSe() {
+        IO_EXEC.execute(() -> {
+            Bundle answer = EuiccInfoIpc.call(getApplicationContext(), LpaHooks.ARG_SE_STATUS);
+            String setting = EuiccCardReader.isdrSePref();
+            SeOptions se = answer != null
+                    ? new SeOptions(answer.getInt(LpaHooks.KEY_SE_COUNT, IsdrAid.SES_UNKNOWN),
+                            answer.getString(LpaHooks.KEY_SE_IN_USE, setting), setting)
+                    : new SeOptions(IsdrAid.SES_UNKNOWN, setting, setting);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                lastSe = se;
+                composeUi.setModel(new DashboardModel(this, lastReport, se));
+            });
         });
     }
 

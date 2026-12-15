@@ -31,6 +31,11 @@ final class IsdrAid {
             "A0000005591010000000008900000300", // eSIM.me
     };
 
+    /** How many SEs the card has, as far as {@link #effectivePref} needs to know. */
+    static final int SES_UNKNOWN = 0;
+    static final int SES_ONE = 1;
+    static final int SES_TWO = 2;
+
     /** The AID that last worked in this process; valid for the inserted card only. */
     private static volatile String resolved;
 
@@ -59,6 +64,27 @@ final class IsdrAid {
     /** Call when the card was removed: the next card may use another AID. */
     static void forget() {
         resolved = null;
+    }
+
+    /**
+     * The SE that the automatic selection uses on a card with two: the only one with an enabled
+     * profile. {@code previous} stays when none or both have one, or when an SE could not be read
+     * (null), so that disabling a profile does not move the LPA to the other SE.
+     */
+    static String autoSe(Boolean enabledOnSe0, Boolean enabledOnSe1, String previous) {
+        if (enabledOnSe0 == null || enabledOnSe1 == null || enabledOnSe0.equals(enabledOnSe1)) return previous;
+        return enabledOnSe0 ? PREF_SE0 : PREF_SE1;
+    }
+
+    /**
+     * The selection to open ISD-R with. Cards without two SEs only have the automatic one. While
+     * the number is unknown, an explicit setting stays in force: falling back to the automatic one
+     * could silently use the other SE.
+     */
+    static String effectivePref(String setting, int seCount, String autoSe) {
+        if (seCount == SES_ONE) return PREF_AUTO;
+        if (PREF_SE0.equals(setting) || PREF_SE1.equals(setting)) return setting;
+        return seCount == SES_TWO ? autoSe : PREF_AUTO;
     }
 
     /** The candidates for the SE selection {@code pref}, starting with the AID that last worked. */

@@ -31,7 +31,7 @@ Fixes:
 New features:
 
 - A Miuix interface written in Compose, with glass effects, a floating bottom bar and predictive back.
-- Support for cards that use a vendor-specific ISD-R AID, and SE1 selection for eSTK.me.
+- Support for cards that use a vendor-specific ISD-R AID, and SE selection for eSTK.me cards with two SEs.
 - Pages for eSIM card details (with pending notifications and the product details of eSTK.me cards), device status and troubleshooting.
 - A Quick Settings tile, stable and nightly update checks, and log export.
 - English, Simplified Chinese, Traditional Chinese and Japanese.
@@ -84,7 +84,7 @@ If you installed only the APK, for example from the LSPosed module repository, y
 | Open `LPA://` links | No | Opens activation links in the Xiaomi installer |
 | Fix eSIM text in Settings | No | Replaces the "Replace SIM 2" hint |
 | Keep LPA after umount | Yes | Keeps a copy of the LPA in `/data/app`, for apps that root managers unmount |
-| Use SE1 for eSTK.me | Yes | Uses SE1 instead of SE0 |
+| eSTK.me SE selection | Yes | Auto (the SE that has the enabled profile), SE0 or SE1; only for cards with two SEs |
 
 ## Building
 

@@ -91,6 +91,22 @@ public class EuiccInfoTest {
         assertEquals(-1L, EuiccInfo.readSe(card("6A88", "6A88", "6A88"), "1").freeNonVolatile);
     }
 
+    private static boolean hasEnabledProfile(String response) throws Exception {
+        return EuiccInfo.hasEnabledProfile(command -> {
+            assertEquals("80E2910007BF2D045C029F7000", Apdu.toHexUpper(command));
+            return Apdu.fromHex(response);
+        });
+    }
+
+    @Test
+    public void findsTheEnabledProfile() throws Exception {
+        assertTrue(hasEnabledProfile("BF2D0EA00C" + "E3049F700100" + "E3049F700101" + "9000"));
+        assertFalse(hasEnabledProfile("BF2D08A006" + "E3049F700100" + "9000"));
+        assertFalse(hasEnabledProfile("BF2D02A0009000"));
+        assertThrows(IllegalStateException.class, () -> hasEnabledProfile("BF2D038101019000"));
+        assertThrows(IllegalStateException.class, () -> hasEnabledProfile("6A88"));
+    }
+
     @Test
     public void brokenInfoIsRejected() {
         assertThrows(IllegalStateException.class, () -> EuiccInfo.read(card("6A88", CONFIGURED, NOTIFICATIONS)));

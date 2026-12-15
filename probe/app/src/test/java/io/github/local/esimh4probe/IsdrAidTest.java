@@ -36,6 +36,29 @@ public class IsdrAidTest {
     }
 
     @Test
+    public void automaticSelectionUsesTheOnlySeWithAnEnabledProfile() {
+        assertEquals("se0", IsdrAid.autoSe(true, false, "se1"));
+        assertEquals("se1", IsdrAid.autoSe(false, true, "auto"));
+    }
+
+    @Test
+    public void automaticSelectionStaysWhenThereIsNoClearChoice() {
+        assertEquals("se1", IsdrAid.autoSe(false, false, "se1"));
+        assertEquals("auto", IsdrAid.autoSe(true, true, "auto"));
+        assertEquals("se1", IsdrAid.autoSe(true, null, "se1"));
+    }
+
+    @Test
+    public void settingAppliesToCardsWithTwoSesOnly() {
+        assertEquals("se1", IsdrAid.effectivePref("se1", IsdrAid.SES_TWO, "se0"));
+        assertEquals("se0", IsdrAid.effectivePref("auto", IsdrAid.SES_TWO, "se0"));
+        assertEquals("auto", IsdrAid.effectivePref("se1", IsdrAid.SES_ONE, "auto"));
+        // Not known yet: never move away from an explicit setting
+        assertEquals("se1", IsdrAid.effectivePref("se1", IsdrAid.SES_UNKNOWN, "auto"));
+        assertEquals("auto", IsdrAid.effectivePref("auto", IsdrAid.SES_UNKNOWN, "se1"));
+    }
+
+    @Test
     public void everyOrderHasEachCandidateOnce() {
         int count = IsdrAid.order(IsdrAid.PREF_AUTO, null).length;
         for (String pref : new String[]{IsdrAid.PREF_AUTO, IsdrAid.PREF_SE0, IsdrAid.PREF_SE1}) {

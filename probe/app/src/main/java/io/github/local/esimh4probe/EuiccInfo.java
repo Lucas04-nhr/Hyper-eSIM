@@ -18,6 +18,8 @@ final class EuiccInfo {
     private static final byte[] GET_INFO2 = Apdu.fromHex("80E2910003BF220000");
     private static final byte[] GET_CONFIGURED_DATA = Apdu.fromHex("80E2910003BF3C0000");
     private static final byte[] LIST_NOTIFICATIONS = Apdu.fromHex("80E2910003BF280000");
+    /** ES10c GetProfilesInfo whose tag list asks for the profile state only, not for the ICCID. */
+    private static final byte[] GET_PROFILE_STATES = Apdu.fromHex("80E2910007BF2D045C029F7000");
 
     // NotificationEvent, the first bits of a BIT STRING
     static final int EVENT_INSTALL = 0x80;
@@ -103,6 +105,17 @@ final class EuiccInfo {
             // Optional: the page shows the free space as unknown.
         }
         return new Se(eid, info.freeNonVolatile, info.freeVolatile);
+    }
+
+    /** Whether a profile is enabled, over an open ISD-R channel. */
+    static boolean hasEnabledProfile(Apdu.Transceiver tx) throws Exception {
+        byte[] list = Tlv.find(Tlv.parse(body(Apdu.transceive(tx, GET_PROFILE_STATES), 0xBF2D)), 0xA0);
+        if (list == null) throw new IllegalStateException("Profile list unavailable");
+        for (Tlv profile : Tlv.parse(list)) {
+            byte[] state = Tlv.find(Tlv.parse(profile.value), 0x9F70);
+            if (state != null && state.length == 1 && state[0] == 1) return true;
+        }
+        return false;
     }
 
     void parseInfo2(byte[] response) {

@@ -13,7 +13,6 @@
     <string name="btn_turn_on">オンにする</string>
     <string name="tag_esim">SIM2 eSIM</string>
     <string name="tag_no_esim">eSIM なし</string>
-    <string name="tag_se1">SE1</string>
     <string name="tag_umount">アンマウント保護</string>
     <string name="status_attention">確認が必要です</string>
     <string name="status_wait_mount">Xiaomi LPA がまだマウントされていません</string>
@@ -71,7 +70,8 @@
     <string name="row_lpa_uri">LPA:// リンクを開く</string>
     <string name="row_rewrite_text">設定の eSIM 文言を修正</string>
     <string name="row_umount_guard">アンマウント後も LPA を維持</string>
-    <string name="row_estk_se1">eSTK.me で SE1 を使用</string>
+    <string name="row_se">eSTK.me の SE 選択</string>
+    <string name="se_auto">自動</string>
     <string name="row_tester">テストタブを表示</string>
     <string name="esim_sub_module_off">先にブリッジをオンにしてください</string>
     <string name="esim_sub_on">オン · システム設定と同期中</string>
@@ -87,8 +87,11 @@
     <string name="umount_sub_active">オン · /data/app にコピーを保持しています</string>
     <string name="umount_sub_overlay">オフ · オーバーレイマウントのみ</string>
     <string name="umount_sub_waiting">LPA のマウント後に利用できます</string>
-    <string name="se1_sub_on">SE1 を使用中</string>
-    <string name="se1_sub_off">SE0（標準 ISD-R）を使用中</string>
+    <string name="se_sub_auto_in_use">%1$s を使用中（自動選択）</string>
+    <string name="se_sub_auto">有効なプロファイルがある SE を使用します</string>
+    <string name="se_sub_fixed">常に %1$s を使用します</string>
+    <string name="se_sub_single">SE を 2 つ持つ eSTK.me カード専用です</string>
+    <string name="se_sub_unknown">カードの SE をまだ確認できていません</string>
     <string name="tester_sub_on">下部バーに表示</string>
     <string name="tester_sub_off">非表示</string>
     <string name="snack_refreshed">状態を更新しました</string>
@@ -129,8 +132,7 @@
     <string name="dialog_need_reboot_message">ブリッジはオンです。Xiaomi LPA をマウントするには端末を再起動してください。</string>
     <string name="dialog_master_off_title">ブリッジをオフにしました</string>
     <string name="dialog_master_off_message">スロット 2 の設定を復元しました。システムへの変更を取り除くには再起動してください。</string>
-    <string name="dialog_se1_title">SE1 に切り替えました</string>
-    <string name="dialog_se0_title">SE0 に切り替えました</string>
+    <string name="dialog_se_title">SE の選択を変更しました</string>
     <string name="dialog_se_message">新しい eSIM セッションでは選択した SE が使用されます。設定アプリは EID とプロファイル一覧をキャッシュするため、プロファイルを管理する前に再起動してください。</string>
     <string name="dialog_root_title">root 権限が必要です</string>
     <string name="dialog_root_message">この設定には root 権限が必要です。KernelSU、SukiSU、Magisk または APatch で「%1$s」に root 権限を許可してからやり直してください。</string>
@@ -340,7 +342,7 @@
     <string name="ts_fix_phone_hook">LSPosed でこのアプリを有効にし、スコープ com.android.phone を選択してから再起動してください。</string>
     <string name="ts_fix_lpa_hook">LSPosed でこのアプリを有効にし、スコープ com.miui.euicc を選択してから再起動してください。</string>
     <string name="ts_fix_card_absent">SIM2 が空です。eSIM カードを SIM2 に挿入してください。</string>
-    <string name="ts_fix_card_regular">SIM2 のカードは eSIM カードとして認識されませんでした。eSIM カードの場合は、挿し直してからホームの再検出をタップしてください。eSTK.me の場合は SE1 の設定も確認してください。</string>
+    <string name="ts_fix_card_regular">SIM2 のカードは eSIM カードとして認識されませんでした。eSIM カードの場合は、挿し直してからホームの再検出をタップしてください。eSTK.me の場合は 「eSTK.me の SE 選択」の設定も確認してください。</string>
     <string name="ts_fix_card_detecting">SIM2 のカードを検出中です。しばらく待ってから下に引いてください。変わらない場合は、カードを挿し直してください。</string>
     <string name="ts_fix_switch">設定でシステム eSIM をオンにするか、クイック設定タイルを使用してください。</string>
     <string name="ts_hooks_phone">電話プロセス</string>

@@ -17,9 +17,11 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     `PhoneHooks.java` (`com.android.phone`, control IPC) and `LpaHooks.java` (Xiaomi LPA);
     `OmapiBridge.java` is the APDU bridge. Install hooks through `HookHealth` so that the
     troubleshooting page can report the ones that fail.
-  - `Apdu`, `IsdrAid`, `EuiccInfo`, `EstkInfo`, `ActivationCode`, `AgreementCode`, `Versions`, `Changelog`,
+  - `Apdu`, `IsdrAid`, `EuiccInfo`, `EstkInfo`, `SeOptions`, `ActivationCode`, `AgreementCode`, `Versions`, `Changelog`,
     `SimTextRewriter`, `Troubleshooting`: logic without Android imports, covered by the JVM unit tests in
     `probe/app/src/test`. Keep them free of Android imports and update the tests with them.
+  - SEs of eSTK.me cards are SE0 and SE1 everywhere, as on the card. `OmapiBridge.sePref()` resolves
+    the SE setting for the inserted card.
   - `CardTypeGuard.java`: fail-closed ISD-R detection and switch-state cache.
   - `MainActivity.java` holds the logic of the main screen and `MainScreen.kt` its Compose pages;
     `DashboardModel.java` / `MainUiState.kt` hold the state they show.

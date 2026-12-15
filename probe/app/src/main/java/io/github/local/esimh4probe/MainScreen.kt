@@ -520,6 +520,9 @@ private fun SettingsPage(activity: MainActivity, state: MainUiState, bottom: Dp,
     // A switch shows the new value while its change runs, and the old one again if it fails.
     val overrides = remember { mutableStateMapOf<String, Boolean>() }
     val pending = remember { mutableStateMapOf<String, Boolean>() }
+    // The SE being applied, see MainActivity.requestSe
+    var pendingSe by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(model?.se) { pendingSe = null }
     // A new report shows the real state; keep only the values of changes still running.
     LaunchedEffect(model) {
         overrides.keys.filter { it !in pending }.forEach { overrides.remove(it) }
@@ -654,7 +657,24 @@ private fun SettingsPage(activity: MainActivity, state: MainUiState, bottom: Dp,
                     startAction = { MiuixRowIcon(R.drawable.ic_science_24) },
                 )
                 SettingSwitch(MainActivity.SW_UMOUNT_GUARD, model?.umountGuard, R.string.row_umount_guard, R.drawable.ic_shield_24)
-                SettingSwitch(MainActivity.SW_ESTK_SE1, model?.estkSe1, R.string.row_estk_se1, R.drawable.ic_sync_alt_24)
+                val seValues = model?.se?.values ?: listOf(IsdrAid.PREF_AUTO)
+                val seSelected = pendingSe ?: model?.se?.selected
+                VersionedDropdownPreference(
+                    title = stringResource(R.string.row_se),
+                    summary = model?.seSummary ?: stringResource(R.string.status_loading_summary),
+                    backdrop = backdrop,
+                    items = seValues.map { SeOptions.name(it) ?: stringResource(R.string.se_auto) },
+                    selectedIndex = seValues.indexOf(seSelected).coerceAtLeast(0),
+                    enabled = model?.seEnabled == true && pendingSe == null,
+                    startAction = { MiuixRowIcon(R.drawable.ic_sync_alt_24) },
+                    onSelectedIndexChange = { index ->
+                        val value = seValues.getOrNull(index)
+                        if (value != null && value != seSelected) {
+                            pendingSe = value
+                            activity.requestSe(value) { ok -> if (!ok) pendingSe = null }
+                        }
+                    },
+                )
             }
         }
         item(key = "updates") {

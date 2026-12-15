@@ -38,6 +38,8 @@ import java.util.concurrent.TimeUnit;
 final class OmapiBridge {
     private static final String TAG = "EsimH4Compat";
     private static final long EID_CACHE_MS = 10000L;
+    /** How long to wait after the SEs could not be read; each try can take some seconds. */
+    private static final long SE_RETRY_MS = 60000L;
 
     /** Set while this module itself uses the telephony APDU methods, so its own hooks stay out. */
     static final ThreadLocal<Boolean> IN_DIRECT_RIL = ThreadLocal.withInitial(() -> Boolean.FALSE);
@@ -82,6 +84,11 @@ final class OmapiBridge {
     private static String cachedEid;
     private static long cachedEidAt;
     private static boolean observingCard;
+    /** {@code IsdrAid.SES_*} of the inserted card. */
+    private static int seCount = IsdrAid.SES_UNKNOWN;
+    /** What the automatic selection uses on a card with two SEs. */
+    private static String autoSe = IsdrAid.PREF_AUTO;
+    private static long sesCheckedAt;
 
     private OmapiBridge() {}
 
@@ -151,6 +158,9 @@ final class OmapiBridge {
         }
         clearEid();
         IsdrAid.forget();
+        seCount = IsdrAid.SES_UNKNOWN;
+        autoSe = IsdrAid.PREF_AUTO;
+        sesCheckedAt = 0L;
         RIL_CHANNELS.clear();
         for (Map.Entry<Integer, Channel> entry : new ArrayList<>(CHANNELS.entrySet())) {
             try {
@@ -160,6 +170,86 @@ final class OmapiBridge {
             } catch (Throwable ignored) {
                 // The card is gone, so closing can fail; close() already removed the entry.
             }
+        }
+    }
+
+    /** The SE selection in use: the setting of the user, resolved for the inserted card. */
+    static synchronized String sePref() {
+        detectSes(false);
+        return IsdrAid.effectivePref(EuiccCardReader.isdrSePref(), seCount, autoSe);
+    }
+
+    /** {@code IsdrAid.SES_*}; call {@link #sePref} first, which looks at a new card. */
+    static synchronized int seCount() {
+        return seCount;
+    }
+
+    /**
+     * Finds out once per card whether it has two SEs and which one has an enabled profile.
+     * {@code refresh} looks again, for profiles that another app switched. Does nothing while the
+     * LPA has a channel open, so the SE never changes during its work.
+     */
+    private static void detectSes(boolean refresh) {
+        if (isBusy() || isSim2Absent()) return;
+        long now = SystemClock.elapsedRealtime();
+        if (!refresh && (seCount != IsdrAid.SES_UNKNOWN
+                || (sesCheckedAt != 0L && now - sesCheckedAt < SE_RETRY_MS))) {
+            return;
+        }
+        String setting = EuiccCardReader.isdrSePref();
+        String before = IsdrAid.effectivePref(setting, seCount, autoSe);
+        try {
+            // SE1 first: most cards do not have it, and then nothing else has to be read.
+            SeState se1 = readSeState(IsdrAid.ESTK_SE1);
+            SeState se0 = se1 != null ? readSeState(IsdrAid.ESTK_SE0) : null;
+            if (se0 == null || se1 == null || se0.eid.equals(se1.eid)) {
+                seCount = IsdrAid.SES_ONE;
+                autoSe = IsdrAid.PREF_AUTO;
+            } else {
+                seCount = IsdrAid.SES_TWO;
+                autoSe = IsdrAid.autoSe(se0.hasEnabledProfile, se1.hasEnabledProfile, autoSe);
+                Log.i(TAG, "card has two SEs; automatic selection: " + autoSe);
+            }
+        } catch (Exception e) {
+            // Keep what is known about the card.
+            Log.i(TAG, "SEs not checked: " + EuiccCardReader.unwrap(e).getClass().getSimpleName());
+        }
+        sesCheckedAt = SystemClock.elapsedRealtime();
+        if (!before.equals(IsdrAid.effectivePref(setting, seCount, autoSe))) {
+            // The EID and AID belong to the SE used before
+            clearEid();
+            IsdrAid.forget();
+        }
+    }
+
+    private static final class SeState {
+        final String eid;
+        /** Null when the card does not tell. */
+        final Boolean hasEnabledProfile;
+
+        SeState(String eid, Boolean hasEnabledProfile) {
+            this.eid = eid;
+            this.hasEnabledProfile = hasEnabledProfile;
+        }
+    }
+
+    /** Null when the card does not have the SE; throws when it could not be read. */
+    private static SeState readSeState(String aid) throws Exception {
+        try {
+            return readExact(aid, tx -> {
+                String eid = EuiccCardReader.readEid(tx);
+                if (eid == null) throw new IllegalStateException("EID unavailable");
+                Boolean enabled = null;
+                try {
+                    enabled = EuiccInfo.hasEnabledProfile(tx);
+                } catch (Exception e) {
+                    Log.i(TAG, "profile states unavailable: " + e.getClass().getSimpleName());
+                }
+                return new SeState(eid, enabled);
+            });
+        } catch (Exception e) {
+            if (EuiccCardReader.unwrap(e) instanceof NoSuchElementException) return null;
+            throw e;
         }
     }
 
@@ -292,7 +382,7 @@ final class OmapiBridge {
             return openExact(aid, p2);
         }
         Exception otherErr = null;
-        String pref = EuiccCardReader.isdrSePref();
+        String pref = sePref();
         for (String candidate : IsdrAid.order(pref)) {
             if (otherErr != null && !IsdrAid.mayTryAfterError(pref, candidate)) continue;
             try {
@@ -434,7 +524,7 @@ final class OmapiBridge {
     private static <T> T readViaRil(Context ctx, EuiccCardReader.IsdrReader<T> reader) throws Exception {
         IN_DIRECT_RIL.set(true);
         try {
-            return EuiccCardReader.readViaRil(ctx, reader);
+            return EuiccCardReader.readViaRil(ctx, sePref(), reader);
         } finally {
             IN_DIRECT_RIL.set(false);
         }
@@ -494,9 +584,10 @@ final class OmapiBridge {
     /** Reads the card details over a channel of its own; check {@link #isBusy} first. */
     static synchronized EuiccInfo readEuiccInfo() throws Exception {
         if (isBusy()) throw new IllegalStateException("The LPA is using the card");
+        detectSes(true);
         EuiccInfo info = readIsdrInfo();
         info.estk = readApplet(EstkInfo.AID, EstkInfo::read);
-        if (info.estk != null || IsdrAid.isEstk(IsdrAid.resolved())) {
+        if (info.estk != null || seCount == IsdrAid.SES_TWO || IsdrAid.isEstk(IsdrAid.resolved())) {
             // Some eSTK.me cards are two eUICCs in one, each with its own EID and storage
             info.se0 = readApplet(IsdrAid.ESTK_SE0, OmapiBridge::readSe);
             info.se1 = readApplet(IsdrAid.ESTK_SE1, OmapiBridge::readSe);
@@ -510,20 +601,26 @@ final class OmapiBridge {
      */
     private static <T> T readApplet(String aid, EuiccCardReader.IsdrReader<T> reader) {
         try {
+            return readExact(aid, reader);
+        } catch (Exception e) {
+            Log.i(TAG, "applet unavailable: " + EuiccCardReader.unwrap(e).getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    /** The same, but throws {@link NoSuchElementException} when the card does not have the AID. */
+    private static <T> T readExact(String aid, EuiccCardReader.IsdrReader<T> reader) throws Exception {
+        Context ctx;
+        try {
             return readAndClose(openExact(aid, 0), reader);
         } catch (Exception e) {
-            Throwable cause = EuiccCardReader.unwrap(e);
-            if (cause instanceof NoSuchElementException) return null;
-            Log.i(TAG, "OMAPI applet unavailable: " + cause.getClass().getSimpleName());
+            ctx = resolveContext();
+            if (ctx == null || EuiccCardReader.unwrap(e) instanceof NoSuchElementException) throw e;
+            Log.i(TAG, "OMAPI applet unavailable: " + EuiccCardReader.unwrap(e).getClass().getSimpleName());
         }
-        Context ctx = resolveContext();
-        if (ctx == null) return null;
         IN_DIRECT_RIL.set(true);
         try {
             return EuiccCardReader.readAppletViaRil(ctx, aid, reader);
-        } catch (Exception e) {
-            Log.i(TAG, "RIL applet unavailable: " + EuiccCardReader.unwrap(e).getClass().getSimpleName());
-            return null;
         } finally {
             IN_DIRECT_RIL.set(false);
         }
