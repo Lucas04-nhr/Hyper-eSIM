@@ -292,19 +292,6 @@ internal fun AboutPage(
                                     title = stringResource(R.string.legal_title),
                                     onClick = { activity.startActivity(Intent(activity, LegalActivity::class.java)) },
                                 )
-                                ArrowPreference(
-                                    title = stringResource(R.string.onboarding_show_again),
-                                    onClick = {
-                                        activity.startActivity(
-                                            Intent(activity, OnboardingActivity::class.java)
-                                                .putExtra(OnboardingActivity.EXTRA_REVIEW, true),
-                                        )
-                                    },
-                                )
-                                ArrowPreference(
-                                    title = stringResource(R.string.consent_withdraw),
-                                    onClick = { askWithdraw = true },
-                                )
                                 val commit = data.shortCommit()
                                 if (commit != null) {
                                     ArrowPreference(
@@ -324,6 +311,21 @@ internal fun AboutPage(
                                         onClick = { open(person.url) },
                                     )
                                 }
+                            }
+                            AboutCard {
+                                ArrowPreference(
+                                    title = stringResource(R.string.onboarding_show_again),
+                                    onClick = {
+                                        activity.startActivity(
+                                            Intent(activity, OnboardingActivity::class.java)
+                                                .putExtra(OnboardingActivity.EXTRA_REVIEW, true),
+                                        )
+                                    },
+                                )
+                                ArrowPreference(
+                                    title = stringResource(R.string.consent_withdraw),
+                                    onClick = { askWithdraw = true },
+                                )
                             }
                             Text(
                                 text = stringResource(R.string.about_copyright, data.years()),
