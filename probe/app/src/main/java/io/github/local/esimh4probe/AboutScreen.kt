@@ -511,10 +511,10 @@ private fun TextureSetSheet(show: Boolean, settings: TextureSettings, onDismiss:
     }
 }
 
-/** App icon, name (with a gradient, like the Miuix example) and version; fades out on scroll. */
+/** The gradient of the app icon and name over the background effect, here and on the first-run start page. */
 @Composable
-private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, onClick: () -> Unit) {
-    val nameBrush = remember(isDark) {
+internal fun rememberNameBrush(isDark: Boolean): Brush =
+    remember(isDark) {
         Brush.linearGradient(
             if (isDark) {
                 listOf(Color(0xFFC3B8FF), Color(0xFFF2B6D9))
@@ -523,6 +523,19 @@ private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, 
             },
         )
     }
+
+/** Fills what is drawn, such as an icon's glyph, with [brush]. */
+internal fun Modifier.brushTint(brush: Brush): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(brush, blendMode = BlendMode.SrcIn)
+    }
+
+/** App icon, name (with a gradient, like the Miuix example) and version; fades out on scroll. */
+@Composable
+private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, onClick: () -> Unit) {
+    val nameBrush = rememberNameBrush(isDark)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -541,12 +554,7 @@ private fun Header(versionText: String, isDark: Boolean, progress: () -> Float, 
             tint = MiuixTheme.colorScheme.onSurface,
             modifier = Modifier.size(160.dp)
                 .clickable(interactionSource = null, indication = null, onClick = onClick)
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    // Use the name's contrast-aware gradient, masked to the glyph.
-                    drawRect(nameBrush, blendMode = BlendMode.SrcIn)
-                },
+                .brushTint(nameBrush),
         )
         BasicText(
             text = stringResource(R.string.app_name),

@@ -48,6 +48,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -77,6 +78,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -232,6 +234,8 @@ private fun rememberFullScreenTexture(): TextureSettings =
 @Composable
 private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, onNext: () -> Unit) {
     val colors = MiuixTheme.colorScheme
+    val isDark = isSystemInDarkTheme()
+    val nameBrush = rememberNameBrush(isDark)
     val intro = remember { Animatable(if (state.introPlayed) 1f else 0f) }
     LaunchedEffect(Unit) {
         intro.animateTo(1f, tween(INTRO_MS, easing = LinearEasing))
@@ -239,7 +243,7 @@ private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, on
     }
     val ready by remember { derivedStateOf { intro.value >= 0.85f } }
     BgEffectBackground(
-        isDark = isSystemInDarkTheme(),
+        isDark = isDark,
         surface = colors.surface,
         modifier = Modifier.fillMaxSize(),
         alpha = { phase(intro.value, 0f, 0.7f) },
@@ -281,19 +285,22 @@ private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, on
                         alpha = p
                         scaleX = 0.85f + 0.15f * p
                         scaleY = 0.85f + 0.15f * p
-                    },
+                    }
+                    .brushTint(nameBrush),
             )
-            Text(
+            BasicText(
                 text = stringResource(R.string.app_name),
                 modifier = Modifier.graphicsLayer {
                     val p = phase(intro.value, 0.3f, 0.8f)
                     alpha = p
                     translationY = (1f - p) * 30.dp.toPx()
                 },
-                color = colors.onSurface,
-                fontSize = 40.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
+                style = TextStyle(
+                    brush = nameBrush,
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                ),
             )
             Spacer(Modifier.weight(4f))
             Box(
