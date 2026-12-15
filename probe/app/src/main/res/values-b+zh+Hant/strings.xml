@@ -252,6 +252,9 @@
     <string name="update_startup">啟動時檢查更新</string>
     <string name="update_available">發現更新：%1$s</string>
     <string name="update_details">在 %1$s 查看詳情</string>
+    <string name="update_changelog">更新內容</string>
+    <!-- The changelog in this language, in the root of the repository -->
+    <string name="changelog_file">CHANGELOG.zh-TW.md</string>
     <string name="update_notification_channel">更新下載</string>
     <string name="update_pause">暫停</string>
     <string name="update_resume">繼續</string>

@@ -127,11 +127,12 @@ public final class UpdateChecker {
                 if (update == null) {
                     if (!silent) toast(app, app.getString(R.string.update_current));
                 } else {
+                    java.util.List<Changelog.Section> changelog = changelog(app, update, installed, nightly);
                     MAIN.post(() -> {
                         if (!context.isFinishing() && !context.isDestroyed()
                                 && (!silent || checkAtStartup(app)) && isNightly(app) == nightly) {
                             UpdatePrompt.show(context, app.getString(R.string.update_available, update.version),
-                                    update.details, () -> download(context, update));
+                                    update.details, changelog, () -> download(context, update));
                         }
                     });
                 }
@@ -143,6 +144,38 @@ public final class UpdateChecker {
         }, "EsimH4-Updates").start();
     }
 
+    /**
+     * The notes to show for {@code update}, in the app's language where translated: those of the
+     * offered release, or for a nightly those of every version newer than the installed one.
+     * Empty when they cannot be read, which must not keep the user from updating.
+     */
+    private static java.util.List<Changelog.Section> changelog(
+            Context app, Download update, AboutInfo installed, boolean nightly) {
+        try {
+            String english = changelogFile(update, "CHANGELOG.md");
+            String file = app.getString(R.string.changelog_file);
+            String translated = null;
+            if (!file.equals("CHANGELOG.md")) {
+                try {
+                    translated = changelogFile(update, file);
+                } catch (IOException e) {
+                    android.util.Log.w("EsimH4-Updates", "Could not read " + file, e);
+                }
+            }
+            return nightly ? Changelog.newerThan(english, translated, installed.versionName)
+                    : Changelog.forRelease(english, translated, update.ref);
+        } catch (Exception e) {
+            android.util.Log.w("EsimH4-Updates", "Could not read the changelog", e);
+            return java.util.Collections.emptyList();
+        }
+    }
+
+    /** A changelog file as of the commit or tag of {@code update}; null when it does not exist there. */
+    private static String changelogFile(Download update, String file) throws IOException {
+        return fetch(API + update.repository + "/contents/" + file + "?ref=" + Uri.encode(update.ref),
+                "application/vnd.github.raw+json", 5000, 5000);
+    }
+
     private static Download stable(AboutInfo installed) throws Exception {
         JSONObject release = get(API + AboutInfo.PROJECT_REPO + "/releases/latest");
         if (release == null || release.optBoolean("draft") || release.optBoolean("prerelease")) return null;
@@ -151,6 +184,8 @@ public final class UpdateChecker {
         Download update = asset(release.getJSONArray("assets"));
         if (update == null) throw new IOException("No compatible release asset in " + AboutInfo.PROJECT_REPO);
         update.version = Versions.label(tag);
+        update.repository = AboutInfo.PROJECT_REPO;
+        update.ref = tag;
         update.details = release.getString("html_url");
         return update;
     }
@@ -263,8 +298,10 @@ public final class UpdateChecker {
                         + repository + "/actions/artifacts/" + newest.getLong("id") + ".zip");
                 update.sha256 = newest.optString("digest", "");
                 update.version = newestBuild.label();
-                update.details = "https://github.com/" + repository + "/actions/runs/"
-                        + newest.getJSONObject("workflow_run").getLong("id");
+                JSONObject run = newest.getJSONObject("workflow_run");
+                update.details = "https://github.com/" + repository + "/actions/runs/" + run.getLong("id");
+                update.repository = repository;
+                update.ref = run.getString("head_sha");
                 return update;
             }
             if (items.length() < 100) break;
@@ -288,10 +325,17 @@ public final class UpdateChecker {
     }
 
     private static JSONObject get(String url) throws Exception {
+        String body = fetch(url, "application/vnd.github+json", 15000, 20000);
+        return body == null ? null : new JSONObject(body);
+    }
+
+    /** The response body, or null for 404. */
+    private static String fetch(String url, String accept, int connectTimeout, int readTimeout)
+            throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setConnectTimeout(15000);
-        connection.setReadTimeout(20000);
-        connection.setRequestProperty("Accept", "application/vnd.github+json");
+        connection.setConnectTimeout(connectTimeout);
+        connection.setReadTimeout(readTimeout);
+        connection.setRequestProperty("Accept", accept);
         connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
         connection.setRequestProperty("User-Agent", "Hyper-eSIM-UpdateChecker");
         try {
@@ -301,7 +345,7 @@ public final class UpdateChecker {
             if (status != 200) throw new IOException("GitHub HTTP " + status
                     + ((status == 403 || status == 429) ? " (rate limit or access denied)" : ""));
             try (InputStream in = connection.getInputStream()) {
-                return new JSONObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
         } finally {
             connection.disconnect();
@@ -317,6 +361,9 @@ public final class UpdateChecker {
         final String url;
         String version;
         String details;
+        /** Where to read the changelog: the repository, and the release tag or nightly commit. */
+        String repository;
+        String ref;
         String sha256;
         Download(String name, String url) throws IOException {
             if (!url.startsWith("https://") || !name.matches("[A-Za-z0-9._+() -]+")) {

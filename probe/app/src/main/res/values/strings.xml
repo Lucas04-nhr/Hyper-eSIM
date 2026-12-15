@@ -252,6 +252,9 @@
     <string name="update_startup">Check for Updates at Startup</string>
     <string name="update_available">Update Available: %1$s</string>
     <string name="update_details">See details on %1$s</string>
+    <string name="update_changelog">What\'s New</string>
+    <!-- The changelog in this language, in the root of the repository -->
+    <string name="changelog_file">CHANGELOG.md</string>
     <string name="update_notification_channel">Update downloads</string>
     <string name="update_pause">Pause</string>
     <string name="update_resume">Resume</string>

@@ -252,6 +252,9 @@
     <string name="update_startup">起動時に更新を確認</string>
     <string name="update_available">更新があります：%1$s</string>
     <string name="update_details">詳細は %1$s をご覧ください</string>
+    <string name="update_changelog">更新内容</string>
+    <!-- The changelog in this language, in the root of the repository -->
+    <string name="changelog_file">CHANGELOG.ja.md</string>
     <string name="update_notification_channel">更新のダウンロード</string>
     <string name="update_pause">一時停止</string>
     <string name="update_resume">再開</string>

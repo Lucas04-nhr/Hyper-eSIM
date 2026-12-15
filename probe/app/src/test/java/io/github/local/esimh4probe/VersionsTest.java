@@ -45,6 +45,13 @@ public class VersionsTest {
     }
 
     @Test
+    public void readsTheVersionNameOfTags() {
+        assertEquals("0.7.0", Versions.name("700-v0.7.0"));
+        assertEquals("0.7.0", Versions.name("v0.7.0"));
+        assertNull(Versions.name("nightly"));
+    }
+
+    @Test
     public void unknownTagIsAnError() {
         assertThrows(IllegalArgumentException.class, () -> Versions.isNewer("nightly", "0.6.1", 601));
     }

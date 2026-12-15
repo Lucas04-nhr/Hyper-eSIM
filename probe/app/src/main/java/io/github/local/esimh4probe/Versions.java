@@ -46,6 +46,14 @@ final class Versions {
         return coded.matches() ? coded.group(2) + "(" + coded.group(1) + ")" : tag;
     }
 
+    /** "0.6.1" for "v0.6.1" or "601-v0.6.1"; null when the tag is not a version. */
+    static String name(String tag) {
+        Matcher coded = CODED_TAG.matcher(tag);
+        if (coded.matches()) return coded.group(2);
+        Matcher version = VERSION.matcher(tag);
+        return version.matches() ? version.group(1) : null;
+    }
+
     /** Whether the release {@code tag} is newer than the installed build. */
     static boolean isNewer(String tag, String installedName, long installedCode) {
         Matcher coded = CODED_TAG.matcher(tag);

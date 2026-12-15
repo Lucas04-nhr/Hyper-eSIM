@@ -11,6 +11,7 @@ The release workflow publishes the section of the tagged version as the release 
 - The app icon and name on the first first-run page now use the same gradient as on the About page.
 - The code for agreeing to the legal and privacy statement is now at the end of the statement.
 - The button on the last first-run page now reloads the app with its launch animation, like changing the language.
+- The update dialog now shows what is new, in the language of the app.
 
 ## 1.0.2
 

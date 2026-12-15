@@ -17,7 +17,7 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     `PhoneHooks.java` (`com.android.phone`, control IPC) and `LpaHooks.java` (Xiaomi LPA);
     `OmapiBridge.java` is the APDU bridge. Install hooks through `HookHealth` so that the
     troubleshooting page can report the ones that fail.
-  - `Apdu`, `IsdrAid`, `EuiccInfo`, `ActivationCode`, `AgreementCode`, `Versions`,
+  - `Apdu`, `IsdrAid`, `EuiccInfo`, `ActivationCode`, `AgreementCode`, `Versions`, `Changelog`,
     `SimTextRewriter`, `Troubleshooting`: logic without Android imports, covered by the JVM unit tests in
     `probe/app/src/test`. Keep them free of Android imports and update the tests with them.
   - `CardTypeGuard.java`: fail-closed ISD-R detection and switch-state cache.
@@ -86,6 +86,9 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 - Pushes to every branch build a nightly. Pushing a version tag (`v1.0.1`) makes a stable build, which the
   `release` job publishes as a GitHub Release. The tag must match `versionName`, and `CHANGELOG.md`
   must have a section for that version (`## 1.0.1`): it becomes the release notes.
+- The update dialog reads `CHANGELOG.md` and its translations (`CHANGELOG.zh-CN.md`, `CHANGELOG.zh-TW.md`,
+  `CHANGELOG.ja.md`) from GitHub, at the release tag or the nightly's commit. Update all four together and
+  keep the `## <version>` headings the same; a version without a translation is shown in English.
 - Nightly and stable builds share one build number: the last one plus one, stored as the git ref
   `refs/build-number/<number>`. Do not delete those refs.
 - Scheduled runs and pushes skip commits that already have a nightly. The app's update check reads

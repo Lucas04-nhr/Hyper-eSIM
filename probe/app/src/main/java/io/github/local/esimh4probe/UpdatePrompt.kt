@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -33,8 +36,9 @@ import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-fun show(activity: Activity, title: String, details: String, download: Runnable) {
+fun show(activity: Activity, title: String, details: String, changelog: List<Changelog.Section>, download: Runnable) {
     if (activity.isFinishing || activity.isDestroyed) return
     val open = {
         try {
@@ -71,6 +75,31 @@ fun show(activity: Activity, title: String, details: String, download: Runnable)
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     Text(text = title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                    if (changelog.isNotEmpty()) {
+                        // Takes only the height that the title, link and buttons leave
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = false)
+                                .heightIn(max = 320.dp)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                text = activity.getString(R.string.update_changelog),
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            changelog.forEach { section ->
+                                Text(text = section.version, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                Text(
+                                    text = section.text,
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                )
+                            }
+                        }
+                    }
                     Text(
                         text = label,
                         color = if (isSystemInDarkTheme()) Color(0xFF8AB4F8) else Color(0xFF1565C0),
