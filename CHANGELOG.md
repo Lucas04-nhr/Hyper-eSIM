@@ -2,10 +2,12 @@
 
 The release workflow publishes the section of the tagged version as the release notes.
 
-## 1.1.1
+## 1.2.0
 
 - The code for agreeing to the legal and privacy statement now appears 10 seconds after you reach the end of the statement. A progress bar is shown until then.
 - The confirm button for withdrawing your agreement is now red.
+- Updated the included Xiaomi LPA from 4.1.0.1 to 5.1.2.1.
+- Fixed system apps and the Xiaomi LPA being told that the phone does not support eSIM while the bridge was on.
 
 ## 1.1.0
 

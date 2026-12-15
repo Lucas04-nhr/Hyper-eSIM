@@ -350,26 +350,32 @@ final class PhoneHooks {
                     hook(method).intercept(chain -> {
                         rememberEsimManager(chain.getThisObject());
                         if (!active() || inNativeRestore()) return chain.proceed();
-                        Context ctx = resolvePhoneContext();
-                        if (ctx == null || !CardTypeGuard.isEuicc(ctx)) return false;
-                        if (!checkActiveState) return true;
-                        TelephonyManager tm = ctx.getSystemService(TelephonyManager.class);
-                        int simState = tm != null ? tm.getSimState(1) : TelephonyManager.SIM_STATE_UNKNOWN;
-                        if (simState == TelephonyManager.SIM_STATE_ABSENT
-                                || simState == TelephonyManager.SIM_STATE_UNKNOWN) {
-                            return false;
+                        // Other apps ask through Binder, and the card state is not readable with their identity
+                        long token = Binder.clearCallingIdentity();
+                        try {
+                            Context ctx = resolvePhoneContext();
+                            if (ctx == null || !CardTypeGuard.isEuicc(ctx)) return false;
+                            if (!checkActiveState) return true;
+                            TelephonyManager tm = ctx.getSystemService(TelephonyManager.class);
+                            int simState = tm != null ? tm.getSimState(1) : TelephonyManager.SIM_STATE_UNKNOWN;
+                            if (simState == TelephonyManager.SIM_STATE_ABSENT
+                                    || simState == TelephonyManager.SIM_STATE_UNKNOWN) {
+                                return false;
+                            }
+                            if (Settings.Secure.getInt(ctx.getContentResolver(), CardTypeGuard.KEY_ENABLE_ESIM, 0) != 1) {
+                                return false;
+                            }
+                            if (simState == TelephonyManager.SIM_STATE_READY) {
+                                return true;
+                            }
+                            // Brand-new empty eUICC (e.g. 小白卡) or eUICC with all SGP.22 profiles disabled may stay
+                            // in SIM_STATE_NOT_READY without an active profile; keep eSIM logically active when
+                            // enabled so Settings keeps "Manage eSIM" clickable for downloading the first profile.
+                            SubscriptionInfo subInfo = Sim2Subscription.resolveOrNull(ctx);
+                            return subInfo == null || Sim2Subscription.enabledSafe(subInfo);
+                        } finally {
+                            Binder.restoreCallingIdentity(token);
                         }
-                        if (Settings.Secure.getInt(ctx.getContentResolver(), CardTypeGuard.KEY_ENABLE_ESIM, 0) != 1) {
-                            return false;
-                        }
-                        if (simState == TelephonyManager.SIM_STATE_READY) {
-                            return true;
-                        }
-                        // Brand-new empty eUICC (e.g. 小白卡) or eUICC with all SGP.22 profiles disabled may stay
-                        // in SIM_STATE_NOT_READY without an active profile; keep eSIM logically active when
-                        // enabled so Settings keeps "Manage eSIM" clickable for downloading the first profile.
-                        SubscriptionInfo subInfo = Sim2Subscription.resolveOrNull(ctx);
-                        return subInfo == null || Sim2Subscription.enabledSafe(subInfo);
                     });
                 } else if ("setEsimState".equals(mName)
                         && method.getParameterCount() == 1

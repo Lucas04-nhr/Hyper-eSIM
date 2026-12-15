@@ -28,7 +28,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Hooks in MIUIEsimLPA (com.miui.euicc, v4.1.0.1): routes its ISD-R channels to SIM2 through
+ * Hooks in MIUIEsimLPA (com.miui.euicc, v5.1.2.1): routes its ISD-R channels to SIM2 through
  * {@link OmapiBridge} and answers the EID probe and the card requests of the app.
  */
 final class LpaHooks {
@@ -581,7 +581,7 @@ final class LpaHooks {
     }
 
     private void hookNickname(ClassLoader loader) throws Exception {
-        // Adapt MIUIEsimLPA v4.1.0.1 ProfileManageFragment$f.b(String) nickname editing for removable SIM2 eUICC:
+        // Adapt MIUIEsimLPA v5.1.2.1 ProfileManageFragment$f.b(String) nickname editing for removable SIM2 eUICC:
         // Always send the SGP.22 SetNickname APDU via AndroidProfile.u(str, cb, 1) and sync SubscriptionInfo if active.
         Class<?> pmFragClass = loader.loadClass("com.miui.euicc.ui.main.ProfileManageFragment");
         Class<?> nickDialogCbClass = loader.loadClass("com.miui.euicc.ui.main.ProfileManageFragment$f");
