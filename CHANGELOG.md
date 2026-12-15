@@ -1,0 +1,17 @@
+# Changelog
+
+The release workflow publishes the section of the tagged version as the release notes.
+
+## 1.0.2
+
+- Releases are now built and published automatically, with notes from this changelog. The app and the module work the same as in 1.0.1.
+
+## 1.0.1
+
+First release of Hyper eSIM as an independent project.
+
+- New first-run pages in the style of a phone setup wizard. To agree to the legal and privacy statement, scroll to its end and enter the code shown in it.
+- The About page can show the first-run pages again and withdraw your agreement. Withdrawing also turns off the eSIM bridge and closes the app.
+- The app now has one interface, Miuix. The Material 3 interface was removed; phones that used it switch to Miuix.
+- Messages of the flashable module follow the system language: English, Simplified Chinese, Traditional Chinese or Japanese.
+- Tested on a Xiaomi 17 Pro with HyperOS 4.0.10.0 and an eSTK.me Max card.

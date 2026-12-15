@@ -66,7 +66,7 @@ android {
         minSdk = 35
         targetSdk = 37
         versionCode = providers.environmentVariable("BUILD_VERSION_CODE").orNull?.toInt() ?: 1000
-        versionName = "1.0.1"
+        versionName = "1.0.2"
     }
     signingConfigs {
         if (signingStoreFile != null) {
