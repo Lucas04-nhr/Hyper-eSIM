@@ -79,7 +79,6 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
-import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -284,6 +283,16 @@ internal fun AboutPage(
                                 )
                             }
                             AboutCard {
+                                for (person in data.people) {
+                                    ArrowPreference(
+                                        title = person.name,
+                                        summary = "@" + person.login,
+                                        startAction = { Avatar(person) },
+                                        onClick = { open(person.url) },
+                                    )
+                                }
+                            }
+                            AboutCard {
                                 ArrowPreference(
                                     title = stringResource(R.string.licenses_title),
                                     onClick = onOpenLicenses,
@@ -298,17 +307,6 @@ internal fun AboutPage(
                                         title = stringResource(R.string.about_commit),
                                         endActions = { EndText(commit) },
                                         onClick = { open(data.commitUrl()) },
-                                    )
-                                }
-                            }
-                            SmallTitle(text = stringResource(R.string.section_authors))
-                            AboutCard {
-                                for (person in data.people) {
-                                    ArrowPreference(
-                                        title = person.name,
-                                        summary = "@" + person.login,
-                                        startAction = { Avatar(person) },
-                                        onClick = { open(person.url) },
                                     )
                                 }
                             }
@@ -365,9 +363,9 @@ internal fun AboutPage(
         busy = withdrawing,
         // Stays open until the bridge is off and the system restarts
         onDismiss = { if (!withdrawing) askWithdraw = false },
-        onConfirm = {
+        onConfirm = { restart ->
             withdrawing = true
-            Onboarding.withdraw(activity)
+            Onboarding.withdraw(activity, restart)
         },
     )
 }
@@ -376,34 +374,62 @@ internal fun AboutPage(
 private const val WITHDRAW_COUNTDOWN_SECONDS = 10
 
 @Composable
-private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    // Starts again each time the dialog opens
-    var secondsLeft by remember(show) { mutableIntStateOf(WITHDRAW_COUNTDOWN_SECONDS) }
+private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, onConfirm: (restart: Boolean) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val titleGesture = remember { HiddenEntryGesture() }
+    // Both start again each time the dialog opens
+    var restart by remember { mutableStateOf(true) }
+    var secondsLeft by remember { mutableIntStateOf(WITHDRAW_COUNTDOWN_SECONDS) }
     LaunchedEffect(show) {
-        while (show && secondsLeft > 0) {
+        if (!show) return@LaunchedEffect
+        restart = true
+        secondsLeft = WITHDRAW_COUNTDOWN_SECONDS
+        while (secondsLeft > 0) {
             delay(1000)
             secondsLeft--
         }
     }
     WindowDialog(
         show = show,
-        title = stringResource(R.string.consent_withdraw),
-        summary = stringResource(R.string.consent_withdraw_text),
         onDismissRequest = onDismiss,
     ) {
+        // The dialog's own title cannot be tapped, so the title and the text are drawn here in its
+        // style. Seven taps on the title turn the restart off.
+        Text(
+            text = stringResource(R.string.consent_withdraw),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(interactionSource = null, indication = null, enabled = !busy && restart) {
+                    if (titleGesture.tap(context, R.string.consent_no_restart_taps_remaining, R.string.consent_no_restart)) {
+                        restart = false
+                    }
+                }
+                .padding(bottom = 12.dp),
+            color = MiuixTheme.colorScheme.onBackground,
+            fontSize = MiuixTheme.textStyles.title4.fontSize,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(if (restart) R.string.consent_withdraw_text else R.string.consent_withdraw_exit_text),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            color = MiuixTheme.colorScheme.onSurfaceSecondary,
+            fontSize = MiuixTheme.textStyles.body1.fontSize,
+            textAlign = TextAlign.Center,
+        )
         // One button per row: the English label does not fit in half the width
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val confirm = stringResource(R.string.consent_withdraw_confirm)
+            val confirm = stringResource(if (restart) R.string.consent_withdraw_confirm else R.string.consent_withdraw_exit)
             TextButton(
                 text = when {
                     busy -> stringResource(R.string.consent_withdrawing)
                     secondsLeft > 0 -> "$confirm ($secondsLeft)"
                     else -> confirm
                 },
-                onClick = onConfirm,
+                onClick = { onConfirm(restart) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !busy && secondsLeft == 0,
                 colors = ButtonDefaults.textButtonColorsPrimary(),

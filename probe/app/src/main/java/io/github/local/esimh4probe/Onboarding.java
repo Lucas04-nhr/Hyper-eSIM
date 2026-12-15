@@ -58,9 +58,9 @@ final class Onboarding {
     /**
      * Withdraws the agreement, turns the eSIM bridge off and soft-reboots; the next start of the
      * app shows the first-run pages again. When the bridge could not be turned off or the restart
-     * failed, the app closes and a message says so.
+     * failed, the app closes and a message says so. Without {@code restart} it only closes.
      */
-    static void withdraw(Activity activity) {
+    static void withdraw(Activity activity, boolean restart) {
         Context app = activity.getApplicationContext();
         UpdateChecker.cancelDownload(activity);
         new Thread(() -> {
@@ -68,7 +68,7 @@ final class Onboarding {
             // commit(): the restart kills the app, which could lose a write that is still pending
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_ACCEPTED_VERSION).commit();
             boolean off = RootShell.run(BRIDGE_OFF).status == RootShell.Status.OK;
-            if (off) {
+            if (off && restart) {
                 main.post(() -> Toast.makeText(app, R.string.consent_restarting, Toast.LENGTH_LONG).show());
                 if (RootShell.run(SOFT_REBOOT).status == RootShell.Status.OK) return;
             }

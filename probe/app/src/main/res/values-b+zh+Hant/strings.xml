@@ -145,7 +145,6 @@
 
     <!-- 關於（設定頁底部） -->
     <string name="section_about">關於</string>
-    <string name="section_authors">作者</string>
     <string name="about_commit">提交</string>
     <string name="about_license_value">GNU GPL v3.0</string>
     <string name="licenses_title">開放原始碼授權</string>
@@ -373,6 +372,10 @@
     <string name="onboarding_test_taps_remaining">再點擊 %1$d 次即可測試引導頁</string>
     <string name="onboarding_test_opened">正在開啟引導頁測試</string>
     <string name="consent_withdraw_confirm">撤回並軟重新啟動</string>
+    <string name="consent_withdraw_exit">撤回並退出</string>
+    <string name="consent_withdraw_exit_text">將關閉 eSIM 橋接（需要 Root）並結束應用程式，下次開啟時需要重新同意聲明。應用程式內正在進行的更新下載會被取消。\n\n之後請重新啟動手機，以撤銷其餘的系統變更。卡片內的方案不受影響。</string>
+    <string name="consent_no_restart_taps_remaining">再點擊 %1$d 次即可略過重新啟動</string>
+    <string name="consent_no_restart">撤回後不會重新啟動系統</string>
     <string name="onboarding_about_title">功能</string>
     <string name="onboarding_about_text">Hyper eSIM 將卡槽 2 的可插拔 eSIM 卡接入 HyperOS 內建的 eSIM 管理程式（小米 LPA），讓你可以在系統設定中安裝和管理方案。</string>
     <string name="onboarding_need_title">使用條件</string>

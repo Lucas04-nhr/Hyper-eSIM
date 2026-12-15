@@ -145,7 +145,6 @@
 
     <!-- About (bottom of the settings page) -->
     <string name="section_about">このアプリについて</string>
-    <string name="section_authors">開発者</string>
     <string name="about_commit">コミット</string>
     <string name="about_license_value">GNU GPL v3.0</string>
     <string name="licenses_title">オープンソースライセンス</string>
@@ -373,6 +372,10 @@
     <string name="onboarding_test_taps_remaining">あと %1$d 回タップすると初期ガイドをテストします</string>
     <string name="onboarding_test_opened">初期ガイドのテストを開いています</string>
     <string name="consent_withdraw_confirm">撤回してソフト再起動</string>
+    <string name="consent_withdraw_exit">撤回して終了</string>
+    <string name="consent_withdraw_exit_text">eSIM ブリッジをオフにして（Root 権限が必要）、アプリを終了します。次に開いたときに、もう一度同意が必要になります。アプリ内で実行中の更新のダウンロードはキャンセルされます。\n\n残りのシステム変更を取り消すには、その後スマートフォンを再起動してください。カード内のプロファイルは変更されません。</string>
+    <string name="consent_no_restart_taps_remaining">あと %1$d 回タップすると再起動を省略します</string>
+    <string name="consent_no_restart">撤回後にシステムを再起動しません</string>
     <string name="onboarding_about_title">できること</string>
     <string name="onboarding_about_text">SIM スロット 2 の取り外し可能な eSIM カードを、HyperOS の eSIM 管理機能（Xiaomi LPA）に接続します。システム設定からプロファイルをインストール、管理できます。</string>
     <string name="onboarding_need_title">必要なもの</string>
