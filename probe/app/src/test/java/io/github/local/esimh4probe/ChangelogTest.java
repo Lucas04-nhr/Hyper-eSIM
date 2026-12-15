@@ -28,12 +28,29 @@ public class ChangelogTest {
     }
 
     @Test
-    public void nightlyShowsAllNewerSections() {
-        List<Changelog.Section> sections = Changelog.newerThan(ENGLISH, null, "1.0.2");
-        assertEquals(2, sections.size());
+    public void nightlyShowsWhatItAddsToTheInstalledBuild() {
+        String installed = "## 1.0.9\n\n- Nine\n\n## 1.0.2\n\nFirst release.\n\n- Two\n";
+        List<Changelog.Section> sections = Changelog.sinceBuild(ENGLISH, null, installed, null, "1.0.9");
+        assertEquals(1, sections.size());
         assertEquals("1.0.10", sections.get(0).version);
-        assertEquals("1.0.9", sections.get(1).version);
-        assertTrue(Changelog.newerThan(ENGLISH, null, "1.0.10").isEmpty());
+    }
+
+    @Test
+    public void nightlyOfTheSameVersionShowsOnlyNewEntries() {
+        // The section had another version number when the installed build was made
+        String installed = "## 1.0.3\n\n- **Second** entry\n";
+        List<Changelog.Section> sections = Changelog.sinceBuild(ENGLISH, CHINESE, installed, "## 1.0.3\n", "1.0.10");
+        assertEquals(1, sections.size());
+        assertEquals("• 十", sections.get(0).text);
+        assertEquals("• Fixed CODE in the docs",
+                Changelog.sinceBuild(ENGLISH, null, installed, null, "1.0.10").get(0).text);
+    }
+
+    @Test
+    public void nightlyWithoutNewEntriesShowsTheWholeSection() {
+        List<Changelog.Section> sections = Changelog.sinceBuild(ENGLISH, null, ENGLISH, null, "1.0.10");
+        assertEquals(1, sections.size());
+        assertEquals("• Fixed CODE in the docs\n• Second entry", sections.get(0).text);
     }
 
     @Test
@@ -44,7 +61,7 @@ public class ChangelogTest {
 
     @Test
     public void missingTranslationsFallBackToEnglish() {
-        List<Changelog.Section> sections = Changelog.newerThan(ENGLISH, CHINESE, "1.0.1");
+        List<Changelog.Section> sections = Changelog.sinceBuild(ENGLISH, CHINESE, null, null, "1.0.1");
         assertEquals("• 十", sections.get(0).text);
         assertEquals("• Nine", sections.get(1).text);
         assertEquals("First release.\n• Two", sections.get(2).text);

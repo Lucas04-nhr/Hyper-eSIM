@@ -4,9 +4,12 @@
 package io.github.local.esimh4probe;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -43,23 +46,53 @@ public final class Changelog {
         return result;
     }
 
-    /** The sections of all versions newer than the installed one, in the order of the file. */
-    static List<Section> newerThan(String english, String translated, String installedName) {
+    /**
+     * What a nightly adds to the installed build. Nightlies of one version share its section, which
+     * grows with them, so the installed version counts too and the entries that the changelog of
+     * the installed build ({@code installedEnglish} and its translation; null when unknown) has
+     * already are left out. Whole sections when that leaves nothing.
+     */
+    static List<Section> sinceBuild(String english, String translated,
+            String installedEnglish, String installedTranslated, String installedName) {
+        Map<String, String> newEnglish = without(parse(english), installedEnglish);
+        Map<String, String> newTranslated = without(parse(translated), installedTranslated);
+        List<Section> added = sinceVersion(sections(newEnglish, newTranslated), installedName);
+        return added.isEmpty() ? sinceVersion(sections(english, translated), installedName) : added;
+    }
+
+    /** The sections of the installed version and of newer ones, in the order of the file. */
+    private static List<Section> sinceVersion(List<Section> sections, String installedName) {
         List<Section> result = new ArrayList<>();
-        for (Section section : sections(english, translated)) {
+        for (Section section : sections) {
             // Skips headings that are not versions
             if (Versions.name(section.version) != null
-                    && Versions.isNewer(section.version, installedName, 0)) {
+                    && !Versions.isNewer(installedName, section.version, 0)) {
                 result.add(section);
             }
         }
         return result;
     }
 
+    /** {@code changelog} without the lines that {@code oldMarkdown} has under any version. */
+    private static Map<String, String> without(Map<String, String> changelog, String oldMarkdown) {
+        Set<String> known = new HashSet<>();
+        for (String text : parse(oldMarkdown).values()) known.addAll(Arrays.asList(text.split("\n")));
+        Map<String, String> result = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : changelog.entrySet()) {
+            List<String> lines = new ArrayList<>(Arrays.asList(entry.getValue().split("\n")));
+            lines.removeAll(known);
+            result.put(entry.getKey(), String.join("\n", lines));
+        }
+        return result;
+    }
+
     private static List<Section> sections(String english, String translated) {
-        Map<String, String> translations = parse(translated);
+        return sections(parse(english), parse(translated));
+    }
+
+    private static List<Section> sections(Map<String, String> english, Map<String, String> translations) {
         List<Section> result = new ArrayList<>();
-        for (Map.Entry<String, String> entry : parse(english).entrySet()) {
+        for (Map.Entry<String, String> entry : english.entrySet()) {
             String text = translations.getOrDefault(entry.getKey(), "");
             if (text.isEmpty()) text = entry.getValue();
             if (!text.isEmpty()) result.add(new Section(entry.getKey(), text));

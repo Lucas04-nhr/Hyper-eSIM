@@ -95,6 +95,7 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 - The update dialog reads `CHANGELOG.md` and its translations (`CHANGELOG.zh-CN.md`, `CHANGELOG.zh-TW.md`,
   `CHANGELOG.ja.md`) from GitHub, at the release tag or the nightly's commit. Update all four together and
   keep the `## <version>` headings the same; a version without a translation is shown in English.
+  For a nightly it shows the entries that the changelog at the installed build's commit does not have yet.
 - Nightly and stable builds share one build number: the last one plus one, stored as the git ref
   `refs/build-number/<number>`. Do not delete those refs.
 - Scheduled runs and pushes skip commits that already have a nightly. The app's update check reads

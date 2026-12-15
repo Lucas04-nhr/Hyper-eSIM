@@ -146,33 +146,41 @@ public final class UpdateChecker {
 
     /**
      * The notes to show for {@code update}, in the app's language where translated: those of the
-     * offered release, or for a nightly those of every version newer than the installed one.
+     * offered release, or for a nightly what it adds to the installed build.
      * Empty when they cannot be read, which must not keep the user from updating.
      */
     private static java.util.List<Changelog.Section> changelog(
             Context app, Download update, AboutInfo installed, boolean nightly) {
         try {
-            String english = changelogFile(update, "CHANGELOG.md");
             String file = app.getString(R.string.changelog_file);
-            String translated = null;
-            if (!file.equals("CHANGELOG.md")) {
-                try {
-                    translated = changelogFile(update, file);
-                } catch (IOException e) {
-                    android.util.Log.w("EsimH4-Updates", "Could not read " + file, e);
-                }
-            }
-            return nightly ? Changelog.newerThan(english, translated, installed.versionName)
-                    : Changelog.forRelease(english, translated, update.ref);
+            boolean isTranslation = !file.equals("CHANGELOG.md");
+            String english = changelogFile(update.repository, update.ref, "CHANGELOG.md");
+            String translated = isTranslation ? optionalChangelogFile(update.repository, update.ref, file) : null;
+            if (!nightly) return Changelog.forRelease(english, translated, update.ref);
+            return Changelog.sinceBuild(english, translated,
+                    optionalChangelogFile(installed.repo, installed.commit, "CHANGELOG.md"),
+                    isTranslation ? optionalChangelogFile(installed.repo, installed.commit, file) : null,
+                    installed.versionName);
         } catch (Exception e) {
             android.util.Log.w("EsimH4-Updates", "Could not read the changelog", e);
             return java.util.Collections.emptyList();
         }
     }
 
-    /** A changelog file as of the commit or tag of {@code update}; null when it does not exist there. */
-    private static String changelogFile(Download update, String file) throws IOException {
-        return fetch(API + update.repository + "/contents/" + file + "?ref=" + Uri.encode(update.ref),
+    /** The same, but null for an unknown {@code ref} and when the file cannot be read. */
+    private static String optionalChangelogFile(String repository, String ref, String file) {
+        if (ref == null || ref.isEmpty()) return null;
+        try {
+            return changelogFile(repository, ref, file);
+        } catch (IOException e) {
+            android.util.Log.w("EsimH4-Updates", "Could not read " + file, e);
+            return null;
+        }
+    }
+
+    /** A changelog file as of a commit or tag; null when it does not exist there. */
+    private static String changelogFile(String repository, String ref, String file) throws IOException {
+        return fetch(API + repository + "/contents/" + file + "?ref=" + Uri.encode(ref),
                 "application/vnd.github.raw+json", 5000, 5000);
     }
 
