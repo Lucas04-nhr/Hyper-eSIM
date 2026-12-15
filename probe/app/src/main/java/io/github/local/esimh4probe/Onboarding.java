@@ -35,13 +35,6 @@ final class Onboarding {
     private static final String BRIDGE_OFF = "grep -q '^MODE=on$' " + RootShell.MODULE_DIR
             + "/config 2>/dev/null || exit 0; sh " + RootShell.MODULE_DIR + "/action.sh off";
 
-    /**
-     * Restarts Android without rebooting the kernel, because a full reboot removes root on phones
-     * with a temporary jailbreak. Restarting zygote skips the usual shutdown, so wait until the
-     * system has written the restored settings to storage.
-     */
-    private static final String SOFT_REBOOT = "sleep 3; sync; setprop ctl.restart zygote";
-
     private Onboarding() {}
 
     static boolean isAccepted(Context context) {
@@ -69,7 +62,7 @@ final class Onboarding {
             boolean off = RootShell.run(BRIDGE_OFF).status == RootShell.Status.OK;
             if (off && restart) {
                 main.post(() -> Toast.makeText(app, R.string.consent_restarting, Toast.LENGTH_LONG).show());
-                if (RootShell.run(SOFT_REBOOT).status == RootShell.Status.OK) return;
+                if (RootShell.softReboot().status == RootShell.Status.OK) return;
             }
             main.post(() -> {
                 Toast.makeText(app, off ? R.string.consent_withdrawn : R.string.consent_withdrawn_bridge_on,

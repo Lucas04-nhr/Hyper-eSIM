@@ -133,7 +133,10 @@
     <string name="dialog_master_off_title">橋接已關閉</string>
     <string name="dialog_master_off_message">已恢復卡槽 2 的設定。重新開機後會移除系統變更。</string>
     <string name="dialog_se_title">SE 選擇已變更</string>
-    <string name="dialog_se_message">新的 eSIM 工作階段會使用所選 SE。系統設定會快取 EID 和方案清單，請重新開機後再管理方案。</string>
+    <string name="dialog_se_message">新的 eSIM 工作階段會使用所選 SE。系統設定會快取 EID 和方案清單，請重新開機後再管理方案。軟重新啟動只會重新啟動系統，不會完整重新啟動手機；請先儲存其他應用程式中的內容。</string>
+    <string name="soft_reboot">軟重新啟動</string>
+    <string name="soft_reboot_running">正在軟重新啟動系統…</string>
+    <string name="soft_reboot_failed">軟重新啟動失敗，請手動重新開機。</string>
     <string name="dialog_root_title">需要 Root 權限</string>
     <string name="dialog_root_message">此設定需要 Root 權限。請在 KernelSU、SukiSU、Magisk 或 APatch 中為「%1$s」授予 Root 後再試。</string>
     <string name="dialog_got_it">好</string>
@@ -416,7 +419,7 @@
     <string name="privacy_network_title">網路連線</string>
     <string name="privacy_network_text">應用程式會連線到 GitHub 檢查更新，你可以在設定中關閉啟動時檢查。Nightly 更新透過 nightly.link 下載。這些服務會得知你的 IP 位址，並適用各自的隱私權政策。\n\n安裝方案或傳送通知時，小米 LPA 會連線到電信業者和 eSIM 服務商的伺服器，這些連線適用小米和相應服務商的政策。</string>
     <string name="privacy_permissions_title">權限用途</string>
-    <string name="privacy_permissions_text">• Root：開關模組、套用系統設定、匯出日誌，以及在撤回同意時軟重新啟動系統\n• 電話狀態：偵測卡槽 2 的卡片\n• 網路：檢查和下載更新\n• 通知：顯示下載進度</string>
+    <string name="privacy_permissions_text">• Root：開關模組、套用系統設定、匯出日誌，以及在撤回同意或點按「軟重新啟動」時軟重新啟動系統\n• 電話狀態：偵測卡槽 2 的卡片\n• 網路：檢查和下載更新\n• 通知：顯示下載進度</string>
     <string name="privacy_contact_title">刪除資料與聯絡方式</string>
     <string name="privacy_contact_text">在 Root 管理器中解除安裝模組並重新啟動，即可還原被修改的系統設定。解除安裝應用程式會刪除應用程式自身的資料。已匯出的檔案需要你自行刪除。\n\n問題回報：https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>

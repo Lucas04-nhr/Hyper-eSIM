@@ -376,8 +376,17 @@ public final class MainActivity extends ThemedActivity {
     /** Selects the SE of eSTK.me cards, a value of {@link SeOptions}; {@code done} as above. */
     void requestSe(String value, Consumer<Boolean> done) {
         runRootAction(new String[]{"isdr_se", value}, done, output -> {
-            showInfoDialog(getString(R.string.dialog_se_title), getString(R.string.dialog_se_message));
+            UiKit.showDialog(this, palette, getString(R.string.dialog_se_title), getString(R.string.dialog_se_message),
+                    false, getString(R.string.soft_reboot), this::softReboot, null);
             refreshDashboard();
+        });
+    }
+
+    private void softReboot() {
+        showToast(getString(R.string.soft_reboot_running));
+        IO_EXEC.execute(() -> {
+            if (RootShell.softReboot().status == RootShell.Status.OK) return;
+            runOnUiThread(() -> showToast(getString(R.string.soft_reboot_failed)));
         });
     }
 

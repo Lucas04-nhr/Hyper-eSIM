@@ -133,7 +133,10 @@
     <string name="dialog_master_off_title">ブリッジをオフにしました</string>
     <string name="dialog_master_off_message">スロット 2 の設定を復元しました。システムへの変更を取り除くには再起動してください。</string>
     <string name="dialog_se_title">SE の選択を変更しました</string>
-    <string name="dialog_se_message">新しい eSIM セッションでは選択した SE が使用されます。設定アプリは EID とプロファイル一覧をキャッシュするため、プロファイルを管理する前に再起動してください。</string>
+    <string name="dialog_se_message">新しい eSIM セッションでは選択した SE が使用されます。設定アプリは EID とプロファイル一覧をキャッシュするため、プロファイルを管理する前に再起動してください。ソフト再起動では、端末を完全に再起動せずに Android だけを再起動します。先に他のアプリの作業内容を保存してください。</string>
+    <string name="soft_reboot">ソフト再起動</string>
+    <string name="soft_reboot_running">システムをソフト再起動しています…</string>
+    <string name="soft_reboot_failed">ソフト再起動できませんでした。端末を再起動してください。</string>
     <string name="dialog_root_title">root 権限が必要です</string>
     <string name="dialog_root_message">この設定には root 権限が必要です。KernelSU、SukiSU、Magisk または APatch で「%1$s」に root 権限を許可してからやり直してください。</string>
     <string name="dialog_got_it">OK</string>
@@ -416,7 +419,7 @@
     <string name="privacy_network_title">ネットワーク接続</string>
     <string name="privacy_network_text">アプリは更新の確認のために GitHub に接続します。起動時の確認は設定でオフにできます。Nightly の更新は nightly.link からダウンロードします。これらのサービスには IP アドレスが伝わり、それぞれのプライバシーポリシーが適用されます。\n\nプロファイルのインストールや通知の送信時には、Xiaomi LPA が通信事業者や eSIM 事業者のサーバーに接続します。これらの接続には、Xiaomi と各事業者のポリシーが適用されます。</string>
     <string name="privacy_permissions_title">権限</string>
-    <string name="privacy_permissions_text">• root：モジュールの切り替え、システム設定の適用、ログの書き出し、同意の撤回時のソフト再起動\n• 電話の状態：スロット 2 のカードの検出\n• インターネット：更新の確認とダウンロード\n• 通知：ダウンロードの進行状況</string>
+    <string name="privacy_permissions_text">• root：モジュールの切り替え、システム設定の適用、ログの書き出し、同意の撤回時や「ソフト再起動」をタップしたときのソフト再起動\n• 電話の状態：スロット 2 のカードの検出\n• インターネット：更新の確認とダウンロード\n• 通知：ダウンロードの進行状況</string>
     <string name="privacy_contact_title">データの削除とお問い合わせ</string>
     <string name="privacy_contact_text">root マネージャーでモジュールをアンインストールして再起動すると、変更したシステム設定が元に戻ります。アプリをアンインストールすると、アプリ自体のデータが削除されます。書き出したファイルはご自身で削除してください。\n\nお問い合わせ：https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>

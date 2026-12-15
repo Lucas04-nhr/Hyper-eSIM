@@ -133,7 +133,10 @@
     <string name="dialog_master_off_title">Bridge turned off</string>
     <string name="dialog_master_off_message">Settings for slot 2 were restored. Reboot to remove the system changes.</string>
     <string name="dialog_se_title">SE selection changed</string>
-    <string name="dialog_se_message">New eSIM sessions use the selected SE. Settings caches the EID and profile list, so reboot before managing profiles.</string>
+    <string name="dialog_se_message">New eSIM sessions use the selected SE. Settings caches the EID and profile list, so restart before managing profiles. A soft reboot restarts Android without a full reboot; save your work in other apps first.</string>
+    <string name="soft_reboot">Soft reboot</string>
+    <string name="soft_reboot_running">Restarting the system…</string>
+    <string name="soft_reboot_failed">Could not restart the system. Reboot the phone instead.</string>
     <string name="dialog_root_title">Root access needed</string>
     <string name="dialog_root_message">This setting needs root. Grant root to \"%1$s\" in KernelSU, SukiSU, Magisk or APatch, then try again.</string>
     <string name="dialog_got_it">OK</string>
@@ -416,7 +419,7 @@
     <string name="privacy_network_title">Network connections</string>
     <string name="privacy_network_text">The app connects to GitHub to look for updates. You can turn off the check at startup in Settings. Nightly updates are downloaded through nightly.link. These services see your IP address and follow their own privacy policies.\n\nThe Xiaomi LPA connects to the servers of carriers and eSIM providers when you install profiles or send notifications. Those connections are covered by the policies of Xiaomi and the providers.</string>
     <string name="privacy_permissions_title">Permissions</string>
-    <string name="privacy_permissions_text">• Root: switch the module, apply system settings, export logs, and restart the system when you withdraw your agreement\n• Phone state: detect the card in slot 2\n• Internet: update checks and downloads\n• Notifications: download progress</string>
+    <string name="privacy_permissions_text">• Root: switch the module, apply system settings, export logs, and restart the system when you withdraw your agreement or tap \"Soft reboot\"\n• Phone state: detect the card in slot 2\n• Internet: update checks and downloads\n• Notifications: download progress</string>
     <string name="privacy_contact_title">Deletion and contact</string>
     <string name="privacy_contact_text">Uninstall the module in your root manager and reboot to restore the system settings it changed. Uninstalling the app deletes its own data. Files you exported stay until you delete them.\n\nQuestions: https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>
