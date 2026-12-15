@@ -1,4 +1,8 @@
+// Based on jabe1122/HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+// Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
+
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -19,6 +23,37 @@ fun signingValue(key: String, env: String): String? =
 val signingStoreFile = signingValue("storeFile", "SIGNING_STORE_FILE")
     ?.replaceFirst(Regex("^~(?=/|$)"), System.getProperty("user.home"))
 
+/** Copies the license texts from the repository root into the assets, for the licenses page. */
+abstract class CopyLicenseTexts : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val texts: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @get:Inject
+    abstract val fileSystem: FileSystemOperations
+
+    @TaskAction
+    fun copyTexts() {
+        fileSystem.sync {
+            from(texts)
+            into(outputDir.dir("licenses"))
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val copyTexts = tasks.register<CopyLicenseTexts>("copy${variant.name.replaceFirstChar { it.uppercase() }}LicenseTexts") {
+            val repository = rootProject.layout.projectDirectory.dir("..")
+            texts.from(repository.file("LICENSE"), repository.file("LICENSE-APACHE"), repository.file("NOTICE"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(copyTexts, CopyLicenseTexts::outputDir)
+    }
+}
+
 android {
     namespace = "io.github.local.esimh4probe"
     compileSdk {
@@ -27,11 +62,11 @@ android {
         }
     }
     defaultConfig {
-        applicationId = "io.github.jabe1122.esimh4probe"
+        applicationId = "top.lucas04.hyperesim"
         minSdk = 35
         targetSdk = 37
-        versionCode = providers.environmentVariable("BUILD_VERSION_CODE").orNull?.toInt() ?: 601
-        versionName = "0.6.1"
+        versionCode = providers.environmentVariable("BUILD_VERSION_CODE").orNull?.toInt() ?: 1000
+        versionName = "1.0.0"
     }
     signingConfigs {
         if (signingStoreFile != null) {

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 package io.github.local.esimh4probe;
 
 import android.content.ContentResolver;
@@ -23,7 +26,7 @@ final class ModuleLogExporter {
     private ModuleLogExporter() {}
 
     static String export(Context context) throws Exception {
-        String name = "eSIM-Probe-logs-"
+        String name = "Hyper-eSIM-logs-"
                 + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".zip";
         ContentResolver resolver = context.getContentResolver();
         ContentValues values = new ContentValues();

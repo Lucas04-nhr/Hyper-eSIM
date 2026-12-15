@@ -1,4 +1,6 @@
 #!/system/bin/sh
+# Based on jabe1122/HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+# Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
 MODDIR=/data/adb/modules/XiaomiEsimLPAHyperOS4
 STATE=/data/adb/xiaomi-esim-hyperos4
 count=0
@@ -27,10 +29,8 @@ if [ ! -d "$MODDIR" ] || [ -f "$MODDIR/disable" ] || [ -f "$MODDIR/remove" ]; th
     pm uninstall com.miui.euicc >/dev/null 2>&1
   fi
   rm -f "$STATE/lpa.sha256"
-  pm disable io.github.jabe1122.esimh4probe/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
+  pm disable top.lucas04.hyperesim/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
   pm uninstall io.github.local.esimh4probe >/dev/null 2>&1
-  pm uninstall io.github.local.esimh4tester >/dev/null 2>&1
-  rm -f "$STATE/tester.sha256"
   if [ -f "$STATE/sim2.original" ] && [ -f "$STATE/restore-helper.apk" ]; then
     value=$(cat "$STATE/sim2.original")
     card_key=$(cat "$STATE/sim2.card.original" 2>/dev/null)

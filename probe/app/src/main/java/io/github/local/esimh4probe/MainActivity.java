@@ -1,3 +1,6 @@
+// Based on jabe1122/HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+// Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
+
 package io.github.local.esimh4probe;
 
 import android.content.ClipData;
@@ -128,6 +131,12 @@ public final class MainActivity extends ThemedActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!Onboarding.isAccepted(this)) {
+            // Finishing here skips onResume, so nothing connects to the network before the user agreed
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+            return;
+        }
         LaunchAnimation launchAnimation = LaunchAnimation.install(this);
         refreshDone.add(launchAnimation::markReady);
         boolean showTester = TesterPage.isEnabled(this);

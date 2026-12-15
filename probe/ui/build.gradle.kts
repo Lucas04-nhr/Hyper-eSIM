@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)

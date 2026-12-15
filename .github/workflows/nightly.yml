@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lucas04-nhr
+
 name: Nightly Build
 
 # Builds the signed, R8-minified release compat APKs (universal, arm64-v8a and
@@ -14,8 +17,13 @@ name: Nightly Build
 #   for new commits.
 # - The build number (versionCode) is one higher than the highest number among
 #   the module artifacts, so only real builds count. Building a commit again
-#   keeps its number. Two branches that build at the same time can get the same
+#   keeps its number. The first number is one higher than the project version code
+#   in probe/app/build.gradle.kts. Two branches that build at the same time can get the same
 #   number.
+# - Tick "Build the stable release" for a stable build: it uses the project version
+#   code, so the files can be attached to a draft release before publishing it.
+# - The Xiaomi LPA is proprietary and not in the repository. The workflow downloads it
+#   from LPA_APK_URL. The file name in that address is the SHA-256 to check against.
 # - Stable builds also upload update.json and changelog.md. Attach both to the
 #   GitHub Release, next to the module zip under its original name, so that
 #   root managers can offer the update.
@@ -23,6 +31,7 @@ name: Nightly Build
 # Secrets:
 # - SIGNING_KEYSTORE_BASE64: the keystore (.jks), base64-encoded
 # - SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD
+# - LPA_APK_URL: https address of the unmodified MIUIEsimLPA.apk, ending in <SHA-256>.apk
 # - SERVERCHAN_SENDKEY (optional): a ServerChan Max send key (scx-...)
 
 on:
@@ -44,6 +53,8 @@ on:
         required: true
       SIGNING_KEY_PASSWORD:
         required: true
+      LPA_APK_URL:
+        required: true
       SERVERCHAN_SENDKEY:
         required: false
   release:
@@ -59,6 +70,10 @@ on:
     inputs:
       debug:
         description: Build debug APKs instead of the R8-minified release APKs
+        type: boolean
+        default: false
+      release:
+        description: Build the stable release (project version code)
         type: boolean
         default: false
 
@@ -133,8 +148,11 @@ jobs:
           number="$(awk -F '\t' -v sha="$GITHUB_SHA" '$4 == sha { print $2; exit }' "$list")"
           if [ -z "$number" ]; then
             last="$(cut -f 2 "$list" | sort -n | tail -n 1)"
-            # Without any earlier build on record the run number is still higher than all of them
-            number="$(( ${last:-$((599 + GITHUB_RUN_NUMBER))} + 1 ))"
+            # Nightlies must be able to update the latest stable build, so start above its code
+            base="$(sed -n 's/.*versionCode = .*?: \([0-9]\{1,\}\)$/\1/p' probe/app/build.gradle.kts)"
+            [ -n "$base" ] || { echo "::error::No version code in probe/app/build.gradle.kts"; exit 1; }
+            last="${last:-0}"
+            number="$(( (last > base ? last : base) + 1 ))"
           fi
           echo "Build number: $number"
           echo "BUILD_VERSION_CODE=$number" >> "$GITHUB_ENV"
@@ -146,6 +164,28 @@ jobs:
           # Errors stop the build; warnings are only printed
           shellcheck -s sh --severity=warning "${scripts[@]}" || true
           shellcheck -s sh --severity=error "${scripts[@]}"
+
+      - name: Download the Xiaomi LPA
+        if: steps.check.outputs.skip == 'false'
+        env:
+          LPA_APK_URL: ${{ secrets.LPA_APK_URL }}
+        run: |
+          if [ -z "$LPA_APK_URL" ]; then
+            echo "::error title=Xiaomi LPA missing::Set the LPA_APK_URL secret."
+            exit 1
+          fi
+          hash="$(basename "$LPA_APK_URL" .apk)"
+          if [[ ! "$hash" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error title=Xiaomi LPA address::LPA_APK_URL must end in <SHA-256>.apk."
+            exit 1
+          fi
+          echo "::add-mask::$hash"
+          mkdir -p prebuilt
+          curl -fsSL --proto '=https' --retry 3 -o "prebuilt/$hash.apk" "$LPA_APK_URL"
+          if ! (cd prebuilt && sha256sum --check --status <<< "$hash  $hash.apk"); then
+            echo "::error title=Xiaomi LPA changed::The SHA-256 of the download does not match its file name."
+            exit 1
+          fi
 
       - name: Set up JDK 21
         if: steps.check.outputs.skip == 'false'

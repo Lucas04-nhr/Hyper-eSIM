@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 package io.github.local.esimh4probe;
 
 import android.app.Notification;
@@ -132,7 +135,7 @@ public final class UpdateDownloadService extends Service {
                 try {
                     current.setConnectTimeout(15000);
                     current.setReadTimeout(30000);
-                    current.setRequestProperty("User-Agent", "eSIM-Probe-UpdateChecker");
+                    current.setRequestProperty("User-Agent", "Hyper-eSIM-UpdateChecker");
                     current.setRequestProperty("Accept-Encoding", "identity");
                     if (received > 0) current.setRequestProperty("Range", "bytes=" + received + "-");
                     int status = current.getResponseCode();

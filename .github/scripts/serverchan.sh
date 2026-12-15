@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lucas04-nhr
 # Send a ServerChan Max push from GitHub Actions.
 #
 # Environment: SERVERCHAN_SENDKEY, TITLE, SHORT, DESP (Markdown).

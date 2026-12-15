@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 @file:JvmName("LicensesScreen")
 
 package io.github.local.esimh4probe
@@ -52,12 +55,16 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
+/** Routes of the license text pages. */
+internal const val PROJECT_LICENSE = "projectLicense"
+internal const val ORIGINAL_LICENSE = "originalLicense"
+
 /**
  * Shows the open source licenses page in the Miuix style, laid out like the Miuix example app's
  * third party licenses page: one card per library ("1.13.0, Apache-2.0"), under the same top bar
  * as the theme page.
- * Tapping a library opens its web page; this project's license text is a separate Compose
- * destination, with predictive back returning to the list.
+ * Tapping a library opens its web page; the license texts of this project and of the original
+ * project are separate Compose destinations, with predictive back returning to the list.
  * [LicensesActivity] calls this; the Material 3 style uses its View page.
  */
 fun setLicensesContent(activity: LicensesActivity) {
@@ -71,9 +78,9 @@ fun setLicensesContent(activity: LicensesActivity) {
                 val navigator = io.github.local.esimh4ui.installerx.navigation.LocalNavigator.current
                 LicensesPage(
                     activity = activity,
-                    showProject = page == "projectLicense",
+                    page = page,
                     onBack = { if (page == "root") activity.finish() else navigator.pop() },
-                    onOpenProject = { navigator.push(io.github.local.esimh4ui.SettingsRoute("projectLicense")) },
+                    onOpenText = { navigator.push(io.github.local.esimh4ui.SettingsRoute(it)) },
                 )
             }
         }
@@ -83,9 +90,9 @@ fun setLicensesContent(activity: LicensesActivity) {
 @Composable
 internal fun LicensesPage(
     activity: android.app.Activity,
-    showProject: Boolean,
+    page: String,
     onBack: () -> Unit,
-    onOpenProject: () -> Unit,
+    onOpenText: (String) -> Unit,
 ) {
     val data by produceState<LicenseData?>(null) {
         value = withContext(Dispatchers.IO) { LicenseData.load(activity) }
@@ -94,7 +101,8 @@ internal fun LicensesPage(
     val listState = rememberLazyListState()
     val textState = rememberLazyListState()
     val loaded = data
-    val entry = if (showProject) loaded?.project else null
+    val showText = page == PROJECT_LICENSE || page == ORIGINAL_LICENSE
+    val entry = if (!showText) null else if (page == PROJECT_LICENSE) loaded?.project else loaded?.original
 
     val openFailed = stringResource(R.string.snack_open_link_failed)
     val open: (String) -> Unit = { url ->
@@ -108,9 +116,9 @@ internal fun LicensesPage(
     PageScaffold(
         title = entry?.title ?: stringResource(R.string.licenses_title),
         onBack = onBack,
-        listState = if (showProject) textState else listState,
+        listState = if (showText) textState else listState,
     ) { padding, scrollModifier ->
-        if (showProject && entry == null) return@PageScaffold
+        if (showText && entry == null) return@PageScaffold
         if (entry != null) {
             LazyColumn(state = textState, modifier = scrollModifier, contentPadding = padding) {
                 item(key = "license") {
@@ -145,7 +153,27 @@ internal fun LicensesPage(
                         ArrowPreference(
                             title = list.project.title,
                             summary = list.project.summary,
-                            onClick = onOpenProject,
+                            onClick = { onOpenText(PROJECT_LICENSE) },
+                        )
+                    }
+                }
+                item(key = "originalTitle") { SmallTitle(text = stringResource(R.string.licenses_section_original)) }
+                item(key = "original") {
+                    LicenseCard {
+                        ArrowPreference(
+                            title = list.original.title,
+                            summary = list.original.summary,
+                            onClick = { onOpenText(ORIGINAL_LICENSE) },
+                        )
+                    }
+                }
+                item(key = "sourcesTitle") { SmallTitle(text = stringResource(R.string.licenses_section_sources)) }
+                itemsIndexed(list.sources, key = { index, _ -> "source$index" }) { _, source ->
+                    LicenseCard {
+                        ArrowPreference(
+                            title = source.title,
+                            summary = source.summary,
+                            onClick = { open(source.url) },
                         )
                     }
                 }

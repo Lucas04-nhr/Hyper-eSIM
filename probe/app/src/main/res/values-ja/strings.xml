@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Hyper eSIM</string>
-    <string name="xposed_description">Xiaomi HyperOS 4 で、SIM2 の取り外し可能な eSIM カード（ESTKme、Xiaobai、9eSIM、Xesim）をシステムの LPA に接続します。</string>
+    <string name="xposed_description">Xiaomi HyperOS 4 で、SIM2 の取り外し可能な eSIM カード（ESTKme、Xiaobai、9eSIM、Xesim）をシステムの LPA に接続します。サードパーティ製モジュールで、Xiaomi とは関係ありません。</string>
     <string name="tab_home">ホーム</string>
     <string name="tab_settings">設定</string>
     <string name="tab_tester">テスト</string>
@@ -161,17 +161,14 @@
     <string name="section_authors">開発者</string>
     <string name="about_version">バージョン</string>
     <string name="about_commit">コミット</string>
-    <string name="about_license_value">Apache License 2.0</string>
+    <string name="about_license_value">GNU GPL v3.0</string>
     <string name="licenses_title">オープンソースライセンス</string>
     <string name="licenses_section_project">このプロジェクト</string>
     <string name="licenses_section_libraries">ライブラリ</string>
     <string name="licenses_open_web">ウェブページを開く</string>
     <string name="licenses_no_text">このビルドには %1$s の全文が含まれていません。</string>
     <string name="about_repo">リポジトリ</string>
-    <string name="about_repo_fork">フォーク</string>
-    <string name="about_repo_original">オリジナル</string>
-    <string name="about_upstream">元のリポジトリ</string>
-    <string name="about_copyright">Copyright © %1$s jabe1122, Lucas04-nhr and contributors</string>
+    <string name="about_copyright">Copyright © %1$s Lucas04-nhr and contributors</string>
     <string name="snack_open_link_failed">このリンクを開けるアプリがありません</string>
 
     <!-- Test tab: mock carrier install -->
@@ -359,4 +356,44 @@
     <string name="ts_checking">確認中…</string>
     <string name="ts_root_failed">root 権限が拒否されたか、モジュールがインストールされていません</string>
     <string name="ts_export_logs">ログを書き出す</string>
+
+    <!-- First-run pages, legal and privacy statement, origin of the code -->
+    <string name="legal_title">免責事項とプライバシー</string>
+    <string name="licenses_section_original">ベースとなったプロジェクト</string>
+    <string name="licenses_section_sources">改変して利用しているソースコード</string>
+    <string name="licenses_original_note">本アプリの一部はこのプロジェクトのコードを改変したものです。</string>
+    <string name="onboarding_welcome_title">Hyper eSIM へようこそ</string>
+    <string name="onboarding_setup_title">セットアップ</string>
+    <string name="onboarding_next">次へ</string>
+    <string name="onboarding_agree">同意して続ける</string>
+    <string name="onboarding_decline">同意せずに終了</string>
+    <string name="onboarding_open">Hyper eSIM を開く</string>
+    <string name="onboarding_about_title">できること</string>
+    <string name="onboarding_about_text">SIM スロット 2 の取り外し可能な eSIM カードを、HyperOS の eSIM 管理機能（Xiaomi LPA）に接続します。システム設定からプロファイルをインストール、管理できます。</string>
+    <string name="onboarding_need_title">必要なもの</string>
+    <string name="onboarding_need_text">• HyperOS 4 を搭載した Xiaomi または REDMI のスマートフォン\n• root（KernelSU、SukiSU、Magisk、APatch のいずれか）と LSPosed\n• root マネージャーにインストールした Hyper eSIM のモジュールパッケージ\n• SIM スロット 2 の取り外し可能な eSIM カード</string>
+    <string name="onboarding_original_title">元のアプリから移行する場合</string>
+    <string name="onboarding_original_text">Hyper eSIM はパッケージ名が異なるため、元のアプリに上書きされません。先に元のアプリを無効化またはアンインストールしてください。両方を同時に有効にしないでください。</string>
+    <string name="onboarding_flash_title">1. モジュールパッケージをインストール</string>
+    <string name="onboarding_flash_text">root マネージャーで Hyper eSIM の ZIP をインストールし、再起動します。KernelSU と SukiSU では、先に Hybrid Mount または meta-overlayfs を有効にしてください。アプリだけでは動作しません。</string>
+    <string name="onboarding_scope_title">2. LSPosed のスコープを有効化</string>
+    <string name="onboarding_scope_text">LSPosed で Hyper eSIM を有効にし、com.android.phone と com.miui.euicc を選択します。</string>
+    <string name="onboarding_enable_title">3. ブリッジをオンにする</string>
+    <string name="onboarding_enable_text">設定で eSIM ブリッジをオンにし、案内に従って再起動します。動作しない場合は「設定 > トラブルシューティング」を確認してください。</string>
+    <string name="legal_independent_title">独立したプロジェクト</string>
+    <string name="legal_independent_text">Hyper eSIM はサードパーティ製のモジュールです。Xiaomi、HyperOS、カードメーカー、通信事業者が開発、承認、サポートするものではありません。商標はそれぞれの権利者に帰属します。</string>
+    <string name="legal_risk_title">リスク</string>
+    <string name="legal_risk_text">本モジュールは root を必要とし、電話アプリと Xiaomi LPA の動作を変更します。通信の停止、インストールの失敗、eSIM プロファイルの消失が起こる可能性があります。削除したプロファイルの再ダウンロードを認めない通信事業者も多くあります。\n\n続ける前に、アクティベーションコードと通信事業者の連絡先を保存し、この SIM がしばらく使えなくても支障がないことを確認してください。現地の法律と通信事業者の規約に従ってください。ご利用は自己責任でお願いします。</string>
+    <string name="legal_lpa_title">Xiaomi LPA</string>
+    <string name="legal_lpa_text">モジュールパッケージには、改変していない Xiaomi LPA（com.miui.euicc）が含まれます。これは Xiaomi のプロプライエタリソフトウェアで、本プロジェクトのライセンスの対象外です。ここでの配布は Xiaomi の許可を得ていません。利用できるかどうかは、端末や地域によって異なる場合があります。</string>
+    <string name="legal_license_title">ライセンスと保証</string>
+    <string name="legal_license_text">Hyper eSIM は GNU General Public License バージョン 3 で公開されている自由ソフトウェアです。一部のコードは Apache License 2.0 のプロジェクトに由来します。法律で認められる範囲で、いかなる保証もありません。この文書は、これらのライセンスが認める権利を制限しません。詳しくは「このアプリについて > オープンソースライセンス」をご覧ください。</string>
+    <string name="privacy_device_title">端末内のデータ</string>
+    <string name="privacy_device_text">Hyper eSIM にはアカウント、広告、解析、トラッキングの機能がなく、開発者にデータは送信されません。\n\nモジュールは動作のために、EID やプロファイルの状態など、スロット 2 のカードの情報を読み取ります。保存するのは、カード識別子の SHA-256 ダイジェスト、アプリの設定、変更したシステム設定のバックアップだけです。ログは操作したときだけダウンロードフォルダーに書き出されます。機種名、システムのバージョン、モジュールの状態が含まれることがあるため、共有する前に内容を確認してください。</string>
+    <string name="privacy_network_title">ネットワーク接続</string>
+    <string name="privacy_network_text">アプリは更新の確認のために GitHub に接続します。起動時の確認は設定でオフにできます。Nightly の更新は nightly.link からダウンロードします。これらのサービスには IP アドレスが伝わり、それぞれのプライバシーポリシーが適用されます。\n\nプロファイルのインストールや通知の送信時には、Xiaomi LPA が通信事業者や eSIM 事業者のサーバーに接続します。これらの接続には、Xiaomi と各事業者のポリシーが適用されます。</string>
+    <string name="privacy_permissions_title">権限</string>
+    <string name="privacy_permissions_text">• root：モジュールの切り替え、システム設定の適用、ログの書き出し\n• 電話の状態：スロット 2 のカードの検出\n• インターネット：更新の確認とダウンロード\n• 通知：ダウンロードの進行状況</string>
+    <string name="privacy_contact_title">データの削除とお問い合わせ</string>
+    <string name="privacy_contact_text">root マネージャーでモジュールをアンインストールして再起動すると、変更したシステム設定が元に戻ります。アプリをアンインストールすると、アプリ自体のデータが削除されます。書き出したファイルはご自身で削除してください。\n\nお問い合わせ：https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>

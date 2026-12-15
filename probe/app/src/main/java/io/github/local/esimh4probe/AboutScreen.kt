@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 @file:JvmName("AboutScreen")
 
 package io.github.local.esimh4probe
@@ -106,11 +109,11 @@ fun setAboutContent(activity: AboutActivity, isDark: Boolean) {
             io.github.local.esimh4ui.SettingsNavigation(stack) { page ->
                 val navigator = io.github.local.esimh4ui.installerx.navigation.LocalNavigator.current
                 when (page) {
-                    "licenses", "projectLicense" -> LicensesPage(
+                    "licenses", PROJECT_LICENSE, ORIGINAL_LICENSE -> LicensesPage(
                         activity = activity,
-                        showProject = page == "projectLicense",
+                        page = page,
                         onBack = { navigator.pop() },
-                        onOpenProject = { navigator.push(io.github.local.esimh4ui.SettingsRoute("projectLicense")) },
+                        onOpenText = { navigator.push(io.github.local.esimh4ui.SettingsRoute(it)) },
                     )
                     else -> AboutPage(
                         activity = activity,
@@ -269,23 +272,17 @@ internal fun AboutPage(
                                 ArrowPreference(
                                     title = stringResource(R.string.about_repo),
                                     summary = data.repo,
-                                    endActions = {
-                                        EndText(stringResource(if (data.fork) R.string.about_repo_fork else R.string.about_repo_original))
-                                    },
                                     onClick = { open(data.repoUrl) },
                                 )
-                                if (data.fork && data.parent != null) {
-                                    ArrowPreference(
-                                        title = stringResource(R.string.about_upstream),
-                                        summary = data.parent,
-                                        onClick = { open(data.parentUrl) },
-                                    )
-                                }
                             }
                             AboutCard {
                                 ArrowPreference(
                                     title = stringResource(R.string.licenses_title),
                                     onClick = onOpenLicenses,
+                                )
+                                ArrowPreference(
+                                    title = stringResource(R.string.legal_title),
+                                    onClick = { activity.startActivity(Intent(activity, LegalActivity::class.java)) },
                                 )
                                 val commit = data.shortCommit()
                                 if (commit != null) {

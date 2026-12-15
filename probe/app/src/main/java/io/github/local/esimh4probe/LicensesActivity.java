@@ -1,3 +1,6 @@
+// Based on jabe1122/HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+// Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
+
 package io.github.local.esimh4probe;
 
 import android.os.Bundle;
@@ -9,7 +12,7 @@ import io.github.local.esimh4ui.UiKit;
 /**
  * Open source licenses page, opened from the About page: the license of this project and of each
  * library in the app, one card per library ("1.13.0, Apache-2.0"). Tapping a library opens its web
- * page; tapping this project shows its license text. The Miuix style shows the Compose page
+ * page; tapping this project or the original project shows the license text. The Miuix style shows the Compose page
  * ({@code LicensesScreen.kt}); the Material 3 style shows the View page below.
  */
 public final class LicensesActivity extends ThemedActivity {
@@ -49,7 +52,16 @@ public final class LicensesActivity extends ThemedActivity {
 
     private void bind(LinearLayout col, LicenseData data) {
         col.addView(UiKit.createSectionHeader(this, palette, getString(R.string.licenses_section_project)));
-        col.addView(card(data.project, () -> showProjectLicense(data.project)).card);
+        col.addView(card(data.project, () -> showLicenseText(data.project)).card);
+
+        col.addView(UiKit.createSectionHeader(this, palette, getString(R.string.licenses_section_original)));
+        col.addView(card(data.original, () -> showLicenseText(data.original)).card);
+
+        col.addView(UiKit.createSectionHeader(this, palette, getString(R.string.licenses_section_sources)));
+        for (LicenseData.Entry source : data.sources) {
+            col.addView(card(source, () -> AboutSection.openUrl(
+                    this, source.url, msg -> scaffold.showToast(msg))).card);
+        }
 
         col.addView(UiKit.createSectionHeader(this, palette, getString(R.string.licenses_section_libraries)));
         for (LicenseData.Entry lib : data.libraries) {
@@ -65,7 +77,7 @@ public final class LicensesActivity extends ThemedActivity {
                 24f, 24f, 10, onClick);
     }
 
-    private void showProjectLicense(LicenseData.Entry entry) {
+    private void showLicenseText(LicenseData.Entry entry) {
         String text = entry.text != null ? entry.text : getString(R.string.licenses_no_text, entry.licenses);
         UiKit.showDialog(this, palette, entry.title, text, false,
                 entry.url != null ? getString(R.string.licenses_open_web) : null,

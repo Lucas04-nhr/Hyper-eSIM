@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 package io.github.local.esimh4probe;
 
 import android.app.Activity;
@@ -42,6 +45,12 @@ final class AboutSection {
         ((LinearLayout.LayoutParams) licensesRow.card.getLayoutParams()).topMargin = UiKit.dp(activity, 10);
         col.addView(licensesRow.card);
 
+        UiKit.NavRow legalRow = new UiKit.NavRow(
+                activity, palette, R.drawable.ic_shield_24, activity.getString(R.string.legal_title), null,
+                24f, 24f, 0, () -> activity.startActivity(new Intent(activity, LegalActivity.class)));
+        ((LinearLayout.LayoutParams) legalRow.card.getLayoutParams()).topMargin = UiKit.dp(activity, 10);
+        col.addView(legalRow.card);
+
         LinearLayout repoGroup = new LinearLayout(activity);
         repoGroup.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams rgLp = new LinearLayout.LayoutParams(
@@ -84,18 +93,10 @@ final class AboutSection {
         String commit = info.shortCommit();
         if (commit != null) commitView.setText(commit);
 
-        boolean showParent = info.fork && info.parent != null;
         UiKit.NavRow repoRow = new UiKit.NavRow(
                 activity, palette, R.drawable.ic_link_24, activity.getString(R.string.about_repo), info.repo,
-                24f, showParent ? 6f : 24f, showParent ? 2 : 0, () -> openUrl(activity, info.repoUrl, toast));
-        repoRow.setValue(activity.getString(info.fork ? R.string.about_repo_fork : R.string.about_repo_original));
+                24f, 24f, 0, () -> openUrl(activity, info.repoUrl, toast));
         repoGroup.addView(repoRow.card);
-        if (showParent) {
-            UiKit.NavRow parentRow = new UiKit.NavRow(
-                    activity, palette, R.drawable.ic_link_24, activity.getString(R.string.about_upstream), info.parent,
-                    6f, 24f, 0, () -> openUrl(activity, info.parentUrl, toast));
-            repoGroup.addView(parentRow.card);
-        }
 
         int count = info.people.size();
         for (int i = 0; i < count; i++) {

@@ -1,4 +1,6 @@
 #!/system/bin/sh
+# Based on jabe1122/HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+# Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
 MODDIR=${MODDIR:-${0%/*}}
 STATE=/data/adb/xiaomi-esim-hyperos4
 LPA_OVERLAY_APK=/product/priv-app/MIUIEsimLPA/MIUIEsimLPA.apk
@@ -290,30 +292,24 @@ cleanup_legacy_probe_pkg() {
     logmsg "Removing legacy v0.4.0 package io.github.local.esimh4probe."
     pm uninstall io.github.local.esimh4probe >/dev/null 2>&1
   fi
-  # Older versions shipped the mock tester as a separate app; it is now the Test tab of the compat app.
-  if pm path io.github.local.esimh4tester >/dev/null 2>&1; then
-    logmsg "Removing legacy tester package io.github.local.esimh4tester."
-    pm uninstall io.github.local.esimh4tester >/dev/null 2>&1
-  fi
-  rm -f "$STATE/tester.sha256" "$STATE/tester_enabled"
 }
 
 refresh_lsposed_index() {
-  [ -x /data/adb/modules/zygisk_lsposed/lspctl ] && /data/adb/modules/zygisk_lsposed/lspctl module show --user=0 io.github.jabe1122.esimh4probe >/dev/null 2>&1 || true
-  [ -x /data/adb/modules/riru_lsposed/lspctl ] && /data/adb/modules/riru_lsposed/lspctl module show --user=0 io.github.jabe1122.esimh4probe >/dev/null 2>&1 || true
+  [ -x /data/adb/modules/zygisk_lsposed/lspctl ] && /data/adb/modules/zygisk_lsposed/lspctl module show --user=0 top.lucas04.hyperesim >/dev/null 2>&1 || true
+  [ -x /data/adb/modules/riru_lsposed/lspctl ] && /data/adb/modules/riru_lsposed/lspctl module show --user=0 top.lucas04.hyperesim >/dev/null 2>&1 || true
 }
 
 sync_lpa_bridge_on() {
   uri_pref=$(settings --user 0 get secure xiaomi_esim_h4_lpa_uri_bridge 2>/dev/null)
   if [ "$uri_pref" = 0 ]; then
-    pm disable io.github.jabe1122.esimh4probe/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
+    pm disable top.lucas04.hyperesim/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
   else
-    pm enable io.github.jabe1122.esimh4probe/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
+    pm enable top.lucas04.hyperesim/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
   fi
 }
 
 sync_lpa_bridge_off() {
-  pm disable io.github.jabe1122.esimh4probe/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
+  pm disable top.lucas04.hyperesim/io.github.local.esimh4probe.LpaBridgeActivity >/dev/null 2>&1
   cleanup_legacy_probe_pkg
 }
 

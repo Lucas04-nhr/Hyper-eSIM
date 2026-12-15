@@ -69,6 +69,12 @@
             android:name="io.github.local.esimh4probe.AboutActivity"
             android:exported="false"/>
         <activity
+            android:name="io.github.local.esimh4probe.OnboardingActivity"
+            android:exported="false"/>
+        <activity
+            android:name="io.github.local.esimh4probe.LegalActivity"
+            android:exported="false"/>
+        <activity
             android:name="io.github.local.esimh4probe.LicensesActivity"
             android:exported="false"/>
         <activity

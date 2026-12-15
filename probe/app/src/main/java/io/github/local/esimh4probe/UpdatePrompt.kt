@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 @file:JvmName("UpdatePrompt")
 
 package io.github.local.esimh4probe

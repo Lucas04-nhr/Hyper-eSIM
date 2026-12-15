@@ -1,4 +1,6 @@
 #!/system/bin/sh
+# Based on jabe1122/HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+# Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
 MODDIR=${0%/*}
 . "$MODDIR/common.sh"
 read_mode
@@ -21,6 +23,6 @@ echo "metamodule=$([ -e /data/adb/metamodule ] && echo present || echo absent)"
 echo "metamodule_missing=$(is_ksu_missing_metamodule && echo true || echo false)"
 pm list features | grep telephony.euicc
 pm path com.miui.euicc
-pm path io.github.jabe1122.esimh4probe
+pm path top.lucas04.hyperesim
 service list | grep -i euicc
 echo "sim_state=$(getprop gsm.sim.state)"

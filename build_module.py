@@ -1,8 +1,12 @@
+# Based on jabe1122/HyperOS4-ESTKme-eSIM-LPA, Copyright 2026 jabe1122, Apache-2.0.
+# Modified by Lucas04-nhr, 2026. Changes licensed under GPL-3.0-or-later.
+
 from pathlib import Path
 import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import zipfile
 
@@ -15,7 +19,6 @@ ARGS = parser.parse_args()
 OUT = ARGS.output_dir.resolve()
 MOD = BASE / 'module'
 MODULE_SRC = BASE / 'module_src'
-PREBUILT_LPA = BASE / 'prebuilt/MIUIEsimLPA.apk'
 BUILD_TYPE = 'debug' if ARGS.debug else 'release'
 COMPAT_APK = BASE / f'probe/app/build/outputs/apk/{BUILD_TYPE}/app-arm64-v8a-{BUILD_TYPE}.apk'
 if not COMPAT_APK.is_file():
@@ -23,6 +26,15 @@ if not COMPAT_APK.is_file():
     # An unsigned release build is named *-release-unsigned.apk: release needs the signing key.
     parser.error(f'{COMPAT_APK} not found. Run "gradle -p probe assemble{BUILD_TYPE.capitalize()}" first'
                  + ('' if ARGS.debug else ' with the signing key configured') + '.')
+
+# The Xiaomi LPA is proprietary and not in the repository: CI downloads it, see README.md.
+# Its file name is its SHA-256.
+lpa_files = [p for p in (BASE / 'prebuilt').glob('*.apk') if re.fullmatch('[0-9a-f]{64}', p.stem)]
+if len(lpa_files) != 1:
+    parser.error(f'Expected one prebuilt/<SHA-256>.apk, found {len(lpa_files)}. See "Building" in README.md.')
+PREBUILT_LPA = lpa_files[0]
+if hashlib.sha256(PREBUILT_LPA.read_bytes()).hexdigest() != PREBUILT_LPA.stem:
+    parser.error('The SHA-256 of the Xiaomi LPA does not match its file name.')
 
 metadata = json.loads((COMPAT_APK.parent / 'output-metadata.json').read_text())
 arm64 = next(item for item in metadata['elements']
@@ -64,6 +76,8 @@ lpa_target = MOD / 'system/product/priv-app/MIUIEsimLPA/MIUIEsimLPA.apk'
 lpa_target.parent.mkdir(parents=True, exist_ok=True)
 shutil.copy2(PREBUILT_LPA, lpa_target)
 shutil.copy2(COMPAT_APK, MOD / 'compat.apk')
+for name in ('LICENSE', 'LICENSE-APACHE', 'NOTICE'):
+    shutil.copy2(BASE / name, MOD / name)
 
 zip_path = OUT / f'XiaomiEsimLPA-HyperOS4-v{VERSION_NAME}.zip'
 with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
@@ -71,5 +85,4 @@ with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
         if p.is_file():
             zf.write(p, p.relative_to(MOD).as_posix())
 
-print('LPA SHA256', hashlib.sha256(lpa_target.read_bytes()).hexdigest())
 print(zip_path)

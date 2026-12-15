@@ -30,7 +30,6 @@ dist/
 bin/
 gen/
 *.apk
-!prebuilt/*.apk
 *.aab
 *.ap_
 *.dex
@@ -71,3 +70,6 @@ desktop.ini
 ._*
 .Spotlight-V100
 .Trashes
+
+# Proprietary Xiaomi file: downloaded at build time, never committed
+prebuilt/

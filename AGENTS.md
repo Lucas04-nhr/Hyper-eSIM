@@ -2,16 +2,17 @@
 
 Notes for coding agents working in this repository. They collect the conventions and
 decisions from earlier work sessions. The user-facing documentation is [README.md](README.md)
-(Chinese first, then English).
+(English).
 
 ## Project
 
-A KernelSU / SukiSU / Magisk + LSPosed module that bridges removable physical eUICC cards
+Hyper eSIM: a KernelSU / SukiSU / Magisk + LSPosed module that bridges removable physical eUICC cards
 (ESTKme, Xiaobai, 9eSIM, Xesim, 5ber and other EasyEUICC-compatible cards) in SIM slot 2 to the
-stock Xiaomi LPA (`prebuilt/MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17).
+stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). It is based on
+`jabe1122/HyperOS4-ESTKme-eSIM-LPA` and maintained independently.
 
 - `probe/app`: LSPosed module and control app. Source package `io.github.local.esimh4probe`,
-  applicationId `io.github.jabe1122.esimh4probe` (matches the LSPosed Repo entry; do not change).
+  applicationId `top.lucas04.hyperesim` (matches the LSPosed Repo entry; do not change).
   - `CompatModule.java`: LibXposed entry point and helpers shared by the hooks. The hooks are in
     `PhoneHooks.java` (`com.android.phone`, control IPC) and `LpaHooks.java` (Xiaomi LPA);
     `OmapiBridge.java` is the APDU bridge. Install hooks through `HookHealth` so that the
@@ -23,6 +24,10 @@ stock Xiaomi LPA (`prebuilt/MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 
   - `MainActivity.java` (Material 3) and `MainScreen.kt` (Miuix Compose) render the same pages;
     `DashboardModel.java` / `MainUiState.kt` hold the state both layouts share.
   - `TesterPage.java`: the "Test" tab (simulated carrier provisioning).
+  - `Onboarding.java`: first-run pages and the legal and privacy statement, shown by
+    `OnboardingActivity` (first launch) and `LegalActivity` (About page). Keep the statement true:
+    update it with any change to network access, stored data or permissions, and raise
+    `STATEMENT_VERSION` when users have to agree again.
   - Secondary pages come in pairs: `*Activity.java` plus a Compose `*Screen.kt` for Miuix.
     Read-only information pages extend `InfoPageActivity`, which renders both styles
     (`InfoPageScreen.kt` for Miuix).
@@ -31,7 +36,18 @@ stock Xiaomi LPA (`prebuilt/MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 
 - `module_src/`: shell scripts and configuration of the flashable module. CI runs ShellCheck on them.
 - `build_module.py`: packages the flashable module from `module_src/` (ships the arm64-v8a APK of the ABI split).
 - `finalize_release.py`: checks the outputs and writes SHA-256 sums.
-- `.github/workflows/nightly.yml`: nightly CI build.
+- `.github/workflows/nightly.yml`: nightly CI build, and stable builds started by hand.
+
+## Licensing
+
+- The project is distributed under GPL-3.0 (`LICENSE`). The original code stays under Apache-2.0
+  (`LICENSE-APACHE`). Keep `NOTICE`, the file headers and the app's licenses page (`LicenseData.java`)
+  in step.
+- New source files start with `SPDX-License-Identifier: GPL-3.0-or-later` and
+  `Copyright (C) 2026 Lucas04-nhr`. Files with code from the original project or from other projects
+  keep the notices they have.
+- `MIUIEsimLPA.apk` is proprietary. Never commit it: CI downloads it from the `LPA_APK_URL` secret and
+  checks it against the SHA-256 in its file name. Do not write the hash or the address into the repository.
 
 ## Building and verification
 
@@ -62,7 +78,8 @@ stock Xiaomi LPA (`prebuilt/MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 
 - The default build is the R8 release; `workflow_dispatch` has an option to build the debug APK
   instead. Upload the R8 mapping file as an artifact.
 - Scheduled runs and pushes skip commits that already have a nightly. The build number is the highest
-  number among the module artifacts plus one, not the run number. The app's update check reads the
+  number among the module artifacts, or the project version code if that is higher, plus one. A new
+  stable version code must be higher than the latest nightly. The app's update check reads the
   number from the artifact name, so keep the name format and `Versions.java` in step.
 - The job summary lists each artifact with its size and SHA-256.
 
@@ -89,7 +106,7 @@ The app has two UI styles that the user can switch between: Material 3 and Miuix
 - When the mock app is disabled, hide the "mock install" button on the home page.
 - Launcher icon: themed monochrome foreground only (no legacy icons), kept inside the adaptive
   icon safe zone so that launchers with strong masks do not crop it.
-- The English app name is `eSIM Probe`. Localized strings exist for `values`, `values-zh`,
+- The app name is `Hyper eSIM`. Localized strings exist for `values`, `values-zh`,
   `values-b+zh+Hant` and `values-ja`; update all of them when adding strings.
 - About and licenses pages: no commit counts, and no "adapted from the Miuix example" credit
   lines. Tapping a third-party library opens its web page.
@@ -112,10 +129,12 @@ The app has two UI styles that the user can switch between: Material 3 and Miuix
 - Commit messages: Conventional Commits in English (`feat:`, `fix:`, `build:`, `chore(style):`).
 - Commits are GPG-signed (`commit.gpgsign` is on). When rewriting history, keep the original
   author dates.
-- Branches: `main` and `feat/miuix` (the Miuix work). `upstream` is the original repository.
+- Remotes: `origin` is `Lucas04-nhr/Hyper-eSIM`. `fork` (`Lucas04-nhr/HyperOS4-ESTKme-eSIM-LPA`) is
+  only for pull requests to `upstream`, the original repository. Its `main` and `feat/miuix` branches
+  are the heads of open pull requests, so do not push Hyper eSIM changes there.
 
 ## Writing style
 
 - Reply to the user in the language they use (usually Chinese).
-- Code comments and commit messages are in English. Keep README changes bilingual.
+- Code comments and commit messages are in English. The README is in English.
 - No emoji in code, comments, docs or commit messages.

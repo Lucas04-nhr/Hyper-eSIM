@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lucas04-nhr
+
 # R8 rules for the compat APK (release build).
 
 # Keep file and line numbers so stack traces can be decoded with the uploaded mapping.txt.

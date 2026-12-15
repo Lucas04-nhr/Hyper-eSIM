@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 package io.github.local.esimh4probe;
 
 import android.app.Activity;
@@ -22,10 +25,6 @@ import org.json.JSONObject;
 /** Shared release update policy for both About layouts. */
 public final class UpdateChecker {
     private static final String API = "https://api.github.com/repos/";
-    private static final String[] REPOSITORIES = {
-            "Lucas04-nhr/HyperOS4-ESTKme-eSIM-LPA",
-            "jabe1122/HyperOS4-ESTKme-eSIM-LPA"
-    };
     private static final AtomicBoolean BUSY = new AtomicBoolean();
     static final AtomicBoolean DOWNLOADING = new AtomicBoolean();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -145,28 +144,15 @@ public final class UpdateChecker {
     }
 
     private static Download stable(AboutInfo installed) throws Exception {
-        Exception failure = null;
-        for (String repository : REPOSITORIES) {
-            try {
-                JSONObject release = get(API + repository + "/releases/latest");
-                if (release == null || release.optBoolean("draft") || release.optBoolean("prerelease")) continue;
-                String tag = release.getString("tag_name");
-                if (!Versions.isNewer(tag, installed.versionName, installed.versionCode)) continue;
-                Download update = asset(release.getJSONArray("assets"));
-                if (update != null) {
-                    update.version = Versions.label(tag);
-                    update.details = release.getString("html_url");
-                    return update;
-                }
-                throw new IOException("No compatible release asset in " + repository);
-            } catch (Exception e) {
-                // Try upstream when the fork is unavailable, but do not report an
-                // incomplete check as up to date if neither source yields an update.
-                if (failure == null) failure = e;
-            }
-        }
-        if (failure != null) throw failure;
-        return null;
+        JSONObject release = get(API + AboutInfo.PROJECT_REPO + "/releases/latest");
+        if (release == null || release.optBoolean("draft") || release.optBoolean("prerelease")) return null;
+        String tag = release.getString("tag_name");
+        if (!Versions.isNewer(tag, installed.versionName, installed.versionCode)) return null;
+        Download update = asset(release.getJSONArray("assets"));
+        if (update == null) throw new IOException("No compatible release asset in " + AboutInfo.PROJECT_REPO);
+        update.version = Versions.label(tag);
+        update.details = release.getString("html_url");
+        return update;
     }
 
     static File updateCache(Context app) throws IOException {
@@ -247,8 +233,7 @@ public final class UpdateChecker {
     }
 
     private static Download nightly(AboutInfo installed) throws Exception {
-        // All branches of a repository share one build number, but a fork and upstream do not:
-        // only look at the repository this build came from.
+        // Build numbers are only comparable within the repository this build came from.
         String repository = installed.repo;
         for (int page = 1; page <= 5; page++) {
             JSONObject response = get(API + repository + "/actions/artifacts?per_page=100&page=" + page);
@@ -302,7 +287,7 @@ public final class UpdateChecker {
         connection.setReadTimeout(20000);
         connection.setRequestProperty("Accept", "application/vnd.github+json");
         connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        connection.setRequestProperty("User-Agent", "eSIM-Probe-UpdateChecker");
+        connection.setRequestProperty("User-Agent", "Hyper-eSIM-UpdateChecker");
         try {
             int status = connection.getResponseCode();
             // GitHub returns 404 when a repository has no published stable release.

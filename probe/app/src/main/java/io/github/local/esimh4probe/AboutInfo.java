@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Lucas04-nhr
+
 package io.github.local.esimh4probe;
 
 import android.content.Context;
@@ -16,16 +19,16 @@ import org.json.JSONObject;
  * What the About page shows: version, repository, authors and the copyright years.
  *
  * <p>The nightly workflow writes {@code assets/about/about.json} and the contributors' avatars
- * (.github/scripts/about_info.sh). A build without them (a local build) falls back to the original
- * repository and the two fixed authors, without avatars.
+ * (.github/scripts/about_info.sh). A build without them (a local build) falls back to the project
+ * repository and its maintainer, without avatars. The original project is credited on the licenses
+ * page, see {@link LicenseData}.
  */
 public final class AboutInfo {
     private static final String TAG = "EsimH4About";
     private static final String ASSET_DIR = "about/";
     private static final String GITHUB = "https://github.com/";
-    private static final String ORIGINAL_REPO = "jabe1122/HyperOS4-ESTKme-eSIM-LPA";
-    /** The original author and the fork maintainer, always listed first and in this order. */
-    private static final String[] FIXED_AUTHORS = {"jabe1122", "Lucas04-nhr"};
+    static final String PROJECT_REPO = "Lucas04-nhr/Hyper-eSIM";
+    private static final String MAINTAINER = "Lucas04-nhr";
     private static final int FIRST_YEAR = 2026;
 
     public static final class Person {
@@ -37,16 +40,13 @@ public final class AboutInfo {
 
     public String versionName = "—";
     public long versionCode;
-    public String repo = ORIGINAL_REPO;
-    public String repoUrl = GITHUB + ORIGINAL_REPO;
-    public boolean fork;
-    public String parent;
-    public String parentUrl;
+    public String repo = PROJECT_REPO;
+    public String repoUrl = GITHUB + PROJECT_REPO;
     public String commit;
     public int year = FIRST_YEAR;
     public final List<Person> people = new ArrayList<>();
 
-    /** "0.6.1 (601)" */
+    /** "1.0.0 (1000)" */
     public String versionText() {
         return versionName + " (" + versionCode + ")";
     }
@@ -95,9 +95,6 @@ public final class AboutInfo {
         if (json != null) {
             info.repo = json.optString("repository", info.repo);
             info.repoUrl = json.optString("url", GITHUB + info.repo);
-            info.fork = json.optBoolean("fork", false);
-            info.parent = json.isNull("parent") ? null : json.optString("parent", null);
-            info.parentUrl = json.isNull("parentUrl") ? GITHUB + info.parent : json.optString("parentUrl");
             info.commit = json.optString("commit", null);
             info.year = Math.max(FIRST_YEAR, json.optInt("year", FIRST_YEAR));
             JSONArray arr = json.optJSONArray("contributors");
@@ -115,13 +112,11 @@ public final class AboutInfo {
             }
         }
         if (info.people.isEmpty()) {
-            for (String login : FIXED_AUTHORS) {
-                Person person = new Person();
-                person.login = login;
-                person.name = login;
-                person.url = GITHUB + login;
-                info.people.add(person);
-            }
+            Person person = new Person();
+            person.login = MAINTAINER;
+            person.name = MAINTAINER;
+            person.url = GITHUB + MAINTAINER;
+            info.people.add(person);
         }
         return info;
     }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Hyper eSIM</string>
-    <string name="xposed_description">Bridges removable eSIM cards (ESTKme, Xiaobai, 9eSIM, Xesim) in SIM2 to the system LPA on Xiaomi HyperOS 4.</string>
+    <string name="xposed_description">Bridges removable eSIM cards (ESTKme, Xiaobai, 9eSIM, Xesim) in SIM2 to the system LPA on Xiaomi HyperOS 4. Third-party module, not affiliated with Xiaomi.</string>
     <string name="tab_home">Home</string>
     <string name="tab_settings">Settings</string>
     <string name="tab_tester">Test</string>
@@ -161,17 +161,14 @@
     <string name="section_authors">Authors</string>
     <string name="about_version">Version</string>
     <string name="about_commit">Commit</string>
-    <string name="about_license_value">Apache License 2.0</string>
+    <string name="about_license_value">GNU GPL v3.0</string>
     <string name="licenses_title">Open Source Licenses</string>
     <string name="licenses_section_project">This Project</string>
     <string name="licenses_section_libraries">Libraries</string>
     <string name="licenses_open_web">Open Web Page</string>
     <string name="licenses_no_text">This build does not include the full text of %1$s.</string>
     <string name="about_repo">Repository</string>
-    <string name="about_repo_fork">Fork</string>
-    <string name="about_repo_original">Original</string>
-    <string name="about_upstream">Original Repository</string>
-    <string name="about_copyright">Copyright © %1$s jabe1122, Lucas04-nhr and contributors</string>
+    <string name="about_copyright">Copyright © %1$s Lucas04-nhr and contributors</string>
     <string name="snack_open_link_failed">No app can open this link</string>
 
     <!-- Test tab: mock carrier install -->
@@ -359,4 +356,44 @@
     <string name="ts_checking">Checking…</string>
     <string name="ts_root_failed">Root access was refused or the module is not installed</string>
     <string name="ts_export_logs">Export logs</string>
+
+    <!-- First-run pages, legal and privacy statement, origin of the code -->
+    <string name="legal_title">Legal and Privacy</string>
+    <string name="licenses_section_original">Based On</string>
+    <string name="licenses_section_sources">Adapted Source Code</string>
+    <string name="licenses_original_note">Parts of this app come from this project and were modified.</string>
+    <string name="onboarding_welcome_title">Welcome to Hyper eSIM</string>
+    <string name="onboarding_setup_title">Set Up</string>
+    <string name="onboarding_next">Continue</string>
+    <string name="onboarding_agree">Agree and continue</string>
+    <string name="onboarding_decline">Decline and exit</string>
+    <string name="onboarding_open">Open Hyper eSIM</string>
+    <string name="onboarding_about_title">What it does</string>
+    <string name="onboarding_about_text">Hyper eSIM connects a removable eSIM card in SIM slot 2 to the Xiaomi LPA, the eSIM manager of HyperOS, so that you can install and manage profiles in system settings.</string>
+    <string name="onboarding_need_title">What you need</string>
+    <string name="onboarding_need_text">• A Xiaomi or REDMI phone with HyperOS 4\n• Root (KernelSU, SukiSU, Magisk or APatch) and LSPosed\n• The Hyper eSIM module package, installed in your root manager\n• A removable eSIM card in SIM slot 2</string>
+    <string name="onboarding_original_title">Coming from the original app?</string>
+    <string name="onboarding_original_text">Hyper eSIM has a different package name and does not replace the original app. Disable or uninstall the original app first: the two must not be active at the same time.</string>
+    <string name="onboarding_flash_title">1. Install the module package</string>
+    <string name="onboarding_flash_text">Install the Hyper eSIM ZIP in your root manager and reboot. On KernelSU or SukiSU, enable Hybrid Mount or meta-overlayfs first. The app alone is not enough.</string>
+    <string name="onboarding_scope_title">2. Enable the LSPosed scope</string>
+    <string name="onboarding_scope_text">In LSPosed, enable Hyper eSIM and select com.android.phone and com.miui.euicc.</string>
+    <string name="onboarding_enable_title">3. Turn on the bridge</string>
+    <string name="onboarding_enable_text">Turn on the eSIM bridge in Settings and reboot when asked. If something does not work, open Settings > Troubleshooting.</string>
+    <string name="legal_independent_title">Independent project</string>
+    <string name="legal_independent_text">Hyper eSIM is a third-party module. It is not made, approved or supported by Xiaomi, HyperOS, any card maker or any carrier. All trademarks belong to their owners.</string>
+    <string name="legal_risk_title">Risks</string>
+    <string name="legal_risk_text">The module needs root and changes how the phone app and the Xiaomi LPA behave. This can cause loss of mobile service, failed installs, or lost eSIM profiles. Many carriers do not let you download a deleted profile again.\n\nBefore you continue, save your activation codes and carrier contacts, and make sure that you can do without this SIM for a while. Follow local law and the terms of your carrier. You use the module at your own risk.</string>
+    <string name="legal_lpa_title">Xiaomi LPA</string>
+    <string name="legal_lpa_text">The module package contains an unmodified copy of the Xiaomi LPA (com.miui.euicc). It is proprietary software of Xiaomi and is not covered by the license of this project. Xiaomi has not authorized its distribution here. Whether you may use it can depend on your device and region.</string>
+    <string name="legal_license_title">License and warranty</string>
+    <string name="legal_license_text">Hyper eSIM is free software under the GNU General Public License, version 3. Parts come from a project under the Apache License 2.0. It comes without any warranty, to the extent permitted by law. This statement does not limit the rights these licenses give you. See About > Open Source Licenses.</string>
+    <string name="privacy_device_title">Data on your phone</string>
+    <string name="privacy_device_text">Hyper eSIM has no accounts, ads, analytics or tracking, and the developer receives no data from it.\n\nTo work, the module reads the card in slot 2, including its EID and profile state. It stores only SHA-256 digests of card identifiers, plus your settings and a backup of the system settings it changes. Logs are exported only when you ask, to the Download folder. They can contain your phone model, system version and module status, so check them before you share them.</string>
+    <string name="privacy_network_title">Network connections</string>
+    <string name="privacy_network_text">The app connects to GitHub to look for updates. You can turn off the check at startup in Settings. Nightly updates are downloaded through nightly.link. These services see your IP address and follow their own privacy policies.\n\nThe Xiaomi LPA connects to the servers of carriers and eSIM providers when you install profiles or send notifications. Those connections are covered by the policies of Xiaomi and the providers.</string>
+    <string name="privacy_permissions_title">Permissions</string>
+    <string name="privacy_permissions_text">• Root: switch the module, apply system settings, and export logs\n• Phone state: detect the card in slot 2\n• Internet: update checks and downloads\n• Notifications: download progress</string>
+    <string name="privacy_contact_title">Deletion and contact</string>
+    <string name="privacy_contact_text">Uninstall the module in your root manager and reboot to restore the system settings it changed. Uninstalling the app deletes its own data. Files you exported stay until you delete them.\n\nQuestions: https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>

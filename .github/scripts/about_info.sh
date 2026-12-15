@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Lucas04-nhr
 # Writes the data for the About section of the compat app into its assets, before Gradle builds it:
-# - about.json: the repository, whether it is a fork (and of which repository), the commit, the
-#   build year and the contributors
+# - about.json: the repository, the commit, the build year and the contributors
 # - avatars/<login>.png: each contributor's GitHub avatar
 #
 # Contributors are listed by commit count, as GitHub's contributors API returns them, except that
-# the original author and the fork maintainer always come first. Bot accounts are left out.
+# the maintainer always comes first. Bot accounts are left out.
 #
 # Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_SHA (set in GitHub Actions), gh, jq and curl.
 set -euo pipefail
 
 out="probe/app/src/main/assets/about"
-fixed=(jabe1122 Lucas04-nhr)
+fixed=(Lucas04-nhr)
+# The original author is credited on the licenses page (and in NOTICE), not in this list
+credited_elsewhere=(jabe1122)
 
 rm -rf "$out"
 mkdir -p "$out/avatars"
@@ -22,7 +25,7 @@ repo="$(gh api "repos/$GITHUB_REPOSITORY")"
 logins=("${fixed[@]}")
 while read -r login; do
   skip=false
-  for f in "${fixed[@]}"; do
+  for f in "${fixed[@]}" "${credited_elsewhere[@]}"; do
     [ "${login,,}" = "${f,,}" ] && skip=true
   done
   $skip || logins+=("$login")
@@ -51,12 +54,9 @@ jq -n --argjson repo "$repo" --arg commit "$GITHUB_SHA" --argjson year "$(date +
   --slurpfile people "$people" '{
     repository: $repo.full_name,
     url: $repo.html_url,
-    fork: $repo.fork,
-    parent: ($repo.parent.full_name // null),
-    parentUrl: ($repo.parent.html_url // null),
     commit: $commit,
     year: $year,
     contributors: $people
   }' > "$out/about.json"
 
-jq -r '"\(.repository) (fork: \(.fork), parent: \(.parent // "none")): \(.contributors | map(.login) | join(", "))"' "$out/about.json"
+jq -r '"\(.repository): \(.contributors | map(.login) | join(", "))"' "$out/about.json"

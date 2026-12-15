@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Hyper eSIM</string>
-    <string name="xposed_description">在小米 HyperOS 4 上将卡槽 2 的可插拔 eSIM 卡（ESTKme、小白卡、9eSIM、Xesim）桥接到系统 LPA。</string>
+    <string name="xposed_description">在小米 HyperOS 4 上将卡槽 2 的可插拔 eSIM 卡（ESTKme、小白卡、9eSIM、Xesim）桥接到系统 LPA。第三方模块，与小米无关。</string>
     <string name="tab_home">首页</string>
     <string name="tab_settings">设置</string>
     <string name="tab_tester">测试</string>
@@ -161,17 +161,14 @@
     <string name="section_authors">作者</string>
     <string name="about_version">版本</string>
     <string name="about_commit">提交</string>
-    <string name="about_license_value">Apache License 2.0</string>
+    <string name="about_license_value">GNU GPL v3.0</string>
     <string name="licenses_title">开源许可</string>
     <string name="licenses_section_project">本项目</string>
     <string name="licenses_section_libraries">依赖库</string>
     <string name="licenses_open_web">打开网页</string>
     <string name="licenses_no_text">此版本未包含 %1$s 的全文。</string>
     <string name="about_repo">软件仓库</string>
-    <string name="about_repo_fork">复刻</string>
-    <string name="about_repo_original">原始仓库</string>
-    <string name="about_upstream">原始仓库</string>
-    <string name="about_copyright">Copyright © %1$s jabe1122、Lucas04-nhr 及贡献者</string>
+    <string name="about_copyright">Copyright © %1$s Lucas04-nhr 及贡献者</string>
     <string name="snack_open_link_failed">没有可以打开此链接的应用</string>
 
     <!-- Test tab: mock carrier install -->
@@ -359,4 +356,44 @@
     <string name="ts_checking">正在检查…</string>
     <string name="ts_root_failed">Root 权限被拒绝，或模块未安装</string>
     <string name="ts_export_logs">导出日志</string>
+
+    <!-- First-run pages, legal and privacy statement, origin of the code -->
+    <string name="legal_title">声明与隐私</string>
+    <string name="licenses_section_original">基于以下项目</string>
+    <string name="licenses_section_sources">改编的源代码</string>
+    <string name="licenses_original_note">本应用的部分代码来自该项目，并经过修改。</string>
+    <string name="onboarding_welcome_title">欢迎使用 Hyper eSIM</string>
+    <string name="onboarding_setup_title">启用步骤</string>
+    <string name="onboarding_next">继续</string>
+    <string name="onboarding_agree">同意并继续</string>
+    <string name="onboarding_decline">不同意并退出</string>
+    <string name="onboarding_open">进入 Hyper eSIM</string>
+    <string name="onboarding_about_title">功能</string>
+    <string name="onboarding_about_text">Hyper eSIM 将卡槽 2 的可插拔 eSIM 卡接入 HyperOS 自带的 eSIM 管理程序（小米 LPA），让你可以在系统设置中安装和管理套餐。</string>
+    <string name="onboarding_need_title">使用条件</string>
+    <string name="onboarding_need_text">• 运行 HyperOS 4 的小米或 REDMI 手机\n• Root（KernelSU、SukiSU、Magisk 或 APatch）和 LSPosed\n• 已在 Root 管理器中安装 Hyper eSIM 模块包\n• 卡槽 2 中有可插拔 eSIM 卡</string>
+    <string name="onboarding_original_title">从原版迁移</string>
+    <string name="onboarding_original_text">Hyper eSIM 的包名与原版不同，不会覆盖原版应用。请先停用或卸载原版，两者不能同时启用。</string>
+    <string name="onboarding_flash_title">1. 安装模块包</string>
+    <string name="onboarding_flash_text">在 Root 管理器中刷入 Hyper eSIM 的 ZIP 并重启。KernelSU 或 SukiSU 用户需先启用 Hybrid Mount 或 meta-overlayfs。只安装应用无法使用。</string>
+    <string name="onboarding_scope_title">2. 启用 LSPosed 作用域</string>
+    <string name="onboarding_scope_text">在 LSPosed 中启用 Hyper eSIM，并勾选 com.android.phone 和 com.miui.euicc。</string>
+    <string name="onboarding_enable_title">3. 开启桥接</string>
+    <string name="onboarding_enable_text">在设置中打开 eSIM 桥接，并按提示重启。如果无法正常工作，请查看“设置 > 故障排查”。</string>
+    <string name="legal_independent_title">独立项目</string>
+    <string name="legal_independent_text">Hyper eSIM 是第三方模块，并非由小米、HyperOS、任何卡片厂商或运营商开发、认可或提供支持。所有商标归各自权利人所有。</string>
+    <string name="legal_risk_title">使用风险</string>
+    <string name="legal_risk_text">本模块需要 Root，并会改变电话应用和小米 LPA 的行为，可能导致移动网络中断、安装失败或 eSIM 套餐丢失。许多运营商不允许重新下载已删除的套餐。\n\n继续之前，请保存激活码和运营商联系方式，并确保暂时无法使用这张卡时不会受到影响。请遵守当地法律和运营商条款。使用风险由你自行承担。</string>
+    <string name="legal_lpa_title">小米 LPA</string>
+    <string name="legal_lpa_text">模块包内含未经修改的小米 LPA（com.miui.euicc）。它是小米的专有软件，不适用本项目的许可证，在此分发也未获得小米授权。你能否使用它，可能取决于你的设备和所在地区。</string>
+    <string name="legal_license_title">许可证与担保</string>
+    <string name="legal_license_text">Hyper eSIM 是自由软件，按 GNU 通用公共许可证第 3 版发布，部分代码来自采用 Apache License 2.0 的项目。在法律允许的范围内，本软件不提供任何担保。本声明不限制上述许可证赋予你的权利。详见“关于 > 开源许可”。</string>
+    <string name="privacy_device_title">手机上的数据</string>
+    <string name="privacy_device_text">Hyper eSIM 没有账号、广告、统计或跟踪功能，开发者不会通过它收到任何数据。\n\n模块在工作时会读取卡槽 2 中的卡片，包括 EID 和套餐状态，但只保存卡片标识的 SHA-256 摘要、你的设置，以及被修改的系统设置的备份。只有在你主动操作时才会导出日志，并保存到“下载”文件夹。日志可能包含手机型号、系统版本和模块状态，分享前请先检查。</string>
+    <string name="privacy_network_title">网络连接</string>
+    <string name="privacy_network_text">应用会连接 GitHub 检查更新，你可以在设置中关闭启动时检查。Nightly 更新通过 nightly.link 下载。这些服务会获知你的 IP 地址，并适用各自的隐私政策。\n\n安装套餐或发送通知时，小米 LPA 会连接运营商和 eSIM 服务商的服务器，这些连接适用小米和相应服务商的政策。</string>
+    <string name="privacy_permissions_title">权限用途</string>
+    <string name="privacy_permissions_text">• Root：开关模块、应用系统设置、导出日志\n• 电话状态：检测卡槽 2 的卡片\n• 网络：检查和下载更新\n• 通知：显示下载进度</string>
+    <string name="privacy_contact_title">删除数据与联系方式</string>
+    <string name="privacy_contact_text">在 Root 管理器中卸载模块并重启，即可恢复被修改的系统设置。卸载应用会删除应用自身的数据。已导出的文件需要你自行删除。\n\n问题反馈：https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>
