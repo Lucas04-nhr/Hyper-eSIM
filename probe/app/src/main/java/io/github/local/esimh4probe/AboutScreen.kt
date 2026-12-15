@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -39,6 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.local.esimh4ui.ThemeConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -360,7 +361,7 @@ internal fun AboutPage(
     WithdrawDialog(
         show = askWithdraw,
         busy = withdrawing,
-        // Stays open until the bridge is off and the app closes
+        // Stays open until the bridge is off and the system restarts
         onDismiss = { if (!withdrawing) askWithdraw = false },
         onConfirm = {
             withdrawing = true
@@ -369,30 +370,47 @@ internal fun AboutPage(
     )
 }
 
+/** How long the confirm button stays disabled, because confirming restarts the system. */
+private const val WITHDRAW_COUNTDOWN_SECONDS = 10
+
 @Composable
 private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    // Starts again each time the dialog opens
+    var secondsLeft by remember(show) { mutableIntStateOf(WITHDRAW_COUNTDOWN_SECONDS) }
+    LaunchedEffect(show) {
+        while (show && secondsLeft > 0) {
+            delay(1000)
+            secondsLeft--
+        }
+    }
     WindowDialog(
         show = show,
         title = stringResource(R.string.consent_withdraw),
         summary = stringResource(R.string.consent_withdraw_text),
         onDismissRequest = onDismiss,
     ) {
-        Row(
+        // One button per row: the English label does not fit in half the width
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val confirm = stringResource(R.string.consent_withdraw_confirm)
+            TextButton(
+                text = when {
+                    busy -> stringResource(R.string.consent_withdrawing)
+                    secondsLeft > 0 -> "$confirm ($secondsLeft)"
+                    else -> confirm
+                },
+                onClick = onConfirm,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !busy && secondsLeft == 0,
+                colors = ButtonDefaults.textButtonColorsPrimary(),
+            )
             TextButton(
                 text = stringResource(android.R.string.cancel),
                 onClick = onDismiss,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 enabled = !busy,
-            )
-            TextButton(
-                text = stringResource(if (busy) R.string.consent_withdrawing else R.string.consent_withdraw_confirm),
-                onClick = onConfirm,
-                modifier = Modifier.weight(1f),
-                enabled = !busy,
-                colors = ButtonDefaults.textButtonColorsPrimary(),
             )
         }
     }

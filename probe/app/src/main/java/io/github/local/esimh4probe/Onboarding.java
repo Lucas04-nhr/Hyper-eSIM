@@ -36,6 +36,13 @@ final class Onboarding {
     private static final String BRIDGE_OFF = "grep -q '^MODE=on$' " + RootShell.MODULE_DIR
             + "/config 2>/dev/null || exit 0; sh " + RootShell.MODULE_DIR + "/action.sh off";
 
+    /**
+     * Restarts Android without rebooting the kernel, because a full reboot removes root on phones
+     * with a temporary jailbreak. Restarting zygote skips the usual shutdown, so wait until the
+     * system has written the restored settings to storage.
+     */
+    private static final String SOFT_REBOOT = "sleep 3; sync; setprop ctl.restart zygote";
+
     private Onboarding() {}
 
     static boolean isAccepted(Context context) {
@@ -49,17 +56,23 @@ final class Onboarding {
     }
 
     /**
-     * Withdraws the agreement, turns the eSIM bridge off and closes the app; the next start shows
-     * the first-run pages again. The app closes too when the bridge could not be turned off, and a
-     * message says so.
+     * Withdraws the agreement, turns the eSIM bridge off and soft-reboots; the next start of the
+     * app shows the first-run pages again. When the bridge could not be turned off or the restart
+     * failed, the app closes and a message says so.
      */
     static void withdraw(Activity activity) {
         Context app = activity.getApplicationContext();
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_ACCEPTED_VERSION).apply();
         UpdateChecker.cancelDownload(activity);
         new Thread(() -> {
+            Handler main = new Handler(Looper.getMainLooper());
+            // commit(): the restart kills the app, which could lose a write that is still pending
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_ACCEPTED_VERSION).commit();
             boolean off = RootShell.run(BRIDGE_OFF).status == RootShell.Status.OK;
-            new Handler(Looper.getMainLooper()).post(() -> {
+            if (off) {
+                main.post(() -> Toast.makeText(app, R.string.consent_restarting, Toast.LENGTH_LONG).show());
+                if (RootShell.run(SOFT_REBOOT).status == RootShell.Status.OK) return;
+            }
+            main.post(() -> {
                 Toast.makeText(app, off ? R.string.consent_withdrawn : R.string.consent_withdrawn_bridge_on,
                         Toast.LENGTH_LONG).show();
                 for (ActivityManager.AppTask task : app.getSystemService(ActivityManager.class).getAppTasks()) {

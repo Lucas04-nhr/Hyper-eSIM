@@ -365,13 +365,14 @@
     <string name="onboarding_done_text">Once you have finished the setup steps and rebooted, you can manage your eSIM card here.</string>
     <string name="onboarding_show_again">Show the welcome pages again</string>
     <string name="consent_withdraw">Withdraw agreement</string>
-    <string name="consent_withdraw_text">The eSIM bridge is turned off and the app closes. This needs root. You have to agree again the next time you open the app. An update download running inside the app is cancelled.\n\nReboot the phone afterwards to remove the remaining system changes. Profiles on the card are not changed.</string>
+    <string name="consent_withdraw_text">The eSIM bridge is turned off and Android restarts right away, without a full reboot. This needs root. Save your work in other apps first. You have to agree again the next time you open this app. An update download running inside the app is cancelled.\n\nThe remaining system changes are removed the next time the phone fully reboots. Profiles on the card are not changed.</string>
     <string name="consent_withdrawing">Turning off…</string>
+    <string name="consent_restarting">Agreement withdrawn. Restarting the system…</string>
     <string name="consent_withdrawn">Agreement withdrawn. The eSIM bridge is off; reboot to finish.</string>
     <string name="consent_withdrawn_bridge_on">Agreement withdrawn, but the eSIM bridge could not be turned off. Disable the module in your root manager.</string>
     <string name="onboarding_test_taps_remaining">%1$d more taps to test the welcome pages</string>
     <string name="onboarding_test_opened">Opening the welcome pages test</string>
-    <string name="consent_withdraw_confirm">Withdraw and exit</string>
+    <string name="consent_withdraw_confirm">Withdraw and restart</string>
     <string name="onboarding_about_title">What it does</string>
     <string name="onboarding_about_text">Hyper eSIM connects a removable eSIM card in SIM slot 2 to the Xiaomi LPA, the eSIM manager of HyperOS, so that you can install and manage profiles in system settings.</string>
     <string name="onboarding_need_title">What you need</string>
@@ -397,7 +398,7 @@
     <string name="privacy_network_title">Network connections</string>
     <string name="privacy_network_text">The app connects to GitHub to look for updates. You can turn off the check at startup in Settings. Nightly updates are downloaded through nightly.link. These services see your IP address and follow their own privacy policies.\n\nThe Xiaomi LPA connects to the servers of carriers and eSIM providers when you install profiles or send notifications. Those connections are covered by the policies of Xiaomi and the providers.</string>
     <string name="privacy_permissions_title">Permissions</string>
-    <string name="privacy_permissions_text">• Root: switch the module, apply system settings, and export logs\n• Phone state: detect the card in slot 2\n• Internet: update checks and downloads\n• Notifications: download progress</string>
+    <string name="privacy_permissions_text">• Root: switch the module, apply system settings, export logs, and restart the system when you withdraw your agreement\n• Phone state: detect the card in slot 2\n• Internet: update checks and downloads\n• Notifications: download progress</string>
     <string name="privacy_contact_title">Deletion and contact</string>
     <string name="privacy_contact_text">Uninstall the module in your root manager and reboot to restore the system settings it changed. Uninstalling the app deletes its own data. Files you exported stay until you delete them.\n\nQuestions: https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>

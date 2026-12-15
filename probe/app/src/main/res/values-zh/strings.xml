@@ -365,13 +365,14 @@
     <string name="onboarding_done_text">完成启用步骤并重启后，即可在这里管理你的 eSIM 卡。</string>
     <string name="onboarding_show_again">重新显示引导页</string>
     <string name="consent_withdraw">撤回同意</string>
-    <string name="consent_withdraw_text">将关闭 eSIM 桥接（需要 Root）并退出应用，下次打开时需要重新同意声明。应用内正在进行的更新下载会被取消。\n\n之后请重启手机，以撤销其余的系统改动。卡内的套餐不受影响。</string>
+    <string name="consent_withdraw_text">将关闭 eSIM 桥接并立即软重启系统（不会完整重启手机），需要 Root。请先保存其他应用中的内容。下次打开本应用时需要重新同意声明，应用内正在进行的更新下载会被取消。\n\n其余的系统改动会在下次完整重启手机后撤销。卡内的套餐不受影响。</string>
     <string name="consent_withdrawing">正在关闭…</string>
+    <string name="consent_restarting">已撤回同意，正在软重启系统…</string>
     <string name="consent_withdrawn">已撤回同意并关闭 eSIM 桥接，重启后完成。</string>
     <string name="consent_withdrawn_bridge_on">已撤回同意，但无法关闭 eSIM 桥接。请在 Root 管理器中停用模块。</string>
     <string name="onboarding_test_taps_remaining">再点击 %1$d 次即可测试引导页</string>
     <string name="onboarding_test_opened">正在打开引导页测试</string>
-    <string name="consent_withdraw_confirm">撤回并退出</string>
+    <string name="consent_withdraw_confirm">撤回并软重启</string>
     <string name="onboarding_about_title">功能</string>
     <string name="onboarding_about_text">Hyper eSIM 将卡槽 2 的可插拔 eSIM 卡接入 HyperOS 自带的 eSIM 管理程序（小米 LPA），让你可以在系统设置中安装和管理套餐。</string>
     <string name="onboarding_need_title">使用条件</string>
@@ -397,7 +398,7 @@
     <string name="privacy_network_title">网络连接</string>
     <string name="privacy_network_text">应用会连接 GitHub 检查更新，你可以在设置中关闭启动时检查。Nightly 更新通过 nightly.link 下载。这些服务会获知你的 IP 地址，并适用各自的隐私政策。\n\n安装套餐或发送通知时，小米 LPA 会连接运营商和 eSIM 服务商的服务器，这些连接适用小米和相应服务商的政策。</string>
     <string name="privacy_permissions_title">权限用途</string>
-    <string name="privacy_permissions_text">• Root：开关模块、应用系统设置、导出日志\n• 电话状态：检测卡槽 2 的卡片\n• 网络：检查和下载更新\n• 通知：显示下载进度</string>
+    <string name="privacy_permissions_text">• Root：开关模块、应用系统设置、导出日志，以及在撤回同意时软重启系统\n• 电话状态：检测卡槽 2 的卡片\n• 网络：检查和下载更新\n• 通知：显示下载进度</string>
     <string name="privacy_contact_title">删除数据与联系方式</string>
     <string name="privacy_contact_text">在 Root 管理器中卸载模块并重启，即可恢复被修改的系统设置。卸载应用会删除应用自身的数据。已导出的文件需要你自行删除。\n\n问题反馈：https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>

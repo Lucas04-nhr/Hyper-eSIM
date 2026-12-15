@@ -5,6 +5,8 @@ The release workflow publishes the section of the tagged version as the release 
 ## 1.0.3
 
 - Fixed update checks and downloads failing with `NOT_ENOUGH_SCTS` on Android 17 when an app such as AdGuard filters HTTPS traffic. Its certificate must be installed as a system certificate.
+- Withdrawing your agreement now restarts Android right after the eSIM bridge is turned off. The phone does not fully reboot, so that temporary root is kept. The confirm button can be tapped after 10 seconds.
+- Fixed the confirm button of that dialog wrapping onto two lines in English.
 
 ## 1.0.2
 

@@ -365,13 +365,14 @@
     <string name="onboarding_done_text">セットアップの手順を終えて再起動すると、ここで eSIM カードを管理できます。</string>
     <string name="onboarding_show_again">初期ガイドを再表示</string>
     <string name="consent_withdraw">同意を撤回</string>
-    <string name="consent_withdraw_text">eSIM ブリッジをオフにして（Root 権限が必要）、アプリを終了します。次に開いたときに、もう一度同意が必要になります。アプリ内で実行中の更新のダウンロードはキャンセルされます。\n\n残りのシステム変更を取り消すには、その後スマートフォンを再起動してください。カード内のプロファイルは変更されません。</string>
+    <string name="consent_withdraw_text">eSIM ブリッジをオフにして、すぐに Android をソフト再起動します（端末の完全な再起動は行いません）。Root 権限が必要です。先に他のアプリの作業内容を保存してください。次にこのアプリを開いたときに、もう一度同意が必要になります。アプリ内で実行中の更新のダウンロードはキャンセルされます。\n\n残りのシステム変更は、次に端末を完全に再起動したときに取り消されます。カード内のプロファイルは変更されません。</string>
     <string name="consent_withdrawing">オフにしています…</string>
+    <string name="consent_restarting">同意を撤回しました。システムをソフト再起動しています…</string>
     <string name="consent_withdrawn">同意を撤回し、eSIM ブリッジをオフにしました。再起動すると完了します。</string>
     <string name="consent_withdrawn_bridge_on">同意を撤回しましたが、eSIM ブリッジをオフにできませんでした。Root マネージャーでモジュールを無効にしてください。</string>
     <string name="onboarding_test_taps_remaining">あと %1$d 回タップすると初期ガイドをテストします</string>
     <string name="onboarding_test_opened">初期ガイドのテストを開いています</string>
-    <string name="consent_withdraw_confirm">撤回して終了</string>
+    <string name="consent_withdraw_confirm">撤回してソフト再起動</string>
     <string name="onboarding_about_title">できること</string>
     <string name="onboarding_about_text">SIM スロット 2 の取り外し可能な eSIM カードを、HyperOS の eSIM 管理機能（Xiaomi LPA）に接続します。システム設定からプロファイルをインストール、管理できます。</string>
     <string name="onboarding_need_title">必要なもの</string>
@@ -397,7 +398,7 @@
     <string name="privacy_network_title">ネットワーク接続</string>
     <string name="privacy_network_text">アプリは更新の確認のために GitHub に接続します。起動時の確認は設定でオフにできます。Nightly の更新は nightly.link からダウンロードします。これらのサービスには IP アドレスが伝わり、それぞれのプライバシーポリシーが適用されます。\n\nプロファイルのインストールや通知の送信時には、Xiaomi LPA が通信事業者や eSIM 事業者のサーバーに接続します。これらの接続には、Xiaomi と各事業者のポリシーが適用されます。</string>
     <string name="privacy_permissions_title">権限</string>
-    <string name="privacy_permissions_text">• root：モジュールの切り替え、システム設定の適用、ログの書き出し\n• 電話の状態：スロット 2 のカードの検出\n• インターネット：更新の確認とダウンロード\n• 通知：ダウンロードの進行状況</string>
+    <string name="privacy_permissions_text">• root：モジュールの切り替え、システム設定の適用、ログの書き出し、同意の撤回時のソフト再起動\n• 電話の状態：スロット 2 のカードの検出\n• インターネット：更新の確認とダウンロード\n• 通知：ダウンロードの進行状況</string>
     <string name="privacy_contact_title">データの削除とお問い合わせ</string>
     <string name="privacy_contact_text">root マネージャーでモジュールをアンインストールして再起動すると、変更したシステム設定が元に戻ります。アプリをアンインストールすると、アプリ自体のデータが削除されます。書き出したファイルはご自身で削除してください。\n\nお問い合わせ：https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>

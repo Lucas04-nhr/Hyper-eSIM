@@ -365,13 +365,14 @@
     <string name="onboarding_done_text">完成啟用步驟並重新啟動後，即可在這裡管理你的 eSIM 卡。</string>
     <string name="onboarding_show_again">重新顯示引導頁</string>
     <string name="consent_withdraw">撤回同意</string>
-    <string name="consent_withdraw_text">將關閉 eSIM 橋接（需要 Root）並結束應用程式，下次開啟時需要重新同意聲明。應用程式內正在進行的更新下載會被取消。\n\n之後請重新啟動手機，以撤銷其餘的系統變更。卡片內的方案不受影響。</string>
+    <string name="consent_withdraw_text">將關閉 eSIM 橋接並立即軟重新啟動系統（不會完整重新啟動手機），需要 Root。請先儲存其他應用程式中的內容。下次開啟本應用程式時需要重新同意聲明，應用程式內正在進行的更新下載會被取消。\n\n其餘的系統變更會在下次完整重新啟動手機後撤銷。卡片內的方案不受影響。</string>
     <string name="consent_withdrawing">正在關閉…</string>
+    <string name="consent_restarting">已撤回同意，正在軟重新啟動系統…</string>
     <string name="consent_withdrawn">已撤回同意並關閉 eSIM 橋接，重新啟動後完成。</string>
     <string name="consent_withdrawn_bridge_on">已撤回同意，但無法關閉 eSIM 橋接。請在 Root 管理器中停用模組。</string>
     <string name="onboarding_test_taps_remaining">再點擊 %1$d 次即可測試引導頁</string>
     <string name="onboarding_test_opened">正在開啟引導頁測試</string>
-    <string name="consent_withdraw_confirm">撤回並退出</string>
+    <string name="consent_withdraw_confirm">撤回並軟重新啟動</string>
     <string name="onboarding_about_title">功能</string>
     <string name="onboarding_about_text">Hyper eSIM 將卡槽 2 的可插拔 eSIM 卡接入 HyperOS 內建的 eSIM 管理程式（小米 LPA），讓你可以在系統設定中安裝和管理方案。</string>
     <string name="onboarding_need_title">使用條件</string>
@@ -397,7 +398,7 @@
     <string name="privacy_network_title">網路連線</string>
     <string name="privacy_network_text">應用程式會連線到 GitHub 檢查更新，你可以在設定中關閉啟動時檢查。Nightly 更新透過 nightly.link 下載。這些服務會得知你的 IP 位址，並適用各自的隱私權政策。\n\n安裝方案或傳送通知時，小米 LPA 會連線到電信業者和 eSIM 服務商的伺服器，這些連線適用小米和相應服務商的政策。</string>
     <string name="privacy_permissions_title">權限用途</string>
-    <string name="privacy_permissions_text">• Root：開關模組、套用系統設定、匯出日誌\n• 電話狀態：偵測卡槽 2 的卡片\n• 網路：檢查和下載更新\n• 通知：顯示下載進度</string>
+    <string name="privacy_permissions_text">• Root：開關模組、套用系統設定、匯出日誌，以及在撤回同意時軟重新啟動系統\n• 電話狀態：偵測卡槽 2 的卡片\n• 網路：檢查和下載更新\n• 通知：顯示下載進度</string>
     <string name="privacy_contact_title">刪除資料與聯絡方式</string>
     <string name="privacy_contact_text">在 Root 管理器中解除安裝模組並重新啟動，即可還原被修改的系統設定。解除安裝應用程式會刪除應用程式自身的資料。已匯出的檔案需要你自行刪除。\n\n問題回報：https://github.com/Lucas04-nhr/Hyper-eSIM/issues</string>
 </resources>
