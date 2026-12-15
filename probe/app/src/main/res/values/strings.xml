@@ -266,7 +266,7 @@
     <string name="update_notification_required">Allow notifications in system settings, then check for updates again to install with download controls.</string>
     <string name="update_download">Download</string>
     <string name="update_install">Install</string>
-    <string name="update_background">In Background</string>
+    <string name="update_background">Hide</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_current">No newer update is available</string>
     <string name="update_download_started">Downloading...</string>
