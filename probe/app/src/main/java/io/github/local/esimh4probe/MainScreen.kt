@@ -569,12 +569,12 @@ private fun SettingsPage(activity: MainActivity, state: MainUiState, bottom: Dp,
         )
         return@SettingsNavigation
     }
-    if (page == "licenses" || page == "projectLicense") {
+    if (page == "licenses" || page == PROJECT_LICENSE || page == ORIGINAL_LICENSE) {
         LicensesPage(
             activity = activity,
-            showProject = page == "projectLicense",
+            page = page,
             onBack = { navigator.pop() },
-            onOpenProject = { navigator.push(SettingsRoute("projectLicense")) },
+            onOpenText = { navigator.push(SettingsRoute(it)) },
         )
         return@SettingsNavigation
     }
