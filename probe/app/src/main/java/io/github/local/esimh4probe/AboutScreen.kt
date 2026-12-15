@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -58,11 +59,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -373,6 +377,7 @@ private const val WITHDRAW_COUNTDOWN_SECONDS = 10
 @Composable
 private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, onConfirm: (restart: Boolean) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val haptic = LocalHapticFeedback.current
     val titleGesture = remember { HiddenEntryGesture() }
     // Both start again each time the dialog opens
     var restart by remember { mutableStateOf(true) }
@@ -397,6 +402,7 @@ private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, 
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(interactionSource = null, indication = null, enabled = !busy && restart) {
+                    haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     if (titleGesture.tap(context, R.string.consent_no_restart_taps_remaining, R.string.consent_no_restart)) {
                         restart = false
                     }
@@ -407,13 +413,21 @@ private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, 
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
         )
-        Text(
-            text = stringResource(if (restart) R.string.consent_withdraw_text else R.string.consent_withdraw_exit_text),
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-            color = MiuixTheme.colorScheme.onSurfaceSecondary,
-            fontSize = MiuixTheme.textStyles.body1.fontSize,
-            textAlign = TextAlign.Center,
-        )
+        // Both texts take up space, so that the dialog keeps its height when the seventh tap swaps
+        // them. Otherwise the title moves away and the next quick tap lands outside and closes it.
+        Box(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            for (forRestart in listOf(true, false)) {
+                Text(
+                    text = stringResource(if (forRestart) R.string.consent_withdraw_text else R.string.consent_withdraw_exit_text),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (forRestart == restart) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}),
+                    color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                    fontSize = MiuixTheme.textStyles.body1.fontSize,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         // One button per row: the English label does not fit in half the width
         Column(
             modifier = Modifier.fillMaxWidth(),
