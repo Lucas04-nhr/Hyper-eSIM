@@ -29,7 +29,8 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     update it with any change to network access, stored data or permissions, and raise
     `STATEMENT_VERSION` when users have to agree again. Agreeing needs scrolling to the end and
     typing the code (`AgreementCode`) shown between the network and permissions sections; the About
-    page shows the statement without the code.
+    page shows the statement without the code, opens the first-run pages again, and can withdraw
+    the agreement (`Onboarding.withdraw`), which also turns the eSIM bridge off.
   - Secondary pages come in pairs: `*Activity.java` plus a Compose `*Screen.kt`.
     Read-only information pages extend `InfoPageActivity`, shown by `InfoPageScreen.kt`.
 - `probe/ui`: shared UI module (`io.github.local.esimh4ui`): theme config, glass and background

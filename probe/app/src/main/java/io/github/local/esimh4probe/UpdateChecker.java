@@ -222,6 +222,12 @@ public final class UpdateChecker {
         }
     }
 
+    /** Stops a running update download of {@link UpdateDownloadService}. Call while the app is visible. */
+    static void cancelDownload(Context context) {
+        if (!DOWNLOADING.get()) return;
+        context.startService(new Intent(context, UpdateDownloadService.class).setAction("cancel"));
+    }
+
     static Intent installIntent(Context app, File file, String managerPackage) {
         Uri uri = FileProvider.getUriForFile(app, app.getPackageName() + ".fileprovider", file);
         Intent intent = new Intent(Intent.ACTION_VIEW)

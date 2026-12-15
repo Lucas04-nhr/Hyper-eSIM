@@ -363,6 +363,13 @@
     <string name="onboarding_code_wrong">The code does not match</string>
     <string name="onboarding_done_title">All set</string>
     <string name="onboarding_done_text">Once you have finished the setup steps and rebooted, you can manage your eSIM card here.</string>
+    <string name="onboarding_show_again">Show the welcome pages again</string>
+    <string name="consent_withdraw">Withdraw agreement</string>
+    <string name="consent_withdraw_text">The eSIM bridge is turned off and the app closes. This needs root. You have to agree again the next time you open the app. An update download running inside the app is cancelled.\n\nReboot the phone afterwards to remove the remaining system changes. Profiles on the card are not changed.</string>
+    <string name="consent_withdrawing">Turning off…</string>
+    <string name="consent_withdrawn">Agreement withdrawn. The eSIM bridge is off; reboot to finish.</string>
+    <string name="consent_withdrawn_bridge_on">Agreement withdrawn, but the eSIM bridge could not be turned off. Disable the module in your root manager.</string>
+    <string name="consent_withdraw_confirm">Withdraw and exit</string>
     <string name="onboarding_about_title">What it does</string>
     <string name="onboarding_about_text">Hyper eSIM connects a removable eSIM card in SIM slot 2 to the Xiaomi LPA, the eSIM manager of HyperOS, so that you can install and manage profiles in system settings.</string>
     <string name="onboarding_need_title">What you need</string>

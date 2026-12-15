@@ -3,7 +3,12 @@
 
 package io.github.local.esimh4probe;
 
+import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
 import io.github.local.esimh4probe.InfoPageActivity.Section;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +32,10 @@ final class Onboarding {
     private static final String PREFS = "onboarding";
     private static final String KEY_ACCEPTED_VERSION = "accepted_statement_version";
 
+    /** Does nothing when the bridge is off already or the module is not installed. */
+    private static final String BRIDGE_OFF = "grep -q '^MODE=on$' " + RootShell.MODULE_DIR
+            + "/config 2>/dev/null || exit 0; sh " + RootShell.MODULE_DIR + "/action.sh off";
+
     private Onboarding() {}
 
     static boolean isAccepted(Context context) {
@@ -37,6 +46,27 @@ final class Onboarding {
     static void accept(Context context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putInt(KEY_ACCEPTED_VERSION, STATEMENT_VERSION).apply();
+    }
+
+    /**
+     * Withdraws the agreement, turns the eSIM bridge off and closes the app; the next start shows
+     * the first-run pages again. The app closes too when the bridge could not be turned off, and a
+     * message says so.
+     */
+    static void withdraw(Activity activity) {
+        Context app = activity.getApplicationContext();
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_ACCEPTED_VERSION).apply();
+        UpdateChecker.cancelDownload(activity);
+        new Thread(() -> {
+            boolean off = RootShell.run(BRIDGE_OFF).status == RootShell.Status.OK;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                Toast.makeText(app, off ? R.string.consent_withdrawn : R.string.consent_withdrawn_bridge_on,
+                        Toast.LENGTH_LONG).show();
+                for (ActivityManager.AppTask task : app.getSystemService(ActivityManager.class).getAppTasks()) {
+                    task.finishAndRemoveTask();
+                }
+            });
+        }, "EsimH4-Withdraw").start();
     }
 
     static String title(Context context, int step) {

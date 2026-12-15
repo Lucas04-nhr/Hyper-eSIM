@@ -19,10 +19,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -69,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import io.github.local.esimh4ui.ThemeConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
@@ -78,6 +81,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
 import io.github.local.esimh4ui.AppIcons
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -87,6 +91,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.preference.SliderPreference
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
+import top.yukonga.miuix.kmp.window.WindowDialog
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
@@ -144,6 +149,8 @@ internal fun AboutPage(
     val backdrop = rememberLayerBackdrop()
     val scrollBehavior = MiuixScrollBehavior()
     val texture = remember { TextureSettings() }
+    var askWithdraw by remember { mutableStateOf(false) }
+    var withdrawing by remember { mutableStateOf(false) }
     var showTextureSet by remember { mutableStateOf(false) }
     var textureUnlocked by remember { mutableStateOf(ThemeConfig.showTexture) }
     var copyrightTaps by remember { mutableIntStateOf(0) }
@@ -284,6 +291,19 @@ internal fun AboutPage(
                                     title = stringResource(R.string.legal_title),
                                     onClick = { activity.startActivity(Intent(activity, LegalActivity::class.java)) },
                                 )
+                                ArrowPreference(
+                                    title = stringResource(R.string.onboarding_show_again),
+                                    onClick = {
+                                        activity.startActivity(
+                                            Intent(activity, OnboardingActivity::class.java)
+                                                .putExtra(OnboardingActivity.EXTRA_REVIEW, true),
+                                        )
+                                    },
+                                )
+                                ArrowPreference(
+                                    title = stringResource(R.string.consent_withdraw),
+                                    onClick = { askWithdraw = true },
+                                )
                                 val commit = data.shortCommit()
                                 if (commit != null) {
                                     ArrowPreference(
@@ -337,6 +357,45 @@ internal fun AboutPage(
     }
     }
     TextureSetSheet(showTextureSet, texture) { showTextureSet = false }
+    WithdrawDialog(
+        show = askWithdraw,
+        busy = withdrawing,
+        // Stays open until the bridge is off and the app closes
+        onDismiss = { if (!withdrawing) askWithdraw = false },
+        onConfirm = {
+            withdrawing = true
+            Onboarding.withdraw(activity)
+        },
+    )
+}
+
+@Composable
+private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    WindowDialog(
+        show = show,
+        title = stringResource(R.string.consent_withdraw),
+        summary = stringResource(R.string.consent_withdraw_text),
+        onDismissRequest = onDismiss,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TextButton(
+                text = stringResource(android.R.string.cancel),
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+                enabled = !busy,
+            )
+            TextButton(
+                text = stringResource(if (busy) R.string.consent_withdrawing else R.string.consent_withdraw_confirm),
+                onClick = onConfirm,
+                modifier = Modifier.weight(1f),
+                enabled = !busy,
+                colors = ButtonDefaults.textButtonColorsPrimary(),
+            )
+        }
+    }
 }
 
 @Composable

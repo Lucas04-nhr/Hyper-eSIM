@@ -363,6 +363,13 @@
     <string name="onboarding_code_wrong">验证码不正确</string>
     <string name="onboarding_done_title">一切就绪</string>
     <string name="onboarding_done_text">完成启用步骤并重启后，即可在这里管理你的 eSIM 卡。</string>
+    <string name="onboarding_show_again">重新显示引导页</string>
+    <string name="consent_withdraw">撤回同意</string>
+    <string name="consent_withdraw_text">将关闭 eSIM 桥接（需要 Root）并退出应用，下次打开时需要重新同意声明。应用内正在进行的更新下载会被取消。\n\n之后请重启手机，以撤销其余的系统改动。卡内的套餐不受影响。</string>
+    <string name="consent_withdrawing">正在关闭…</string>
+    <string name="consent_withdrawn">已撤回同意并关闭 eSIM 桥接，重启后完成。</string>
+    <string name="consent_withdrawn_bridge_on">已撤回同意，但无法关闭 eSIM 桥接。请在 Root 管理器中停用模块。</string>
+    <string name="consent_withdraw_confirm">撤回并退出</string>
     <string name="onboarding_about_title">功能</string>
     <string name="onboarding_about_text">Hyper eSIM 将卡槽 2 的可插拔 eSIM 卡接入 HyperOS 自带的 eSIM 管理程序（小米 LPA），让你可以在系统设置中安装和管理套餐。</string>
     <string name="onboarding_need_title">使用条件</string>
