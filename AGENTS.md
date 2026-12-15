@@ -80,10 +80,11 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 - Publish builds as workflow artifacts, not as GitHub Releases.
 - The default build is the R8 release; `workflow_dispatch` has an option to build the debug APK
   instead. Upload the R8 mapping file as an artifact.
-- Scheduled runs and pushes skip commits that already have a nightly. The build number is the highest
-  number among the module artifacts, or the project version code if that is higher, plus one. A new
-  stable version code must be higher than the latest nightly. The app's update check reads the
-  number from the artifact name, so keep the name format and `Versions.java` in step.
+- Pushes to every branch build a nightly. Pushing a version tag (`v1.0.1`) makes a stable build; the
+  tag must match `versionName`.
+- The build number is 1000 plus the run number of the workflow, for nightly and stable builds.
+- Scheduled runs and pushes skip commits that already have a nightly. The app's update check reads
+  the number from the artifact name, so keep the name format and `Versions.java` in step.
 - The job summary lists each artifact with its size and SHA-256.
 
 ## UI conventions
