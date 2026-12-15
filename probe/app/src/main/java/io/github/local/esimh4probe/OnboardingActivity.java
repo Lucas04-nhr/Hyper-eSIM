@@ -22,6 +22,7 @@ public final class OnboardingActivity extends ThemedActivity {
     private static final String STATE_STEP = "step";
     private static final String STATE_CODE = "code";
     private static final String STATE_READ = "read";
+    private static final String STATE_CODE_WAITED = "code_waited";
     private static final String STATE_AGREED = "agreed";
 
     private int step = Onboarding.STEP_START;
@@ -52,6 +53,9 @@ public final class OnboardingActivity extends ThemedActivity {
         getOnBackPressedDispatcher().addCallback(this, backToPrevious);
         composeState = new OnboardingState(step, code, savedInstanceState != null);
         composeState.setStatementRead(statementRead);
+        if (savedInstanceState != null) {
+            composeState.setCodeWaitedMs(savedInstanceState.getLong(STATE_CODE_WAITED));
+        }
         showStep(step);
         UiKit.applyEdgeToEdge(this, palette);
         OnboardingScreen.setOnboardingContent(this, composeState);
@@ -63,6 +67,7 @@ public final class OnboardingActivity extends ThemedActivity {
         outState.putInt(STATE_STEP, step);
         outState.putString(STATE_CODE, code);
         outState.putBoolean(STATE_READ, statementRead);
+        outState.putLong(STATE_CODE_WAITED, composeState.getCodeWaitedMs());
         outState.putBoolean(STATE_AGREED, agreed);
     }
 

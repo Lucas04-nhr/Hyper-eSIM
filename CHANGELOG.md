@@ -2,6 +2,11 @@
 
 The release workflow publishes the section of the tagged version as the release notes.
 
+## 1.1.1
+
+- The code for agreeing to the legal and privacy statement now appears 10 seconds after you reach the end of the statement. A progress bar is shown until then.
+- The confirm button for withdrawing your agreement is now red.
+
 ## 1.1.0
 
 - Fixed update checks and downloads failing with `NOT_ENOUGH_SCTS` on Android 17 when an app such as AdGuard filters HTTPS traffic. Its certificate must be installed as a system certificate.

@@ -375,6 +375,7 @@
     <string name="onboarding_scroll_hint">請捲動到底部後繼續</string>
     <string name="onboarding_code_title">驗證碼</string>
     <string name="onboarding_code_text">輸入以下 6 位數字，即可同意本聲明。</string>
+    <string name="onboarding_code_wait">驗證碼將在 %1$d 秒後顯示</string>
     <string name="onboarding_code_dialog_title">輸入驗證碼</string>
     <string name="onboarding_code_dialog_text">請輸入聲明中的 6 位驗證碼，確認你已閱讀並同意本聲明。</string>
     <string name="onboarding_code_wrong">驗證碼不正確</string>

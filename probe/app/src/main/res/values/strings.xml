@@ -375,6 +375,7 @@
     <string name="onboarding_scroll_hint">Scroll to the end to continue</string>
     <string name="onboarding_code_title">Verification code</string>
     <string name="onboarding_code_text">Enter these 6 digits to agree to this statement.</string>
+    <string name="onboarding_code_wait">The code appears in %1$d s</string>
     <string name="onboarding_code_dialog_title">Enter the code</string>
     <string name="onboarding_code_dialog_text">Enter the 6-digit code shown in the statement to confirm that you have read it and agree to it.</string>
     <string name="onboarding_code_wrong">The code does not match</string>

@@ -2,7 +2,7 @@
 // (1812z/HyperIsland, compose/page/onboarding/OnboardingPage.kt).
 // Copyright (C) 2026 1812z and HyperIsland contributors, GPL-3.0-only.
 // Modified by Lucas04-nhr, 2026: own steps, page transitions, and start and finish pages;
-// agreeing needs the code shown in the statement.
+// agreeing needs the code shown in the statement after a wait.
 // SPDX-License-Identifier: GPL-3.0-only
 
 @file:JvmName("OnboardingScreen")
@@ -56,12 +56,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -79,6 +82,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -94,6 +98,7 @@ import kotlin.math.max
 import kotlinx.coroutines.flow.first
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -107,6 +112,9 @@ private const val INTRO_MS = 1800
 private const val OUTRO_MS = 1000
 private const val REVEAL_MS = 600
 private const val SLIDE_MS = 400
+
+/** How long the end of the statement shows a progress bar before the code. */
+private const val CODE_WAIT_MS = 10_000L
 
 /**
  * What [OnboardingActivity] shows; the activity writes it on the UI thread.
@@ -124,6 +132,12 @@ class OnboardingState(initialStep: Int, val code: String, var introPlayed: Boole
 
     /** The user scrolled to the end of the statement. */
     var statementRead by mutableStateOf(false)
+
+    /** How much of the wait for the code has passed; it starts at the end of the statement. */
+    var codeWaitedMs by mutableLongStateOf(0L)
+
+    /** The wait is over and the code is visible. */
+    val codeShown by derivedStateOf { codeWaitedMs >= CODE_WAIT_MS }
 
     /** The user agreed already and only came back to the statement. */
     var accepted by mutableStateOf(false)
@@ -448,14 +462,24 @@ private fun InfoStep(activity: OnboardingActivity, step: Int) {
 }
 
 /**
- * The statement, with the code below its last section. The agree button works once the end was
- * reached and then asks for the code.
+ * The statement, with the code below its last section. Reaching the end starts the wait for the
+ * code; the agree button works once the code is visible and then asks for it.
  */
 @Composable
 private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
     // Fixed while the page is shown, so that it does not change while it slides away after agreeing
     val accepted = remember { state.accepted }
     var askCode by remember { mutableStateOf(false) }
+    LaunchedEffect(state.statementRead) {
+        if (accepted || !state.statementRead) return@LaunchedEffect
+        // Counts frame times: an animation would end at once when the system animations are off
+        var last = withFrameMillis { it }
+        while (!state.codeShown) {
+            val now = withFrameMillis { it }
+            state.codeWaitedMs += now - last
+            last = now
+        }
+    }
     StepScaffold(
         icon = R.drawable.ic_shield_24,
         title = Onboarding.title(activity, Onboarding.STEP_LEGAL),
@@ -476,7 +500,7 @@ private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
                     ),
                     onClick = { askCode = true },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = state.statementRead,
+                    enabled = state.codeShown,
                     colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
                 TextButton(
@@ -492,16 +516,7 @@ private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
             SmallTitle(text = stringResource(R.string.onboarding_code_title))
             MiuixCard {
                 CardText(stringResource(R.string.onboarding_code_text))
-                Text(
-                    text = state.code,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                    color = MiuixTheme.colorScheme.primary,
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 6.sp,
-                    textAlign = TextAlign.Center,
-                )
+                CodeOrProgress(state)
             }
         }
     }
@@ -514,6 +529,55 @@ private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
             activity.agree(input)
         },
     )
+}
+
+/** The code, or the progress bar of the wait for it. */
+@Composable
+private fun CodeOrProgress(state: OnboardingState) {
+    val shown = state.codeShown
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Invisible digits keep the height, so that the page does not move when the code appears
+        Text(
+            text = if (shown) state.code else "0".repeat(AgreementCode.LENGTH),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}),
+            color = MiuixTheme.colorScheme.primary,
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace,
+            letterSpacing = 6.sp,
+            textAlign = TextAlign.Center,
+        )
+        if (!shown) {
+            val waited = state.codeWaitedMs
+            val secondsLeft = ((CODE_WAIT_MS - waited + 999) / 1000).toInt()
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.onboarding_code_wait, secondsLeft),
+                        modifier = Modifier.weight(1f),
+                        fontSize = 14.sp,
+                    )
+                    Text(
+                        text = "${waited * 100 / CODE_WAIT_MS}%",
+                        fontSize = 14.sp,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    progress = waited.toFloat() / CODE_WAIT_MS,
+                )
+            }
+        }
+    }
 }
 
 @Composable

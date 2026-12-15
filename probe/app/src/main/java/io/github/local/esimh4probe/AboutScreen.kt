@@ -443,7 +443,13 @@ private fun WithdrawDialog(show: Boolean, busy: Boolean, onDismiss: () -> Unit, 
                 onClick = { onConfirm(restart) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !busy && secondsLeft == 0,
-                colors = ButtonDefaults.textButtonColorsPrimary(),
+                // Red, and a paler red while it cannot be tapped
+                colors = ButtonDefaults.textButtonColors(
+                    color = MiuixTheme.colorScheme.error,
+                    disabledColor = MiuixTheme.colorScheme.error.copy(alpha = 0.5f),
+                    textColor = MiuixTheme.colorScheme.onError,
+                    disabledTextColor = MiuixTheme.colorScheme.onError.copy(alpha = 0.8f),
+                ),
             )
             TextButton(
                 text = stringResource(android.R.string.cancel),
