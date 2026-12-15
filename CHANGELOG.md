@@ -2,6 +2,10 @@
 
 The release workflow publishes the section of the tagged version as the release notes.
 
+## 1.0.3
+
+- Fixed update checks and downloads failing with `NOT_ENOUGH_SCTS` on Android 17 when an app such as AdGuard filters HTTPS traffic. Its certificate must be installed as a system certificate.
+
 ## 1.0.2
 
 - Releases are now built and published automatically, with notes from this changelog. The app and the module work the same as in 1.0.1.

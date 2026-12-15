@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Lucas04-nhr -->
+<network-security-config>
+    <!--
+        Apps that target Android 17 require Certificate Transparency by default. Certificates that a
+        filtering app such as AdGuard issues from a CA in the system store are not logged, so update
+        checks and downloads failed with NOT_ENOUGH_SCTS. The download redirects to storage hosts that
+        change, so this is not limited to some domains. Trusted CAs and the cleartext ban keep their
+        defaults.
+    -->
+    <base-config>
+        <certificateTransparency enabled="false"/>
+    </base-config>
+</network-security-config>
