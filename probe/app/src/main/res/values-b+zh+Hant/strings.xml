@@ -292,6 +292,15 @@
     <string name="euicc_free_storage">剩餘儲存空間</string>
     <string name="euicc_free_ram">剩餘記憶體</string>
     <string name="euicc_isdr">ISD-R AID</string>
+    <string name="euicc_section_eid">EID</string>
+    <string name="euicc_eid_show">顯示完整 EID</string>
+    <string name="euicc_eid_hide">隱藏 EID</string>
+    <string name="euicc_se_in_use">%1$s（使用中）</string>
+    <string name="euicc_section_estk">eSTK.me</string>
+    <string name="estk_sku">型號（SKU）</string>
+    <string name="estk_serial">序號</string>
+    <string name="estk_bootloader">開機載入程式版本</string>
+    <string name="estk_language">語言</string>
     <string name="euicc_smdp">預設 SM-DP+</string>
     <string name="euicc_smds">SM-DS</string>
     <string name="euicc_not_set">未設定</string>

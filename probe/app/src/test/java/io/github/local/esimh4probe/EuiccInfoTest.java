@@ -4,6 +4,7 @@
 package io.github.local.esimh4probe;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
@@ -63,6 +64,31 @@ public class EuiccInfoTest {
     public void emptyNotificationListIsNotAnError() throws Exception {
         EuiccInfo info = EuiccInfo.read(card(INFO2, CONFIGURED, "BF2802A0009000"));
         assertTrue(info.notifications.isEmpty());
+    }
+
+    @Test
+    public void masksTheMiddleOfTheEid() {
+        assertEquals("89044045••••0012", EuiccInfo.maskEid("89044045000000000000000000000012"));
+    }
+
+    @Test
+    public void twoSesNeedDifferentEids() {
+        EuiccInfo info = new EuiccInfo();
+        info.se0 = new EuiccInfo.Se("89044045000000000000000000000012", -1, -1);
+        assertFalse(info.hasTwoSes());
+        info.se1 = info.se0;
+        assertFalse(info.hasTwoSes());
+        info.se1 = new EuiccInfo.Se("89044045000000000000000000000034", -1, -1);
+        assertTrue(info.hasTwoSes());
+    }
+
+    @Test
+    public void readsTheFreeSpaceOfAnSe() {
+        EuiccInfo.Se se = EuiccInfo.readSe(card(INFO2, CONFIGURED, NOTIFICATIONS), "89044045000000000000000000000012");
+        assertEquals("89044045000000000000000000000012", se.eid);
+        assertEquals(409600L, se.freeNonVolatile);
+        assertEquals(8000L, se.freeVolatile);
+        assertEquals(-1L, EuiccInfo.readSe(card("6A88", "6A88", "6A88"), "1").freeNonVolatile);
     }
 
     @Test

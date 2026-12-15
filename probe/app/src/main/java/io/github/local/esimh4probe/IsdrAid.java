@@ -40,6 +40,11 @@ final class IsdrAid {
         return STANDARD.equalsIgnoreCase(aid);
     }
 
+    /** One of the two SEs of an eSTK.me card. */
+    static boolean isEstk(String aid) {
+        return ESTK_SE0.equalsIgnoreCase(aid) || ESTK_SE1.equalsIgnoreCase(aid);
+    }
+
     static String resolved() {
         return resolved;
     }

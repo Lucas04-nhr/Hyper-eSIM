@@ -11,7 +11,8 @@ import java.util.List;
  * Read-only details of the eUICC: EUICCInfo2 (BF22), the configured addresses (BF3C) and the list
  * of pending notifications (BF28) of SGP.22. No Android imports, so the JVM unit tests cover it.
  *
- * <p>It never holds the EID or an ICCID: the notification ICCIDs are not read out of the response.
+ * <p>It never holds an ICCID: those of the notifications are not read out of the response. The EIDs
+ * are only for the card details page; never log or store them.
  */
 final class EuiccInfo {
     private static final byte[] GET_INFO2 = Apdu.fromHex("80E2910003BF220000");
@@ -34,6 +35,20 @@ final class EuiccInfo {
         }
     }
 
+    /** One of the two SEs of an eSTK.me card. */
+    static final class Se {
+        final String eid;
+        /** -1 when the SE does not report the value. */
+        final long freeNonVolatile;
+        final long freeVolatile;
+
+        Se(String eid, long freeNonVolatile, long freeVolatile) {
+            this.eid = eid;
+            this.freeNonVolatile = freeNonVolatile;
+            this.freeVolatile = freeVolatile;
+        }
+    }
+
     /** Null or -1 when the card does not report the value. */
     String profileVersion;
     String svn;
@@ -44,6 +59,23 @@ final class EuiccInfo {
     String rootSmds;
     /** Null when the list could not be read. */
     List<Notification> notifications;
+    /** Null when the card is not an eSTK.me card or does not report its product details. */
+    EstkInfo estk;
+    /** The EID of the SE that the LPA uses; null when it could not be read. */
+    String eid;
+    /** The SEs of an eSTK.me card; null when the card does not have that SE. */
+    Se se0;
+    Se se1;
+
+    /** Whether the card has two SEs, which have different EIDs. */
+    boolean hasTwoSes() {
+        return se0 != null && se1 != null && !se0.eid.equals(se1.eid);
+    }
+
+    /** The EID without its middle part, which identifies the card. */
+    static String maskEid(String eid) {
+        return eid.length() <= 12 ? eid : eid.substring(0, 8) + "••••" + eid.substring(eid.length() - 4);
+    }
 
     /** Reads everything over an open ISD-R channel; only EUICCInfo2 is required to work. */
     static EuiccInfo read(Apdu.Transceiver tx) throws Exception {
@@ -60,6 +92,17 @@ final class EuiccInfo {
             info.notifications = null;
         }
         return info;
+    }
+
+    /** Reads an SE whose EID is known already, over an open ISD-R channel. */
+    static Se readSe(Apdu.Transceiver tx, String eid) {
+        EuiccInfo info = new EuiccInfo();
+        try {
+            info.parseInfo2(Apdu.transceive(tx, GET_INFO2));
+        } catch (Exception ignored) {
+            // Optional: the page shows the free space as unknown.
+        }
+        return new Se(eid, info.freeNonVolatile, info.freeVolatile);
     }
 
     void parseInfo2(byte[] response) {

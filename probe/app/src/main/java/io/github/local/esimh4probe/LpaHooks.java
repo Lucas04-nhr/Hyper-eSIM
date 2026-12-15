@@ -166,7 +166,7 @@ final class LpaHooks {
         }
     }
 
-    /** Card details for the app. Never add the EID or an ICCID here. */
+    /** Card details for the app, with the EIDs. Only for {@code ARG_EUICC_INFO}; never log them, and never add an ICCID. */
     private static void writeEuiccInfo(Bundle result) {
         if (OmapiBridge.isBusy()) {
             result.putString("status", "busy");

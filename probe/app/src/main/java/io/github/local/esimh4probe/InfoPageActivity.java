@@ -146,6 +146,11 @@ public abstract class InfoPageActivity extends ThemedActivity {
         }, "EsimH4-InfoPage").start();
     }
 
+    /** Replaces the cards without reading again. Call it on the UI thread. */
+    void show(List<Section> sections) {
+        composeState.setSections(sections);
+    }
+
     /** Runs {@code work} off the UI thread, for the actions of a page. */
     static void runInBackground(Runnable work) {
         new Thread(work, "EsimH4-InfoAction").start();

@@ -415,7 +415,10 @@ final class OmapiBridge {
     }
 
     private static <T> T readViaOmapi(EuiccCardReader.IsdrReader<T> reader) throws Exception {
-        Object response = open(IsdrAid.STANDARD, 0);
+        return readAndClose(open(IsdrAid.STANDARD, 0), reader);
+    }
+
+    private static <T> T readAndClose(Object response, EuiccCardReader.IsdrReader<T> reader) throws Exception {
         int id = getResponseChannel(response);
         Channel ch = CHANNELS.get(id);
         if (ch == null) {
@@ -491,13 +494,60 @@ final class OmapiBridge {
     /** Reads the card details over a channel of its own; check {@link #isBusy} first. */
     static synchronized EuiccInfo readEuiccInfo() throws Exception {
         if (isBusy()) throw new IllegalStateException("The LPA is using the card");
+        EuiccInfo info = readIsdrInfo();
+        info.estk = readApplet(EstkInfo.AID, EstkInfo::read);
+        if (info.estk != null || IsdrAid.isEstk(IsdrAid.resolved())) {
+            // Some eSTK.me cards are two eUICCs in one, each with its own EID and storage
+            info.se0 = readApplet(IsdrAid.ESTK_SE0, OmapiBridge::readSe);
+            info.se1 = readApplet(IsdrAid.ESTK_SE1, OmapiBridge::readSe);
+        }
+        return info;
+    }
+
+    /**
+     * Reads from one exact AID without changing which ISD-R the LPA uses. Null when the card does
+     * not have it or it cannot be read.
+     */
+    private static <T> T readApplet(String aid, EuiccCardReader.IsdrReader<T> reader) {
         try {
-            return readViaOmapi(EuiccInfo::read);
+            return readAndClose(openExact(aid, 0), reader);
+        } catch (Exception e) {
+            Throwable cause = EuiccCardReader.unwrap(e);
+            if (cause instanceof NoSuchElementException) return null;
+            Log.i(TAG, "OMAPI applet unavailable: " + cause.getClass().getSimpleName());
+        }
+        Context ctx = resolveContext();
+        if (ctx == null) return null;
+        IN_DIRECT_RIL.set(true);
+        try {
+            return EuiccCardReader.readAppletViaRil(ctx, aid, reader);
+        } catch (Exception e) {
+            Log.i(TAG, "RIL applet unavailable: " + EuiccCardReader.unwrap(e).getClass().getSimpleName());
+            return null;
+        } finally {
+            IN_DIRECT_RIL.set(false);
+        }
+    }
+
+    private static EuiccInfo.Se readSe(Apdu.Transceiver tx) {
+        String eid = EuiccCardReader.readEid(tx);
+        return eid != null ? EuiccInfo.readSe(tx, eid) : null;
+    }
+
+    private static EuiccInfo readIsdrInfo() throws Exception {
+        try {
+            return readViaOmapi(OmapiBridge::readInfoAndEid);
         } catch (Exception e) {
             Context ctx = resolveContext();
             if (ctx == null || EuiccCardReader.unwrap(e) instanceof NoSuchElementException) throw e;
             Log.w(TAG, "OMAPI eUICC details unavailable: " + EuiccCardReader.unwrap(e).getClass().getSimpleName());
-            return readViaRil(ctx, EuiccInfo::read);
+            return readViaRil(ctx, OmapiBridge::readInfoAndEid);
         }
+    }
+
+    private static EuiccInfo readInfoAndEid(Apdu.Transceiver tx) throws Exception {
+        EuiccInfo info = EuiccInfo.read(tx);
+        info.eid = EuiccCardReader.readEid(tx);
+        return info;
     }
 }

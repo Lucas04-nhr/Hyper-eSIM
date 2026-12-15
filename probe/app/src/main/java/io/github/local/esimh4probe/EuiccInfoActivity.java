@@ -11,9 +11,14 @@ import java.util.List;
 
 /**
  * Details of the eUICC in SIM2 and its pending notifications, read through the LPA process
- * (see {@link LpaHooks}). It never shows or receives the EID or an ICCID.
+ * (see {@link LpaHooks}). For eSTK.me cards it adds the product details ({@link EstkInfo}). The EIDs
+ * are masked until the user asks for them; they are not stored or logged. It never receives an ICCID.
  */
 public final class EuiccInfoActivity extends InfoPageActivity {
+    /** The last answer, to show or hide the EIDs without reading the card again. */
+    private volatile Bundle lastAnswer;
+    private volatile boolean showEid;
+
     @Override
     String pageTitle() {
         return getString(R.string.row_euicc_info);
@@ -21,10 +26,15 @@ public final class EuiccInfoActivity extends InfoPageActivity {
 
     @Override
     List<Section> load() {
+        Bundle answer = EuiccInfoIpc.call(this, LpaHooks.ARG_EUICC_INFO);
+        lastAnswer = answer;
+        return sections(answer);
+    }
+
+    private List<Section> sections(Bundle answer) {
         List<Section> out = new ArrayList<>();
         Section card = new Section(getString(R.string.euicc_section_card));
         out.add(card);
-        Bundle answer = EuiccInfoIpc.call(this, LpaHooks.ARG_EUICC_INFO);
         String status = answer != null ? answer.getString("status", "") : "";
         if (!"ok".equals(status)) {
             card.note(describeError(answer, status));
@@ -35,9 +45,21 @@ public final class EuiccInfoActivity extends InfoPageActivity {
         addText(card, R.string.euicc_svn, info.svn);
         addText(card, R.string.euicc_profile_version, info.profileVersion);
         addText(card, R.string.euicc_firmware, info.firmware);
-        addSize(card, R.string.euicc_free_storage, info.freeNonVolatile);
-        addSize(card, R.string.euicc_free_ram, info.freeVolatile);
+        if (!info.hasTwoSes()) {
+            addSize(card, R.string.euicc_free_storage, info.freeNonVolatile);
+            addSize(card, R.string.euicc_free_ram, info.freeVolatile);
+        }
         addText(card, R.string.euicc_isdr, answer.getString(EuiccInfoIpc.KEY_ISDR_AID));
+
+        if (info.hasTwoSes()) {
+            out.add(se("SE0", info.se0, info.eid));
+            out.add(se("SE1", info.se1, info.eid));
+        } else if (info.eid != null) {
+            Section eid = new Section(getString(R.string.euicc_section_eid));
+            addEid(eid, info.eid);
+            out.add(eid);
+        }
+        if (info.estk != null) out.add(estk(info.estk));
 
         Section servers = new Section(getString(R.string.euicc_section_servers));
         servers.line(getString(R.string.euicc_smdp),
@@ -47,6 +69,38 @@ public final class EuiccInfoActivity extends InfoPageActivity {
         out.add(servers);
         out.add(notifications(info));
         return out;
+    }
+
+    /** One SE of an eSTK.me card that has two; {@code eidInUse} is that of the SE the LPA uses. */
+    private Section se(String name, EuiccInfo.Se se, String eidInUse) {
+        Section section = new Section(se.eid.equals(eidInUse) ? getString(R.string.euicc_se_in_use, name) : name);
+        addSize(section, R.string.euicc_free_storage, se.freeNonVolatile);
+        addSize(section, R.string.euicc_free_ram, se.freeVolatile);
+        addEid(section, se.eid);
+        return section;
+    }
+
+    /** Adds the EID and the button that shows or hides the EIDs of the page. */
+    private void addEid(Section section, String eid) {
+        section.line(getString(R.string.euicc_section_eid), showEid ? eid : EuiccInfo.maskEid(eid), null, true);
+        section.action(getString(showEid ? R.string.euicc_eid_hide : R.string.euicc_eid_show), () -> {
+            showEid = !showEid;
+            show(sections(lastAnswer));
+        });
+    }
+
+    private Section estk(EstkInfo info) {
+        Section section = new Section(getString(R.string.euicc_section_estk));
+        addKnown(section, R.string.estk_sku, info.sku);
+        addKnown(section, R.string.estk_serial, info.serial);
+        addKnown(section, R.string.estk_bootloader, info.bootloader);
+        addKnown(section, R.string.euicc_firmware, info.firmware);
+        addKnown(section, R.string.estk_language, info.language);
+        return section;
+    }
+
+    private void addKnown(Section section, int label, String value) {
+        if (value != null) addText(section, label, value);
     }
 
     private Section notifications(EuiccInfo info) {

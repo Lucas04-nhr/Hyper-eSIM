@@ -14,6 +14,8 @@ The release workflow publishes the section of the tagged version as the release 
 - The last first-run page now closes with the opening animation played backwards.
 - The update dialog now shows what is new, in the language of the app.
 - The update dialog now shows a progress bar while the update downloads. It can be closed without stopping the download.
+- The eSIM card details page now shows the model, serial number, bootloader, firmware and language of eSTK.me cards that report them.
+- The same page now shows the EID. For an eSTK.me card with two SEs, it shows the EID, free storage and free memory of each one. The middle digits of the EID stay hidden until you tap the button below.
 - Updating the module no longer asks for a reboot when the hooks and system files have not changed. This works on KernelSU, SukiSU Ultra and KernelSU Next versions that support hot install, starting with the first update after this version.
 
 ## 1.0.2

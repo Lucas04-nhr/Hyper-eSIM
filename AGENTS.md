@@ -17,7 +17,7 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     `PhoneHooks.java` (`com.android.phone`, control IPC) and `LpaHooks.java` (Xiaomi LPA);
     `OmapiBridge.java` is the APDU bridge. Install hooks through `HookHealth` so that the
     troubleshooting page can report the ones that fail.
-  - `Apdu`, `IsdrAid`, `EuiccInfo`, `ActivationCode`, `AgreementCode`, `Versions`, `Changelog`,
+  - `Apdu`, `IsdrAid`, `EuiccInfo`, `EstkInfo`, `ActivationCode`, `AgreementCode`, `Versions`, `Changelog`,
     `SimTextRewriter`, `Troubleshooting`: logic without Android imports, covered by the JVM unit tests in
     `probe/app/src/test`. Keep them free of Android imports and update the tests with them.
   - `CardTypeGuard.java`: fail-closed ISD-R detection and switch-state cache.

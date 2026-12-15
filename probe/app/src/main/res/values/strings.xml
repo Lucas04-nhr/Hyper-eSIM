@@ -292,6 +292,15 @@
     <string name="euicc_free_storage">Free storage</string>
     <string name="euicc_free_ram">Free memory</string>
     <string name="euicc_isdr">ISD-R AID</string>
+    <string name="euicc_section_eid">EID</string>
+    <string name="euicc_eid_show">Show full EID</string>
+    <string name="euicc_eid_hide">Hide EID</string>
+    <string name="euicc_se_in_use">%1$s (in use)</string>
+    <string name="euicc_section_estk">eSTK.me</string>
+    <string name="estk_sku">Model (SKU)</string>
+    <string name="estk_serial">Serial number</string>
+    <string name="estk_bootloader">Bootloader</string>
+    <string name="estk_language">Language</string>
     <string name="euicc_smdp">Default SM-DP+</string>
     <string name="euicc_smds">SM-DS</string>
     <string name="euicc_not_set">Not set</string>

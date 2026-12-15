@@ -23,6 +23,16 @@ final class EuiccInfoIpc {
     private static final String KEY_EVENTS = "notification_events";
     private static final String KEY_ADDRESSES = "notification_addresses";
 
+    private static final String KEY_EID = "eid";
+    /** Prefixes of the keys of each SE, see {@link #writeSe}. */
+    private static final String SE0 = "se0_";
+    private static final String SE1 = "se1_";
+    private static final String KEY_ESTK_SKU = "estk_sku";
+    private static final String KEY_ESTK_SERIAL = "estk_serial";
+    private static final String KEY_ESTK_BOOTLOADER = "estk_bootloader";
+    private static final String KEY_ESTK_FIRMWARE = "estk_firmware";
+    private static final String KEY_ESTK_LANGUAGE = "estk_language";
+
     private EuiccInfoIpc() {}
 
     /**
@@ -46,6 +56,16 @@ final class EuiccInfoIpc {
         out.putLong(KEY_FREE_RAM, info.freeVolatile);
         out.putString(KEY_SMDP, info.defaultSmdp);
         out.putString(KEY_SMDS, info.rootSmds);
+        out.putString(KEY_EID, info.eid);
+        writeSe(info.se0, SE0, out);
+        writeSe(info.se1, SE1, out);
+        if (info.estk != null) {
+            out.putString(KEY_ESTK_SKU, info.estk.sku);
+            out.putString(KEY_ESTK_SERIAL, info.estk.serial);
+            out.putString(KEY_ESTK_BOOTLOADER, info.estk.bootloader);
+            out.putString(KEY_ESTK_FIRMWARE, info.estk.firmware);
+            out.putString(KEY_ESTK_LANGUAGE, info.estk.language);
+        }
         if (info.notifications != null) {
             int count = info.notifications.size();
             int[] events = new int[count];
@@ -59,6 +79,19 @@ final class EuiccInfoIpc {
         }
     }
 
+    private static void writeSe(EuiccInfo.Se se, String prefix, Bundle out) {
+        if (se == null) return;
+        out.putString(prefix + KEY_EID, se.eid);
+        out.putLong(prefix + KEY_FREE_NV, se.freeNonVolatile);
+        out.putLong(prefix + KEY_FREE_RAM, se.freeVolatile);
+    }
+
+    private static EuiccInfo.Se readSe(Bundle in, String prefix) {
+        String eid = in.getString(prefix + KEY_EID);
+        return eid == null ? null
+                : new EuiccInfo.Se(eid, in.getLong(prefix + KEY_FREE_NV, -1), in.getLong(prefix + KEY_FREE_RAM, -1));
+    }
+
     static EuiccInfo read(Bundle in) {
         EuiccInfo info = new EuiccInfo();
         info.profileVersion = in.getString(KEY_PROFILE_VERSION);
@@ -68,6 +101,16 @@ final class EuiccInfoIpc {
         info.freeVolatile = in.getLong(KEY_FREE_RAM, -1);
         info.defaultSmdp = in.getString(KEY_SMDP);
         info.rootSmds = in.getString(KEY_SMDS);
+        info.eid = in.getString(KEY_EID);
+        info.se0 = readSe(in, SE0);
+        info.se1 = readSe(in, SE1);
+        EstkInfo estk = new EstkInfo();
+        estk.sku = in.getString(KEY_ESTK_SKU);
+        estk.serial = in.getString(KEY_ESTK_SERIAL);
+        estk.bootloader = in.getString(KEY_ESTK_BOOTLOADER);
+        estk.firmware = in.getString(KEY_ESTK_FIRMWARE);
+        estk.language = in.getString(KEY_ESTK_LANGUAGE);
+        if (!estk.isEmpty()) info.estk = estk;
         int[] events = in.getIntArray(KEY_EVENTS);
         String[] addresses = in.getStringArray(KEY_ADDRESSES);
         if (events != null && addresses != null && events.length == addresses.length) {

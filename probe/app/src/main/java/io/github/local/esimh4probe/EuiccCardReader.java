@@ -223,6 +223,15 @@ final class EuiccCardReader {
      * Throws {@link NoSuchElementException} only when the card has none of the ISD-R AIDs.
      */
     static <T> T readViaRil(Context ctx, IsdrReader<T> reader) throws Exception {
+        return readViaRil(ctx, IsdrAid.order(isdrSePref()), true, reader);
+    }
+
+    /** The same for one exact AID; the ISD-R AID that worked last stays as it is. */
+    static <T> T readAppletViaRil(Context ctx, String aid, IsdrReader<T> reader) throws Exception {
+        return readViaRil(ctx, new String[]{aid}, false, reader);
+    }
+
+    private static <T> T readViaRil(Context ctx, String[] aids, boolean isdr, IsdrReader<T> reader) throws Exception {
         if (ctx == null) {
             throw new IllegalStateException("Context unavailable for RIL probe");
         }
@@ -244,7 +253,7 @@ final class EuiccCardReader {
         int channel = -1;
         Exception otherErr = null;
         String pref = isdrSePref();
-        for (String aid : IsdrAid.order(pref)) {
+        for (String aid : aids) {
             if (otherErr != null && !IsdrAid.mayTryAfterError(pref, aid)) continue;
             Object openResp;
             try {
@@ -272,12 +281,13 @@ final class EuiccCardReader {
                 continue;
             }
             channel = ch;
-            rememberIsdrAid(aid);
+            if (isdr) rememberIsdrAid(aid);
             break;
         }
         if (channel < 0) {
             if (otherErr != null) throw otherErr;
-            throw new NoSuchElementException("ISD-R AID not found on SIM2 (standard and vendor AIDs)");
+            throw new NoSuchElementException(isdr
+                    ? "ISD-R AID not found on SIM2 (standard and vendor AIDs)" : "Applet not found on SIM2");
         }
         final int channelF = channel;
 
