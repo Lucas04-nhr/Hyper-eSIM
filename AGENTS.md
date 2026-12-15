@@ -77,12 +77,14 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 
 ## CI (nightly)
 
-- Publish builds as workflow artifacts, not as GitHub Releases.
+- Publish nightlies as workflow artifacts, not as GitHub Releases.
 - The default build is the R8 release; `workflow_dispatch` has an option to build the debug APK
   instead. Upload the R8 mapping file as an artifact.
-- Pushes to every branch build a nightly. Pushing a version tag (`v1.0.1`) makes a stable build; the
-  tag must match `versionName`.
-- The build number is 1000 plus the run number of the workflow, for nightly and stable builds.
+- Pushes to every branch build a nightly. Pushing a version tag (`v1.0.1`) makes a stable build, which the
+  `release` job publishes as a GitHub Release. The tag must match `versionName`, and `CHANGELOG.md`
+  must have a section for that version (`## 1.0.1`): it becomes the release notes.
+- Nightly and stable builds share one build number: the last one plus one, stored as the git ref
+  `refs/build-number/<number>`. Do not delete those refs.
 - Scheduled runs and pushes skip commits that already have a nightly. The app's update check reads
   the number from the artifact name, so keep the name format and `Versions.java` in step.
 - The job summary lists each artifact with its size and SHA-256.

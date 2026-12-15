@@ -17,13 +17,15 @@ name: Nightly Build
 #   for new commits.
 # - A pushed version tag (v1.0.1) makes a stable build of the tagged commit; every other build is
 #   a nightly. The tag must match versionName in probe/app/build.gradle.kts.
-# - The build number (versionCode) is 1000 plus the run number of this workflow, for nightly and
-#   stable builds alike. Running a job again keeps its number.
+# - The build number (versionCode) is the last one plus one, for nightly and stable builds alike.
+#   Numbers are stored as git refs, refs/build-number/<number>, which point to the commit that was
+#   built. Skipped runs take no number; a failed build keeps the one it took. To go on from a
+#   higher number, create its ref by hand.
 # - The Xiaomi LPA is proprietary and not in the repository. The workflow downloads it
 #   from LPA_APK_URL. The file name in that address is the SHA-256 to check against.
-# - Stable builds also upload update.json and changelog.md. Attach both to the
-#   GitHub Release, next to the module zip under its original name, so that
-#   root managers can offer the update.
+# - The "release" job then publishes a stable build as a GitHub Release of github-actions[bot].
+#   The notes are the section of that version in CHANGELOG.md; without one the build stops.
+#   The release also has update.json and changelog.md, so that root managers can offer the update.
 #
 # Secrets:
 # - SIGNING_KEYSTORE_BASE64: the keystore (.jks), base64-encoded
@@ -79,11 +81,17 @@ env:
   MODULE_PREFIX: XiaomiEsimLPA-HyperOS4-
 
 jobs:
-  nightly:
+  prepare:
     runs-on: ubuntu-latest
+    permissions:
+      # For the build number refs; the job that runs Gradle cannot write
+      contents: write
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+      previous: ${{ steps.check.outputs.previous }}
+      number: ${{ steps.number.outputs.number }}
     env:
-      # Scheduled runs have no inputs, so they always build the release
-      BUILD_TYPE: ${{ inputs.debug && 'debug' || 'release' }}
       # A version tag makes a stable build
       RELEASE_BUILD: ${{ github.ref_type == 'tag' && !inputs.debug }}
     steps:
@@ -99,6 +107,10 @@ jobs:
           version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' probe/app/build.gradle.kts)"
           if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
             echo "::error title=Wrong version tag::$GITHUB_REF_NAME does not match versionName $version."
+            exit 1
+          fi
+          if [ -z "$(.github/scripts/release_notes.sh "$version")" ]; then
+            echo "::error title=No release notes::CHANGELOG.md has no section \"## $version\"."
             exit 1
           fi
 
@@ -139,12 +151,46 @@ jobs:
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
 
-          number="$(( 1000 + GITHUB_RUN_NUMBER ))"
-          echo "Build number: $number"
-          echo "BUILD_VERSION_CODE=$number" >> "$GITHUB_ENV"
+      - name: Take the next build number
+        id: number
+        if: steps.check.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Creating a ref fails when it exists, so two runs can never take the same number
+          for _ in 1 2 3 4 5; do
+            last="$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/build-number/" \
+              --jq '.[].ref | ltrimstr("refs/build-number/")' | sort -n | tail -n 1)"
+            number="$(( ${last:-1000} + 1 ))"
+            if gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" --silent \
+                -f ref="refs/build-number/$number" -f sha="$(git rev-parse HEAD)"; then
+              echo "Build number: $number"
+              echo "number=$number" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error title=No build number::Could not create refs/build-number/$number."
+          exit 1
+
+  nightly:
+    needs: prepare
+    if: needs.prepare.outputs.skip == 'false'
+    runs-on: ubuntu-latest
+    env:
+      # Scheduled runs have no inputs, so they always build the release
+      BUILD_TYPE: ${{ inputs.debug && 'debug' || 'release' }}
+      # A version tag makes a stable build
+      RELEASE_BUILD: ${{ github.ref_type == 'tag' && !inputs.debug }}
+      BUILD_VERSION_CODE: ${{ needs.prepare.outputs.number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # The summary lists the commits since the previous nightly
+          fetch-depth: 0
 
       - name: Check module scripts
-        if: steps.check.outputs.skip == 'false'
         run: |
           scripts=(module_src/*.sh module_src/META-INF/com/google/android/update-binary)
           # Errors stop the build; warnings are only printed
@@ -152,7 +198,6 @@ jobs:
           shellcheck -s sh --severity=error "${scripts[@]}"
 
       - name: Download the Xiaomi LPA
-        if: steps.check.outputs.skip == 'false'
         env:
           LPA_APK_URL: ${{ secrets.LPA_APK_URL }}
         run: |
@@ -174,24 +219,20 @@ jobs:
           fi
 
       - name: Set up JDK 21
-        if: steps.check.outputs.skip == 'false'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
       - name: Set up Gradle
-        if: steps.check.outputs.skip == 'false'
         uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
       - name: Run unit tests
-        if: steps.check.outputs.skip == 'false'
         run: gradle -p probe --no-daemon :app:testDebugUnitTest
 
       - name: Restore signing key
-        if: steps.check.outputs.skip == 'false'
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
@@ -210,7 +251,6 @@ jobs:
           echo "SIGNING_STORE_FILE=$keystore" >> "$GITHUB_ENV"
 
       - name: Write About page data
-        if: steps.check.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         # The repository (fork or original), the commit and the contributors with their avatars
@@ -218,7 +258,6 @@ jobs:
 
       - name: Build APKs
         id: build
-        if: steps.check.outputs.skip == 'false'
         env:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
@@ -251,7 +290,6 @@ jobs:
 
       - name: Package module
         id: package
-        if: steps.check.outputs.skip == 'false'
         env:
           NAME: ${{ steps.build.outputs.name }}
           VERSION: ${{ steps.build.outputs.version }}
@@ -281,11 +319,10 @@ jobs:
             jq -n --arg version "v$VERSION" --argjson code "$CODE" \
               --arg zip "$latest/$(basename "$module")" --arg changelog "$latest/changelog.md" \
               '{version: $version, versionCode: $code, zipUrl: $zip, changelog: $changelog}' > "$dist/update.json"
-            since="$(git describe --tags --match 'v[0-9]*' --match '[0-9]*-v*' --abbrev=0 HEAD^ 2>/dev/null || true)"
             {
               echo "# v$VERSION"
               echo
-              git log --no-merges --format='- %s' -n 50 "${since:+$since..}HEAD"
+              .github/scripts/release_notes.sh "$VERSION"
             } > "$dist/changelog.md"
             echo "update_json=$dist/update.json" >> "$GITHUB_OUTPUT"
             echo "changelog=$dist/changelog.md" >> "$GITHUB_OUTPUT"
@@ -303,7 +340,6 @@ jobs:
 
       - name: Upload module
         id: upload-module
-        if: steps.check.outputs.skip == 'false'
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -312,7 +348,6 @@ jobs:
 
       - name: Upload compat APK (universal)
         id: upload-compat-universal
-        if: steps.check.outputs.skip == 'false'
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -321,7 +356,6 @@ jobs:
 
       - name: Upload compat APK (arm64-v8a)
         id: upload-compat-arm64-v8a
-        if: steps.check.outputs.skip == 'false'
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -330,7 +364,6 @@ jobs:
 
       - name: Upload compat APK (armeabi-v7a)
         id: upload-compat-armeabi-v7a
-        if: steps.check.outputs.skip == 'false'
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -339,7 +372,7 @@ jobs:
 
       - name: Upload R8 mapping
         id: upload-mapping
-        if: steps.check.outputs.skip == 'false' && env.BUILD_TYPE == 'release'
+        if: env.BUILD_TYPE == 'release'
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -348,7 +381,7 @@ jobs:
 
       - name: Upload update.json
         id: upload-update-json
-        if: steps.check.outputs.skip == 'false' && env.RELEASE_BUILD == 'true'
+        if: env.RELEASE_BUILD == 'true'
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -357,7 +390,7 @@ jobs:
 
       - name: Upload changelog
         id: upload-changelog
-        if: steps.check.outputs.skip == 'false' && env.RELEASE_BUILD == 'true'
+        if: env.RELEASE_BUILD == 'true'
         uses: actions/upload-artifact@v7
         with:
           archive: false
@@ -365,11 +398,10 @@ jobs:
           if-no-files-found: error
 
       - name: Write summary
-        if: steps.check.outputs.skip == 'false'
         env:
           NAME: ${{ steps.build.outputs.name }}
           CERT: ${{ steps.build.outputs.cert }}
-          PREVIOUS: ${{ steps.check.outputs.previous }}
+          PREVIOUS: ${{ needs.prepare.outputs.previous }}
           MODULE: ${{ steps.package.outputs.module }}
           COMPAT_UNIVERSAL: ${{ steps.package.outputs.compat_universal }}
           COMPAT_ARM64: ${{ steps.package.outputs.compat_arm64_v8a }}
@@ -459,3 +491,42 @@ jobs:
             DESP+=$'\n\n'"[Download the artifacts](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}#artifacts)"
           fi
           .github/scripts/serverchan.sh
+
+  release:
+    needs: [prepare, nightly]
+    if: github.ref_type == 'tag' && !inputs.debug
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download the artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.prepare.outputs.number }}
+        run: |
+          mkdir release
+          # The artifacts are single files, uploaded without an extra zip, so save them as they are
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '
+            .artifacts[]
+            | select((.name | startswith("Xiaomi-eSIM-mapping-") | not)
+                and (.name | contains("-stable.\(env.NUMBER)") or . == "update.json" or . == "changelog.md"))
+            | [.id, .digest, .name] | @tsv' | sort -n |
+          while IFS=$'\t' read -r id digest name; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "release/$name"
+            echo "${digest#sha256:}  release/$name" | sha256sum --check
+          done
+          for file in release/{update.json,changelog.md,"$MODULE_PREFIX${GITHUB_REF_NAME}-stable.$NUMBER.zip"}; do
+            [ -s "$file" ] || { echo "::error title=Release file missing::$file"; exit 1; }
+          done
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .github/scripts/release_notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --latest \
+            --title "Hyper eSIM $GITHUB_REF_NAME" --notes-file notes.md
