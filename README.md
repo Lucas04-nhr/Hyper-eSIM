@@ -12,7 +12,7 @@ It consists of an LSPosed module with a control app (`top.lucas04.hyperesim`) an
 - **Proprietary Xiaomi component:** the flashable module contains an unmodified copy of the Xiaomi LPA (`MIUIEsimLPA.apk`, `com.miui.euicc`). It belongs to Xiaomi, is not covered by this project's license, and is distributed without Xiaomi's authorization. It may be removed at any time, and whether you may use it can depend on your device and region. The file is not in this repository.
 - All trademarks belong to their owners.
 
-The app shows this statement and the privacy policy on first launch, and under Settings > About > Legal and Privacy.
+The app shows this statement and the privacy policy on first launch, and under Settings > About > Legal and privacy.
 
 ## Origin
 
