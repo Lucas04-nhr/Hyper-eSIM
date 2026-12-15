@@ -67,6 +67,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -103,6 +104,7 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.window.WindowDialog
 
 private const val INTRO_MS = 1800
+private const val OUTRO_MS = 1000
 private const val REVEAL_MS = 600
 private const val SLIDE_MS = 400
 
@@ -125,6 +127,14 @@ class OnboardingState(initialStep: Int, val code: String, var introPlayed: Boole
 
     /** The user agreed already and only came back to the statement. */
     var accepted by mutableStateOf(false)
+
+    /** The finish page plays its closing animation, then the app opens. */
+    var closing by mutableStateOf(false)
+        private set
+
+    fun close() {
+        closing = true
+    }
 
     fun moveTo(target: Int) {
         if (target == step) return
@@ -154,7 +164,11 @@ fun setOnboardingContent(activity: OnboardingActivity, state: OnboardingState) {
                         onButtonPlaced = { revealCenter = it.center },
                         onNext = { activity.next() },
                     )
-                    Onboarding.STEP_DONE -> DonePage(onOpen = { activity.next() })
+                    Onboarding.STEP_DONE -> DonePage(
+                        closing = state.closing,
+                        onOpen = { activity.next() },
+                        onClosed = { activity.openApp() },
+                    )
                     else -> Box(circularReveal(state.revealing) { revealCenter }) {
                         if (step == Onboarding.STEP_LEGAL) {
                             LegalStep(activity, state)
@@ -226,6 +240,45 @@ private fun AnimatedContentScope.circularReveal(revealing: Boolean, center: () -
 private fun phase(value: Float, from: Float, to: Float): Float =
     FastOutSlowInEasing.transform(((value - from) / (to - from)).coerceIn(0f, 1f))
 
+/** A ring of light that spreads from [center] while [progress] goes from 0 to 1, and returns on the way back. */
+private fun Modifier.lightRing(color: Color, progress: () -> Float, center: (Size) -> Offset): Modifier = drawBehind {
+    val p = progress()
+    if (p <= 0f || p >= 1f) return@drawBehind
+    val c = center(size)
+    val radius = p * size.height
+    drawCircle(
+        brush = Brush.radialGradient(
+            0.5f to Color.Transparent,
+            0.8f to color.copy(alpha = 0.3f * (1f - p)),
+            1f to Color.Transparent,
+            center = c,
+            radius = radius,
+        ),
+        radius = radius,
+        center = c,
+    )
+}
+
+/** The logo's part of the intro: fades in and grows. Backwards in the outro. */
+private fun Modifier.introIcon(value: () -> Float): Modifier = graphicsLayer {
+    val p = phase(value(), 0.1f, 0.6f)
+    alpha = p
+    scaleX = 0.85f + 0.15f * p
+    scaleY = 0.85f + 0.15f * p
+}
+
+/** The text's part of the intro: fades in and rises. Backwards in the outro. */
+private fun Modifier.introText(value: () -> Float): Modifier = graphicsLayer {
+    val p = phase(value(), 0.3f, 0.8f)
+    alpha = p
+    translationY = (1f - p) * 30.dp.toPx()
+}
+
+/** The button's part of the intro: fades in. Backwards in the outro. */
+private fun Modifier.introButton(value: () -> Float): Modifier = graphicsLayer {
+    alpha = phase(value(), 0.65f, 1f)
+}
+
 @Composable
 private fun rememberFullScreenTexture(): TextureSettings =
     remember { TextureSettings().apply { fullScreen = true } }
@@ -252,23 +305,11 @@ private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, on
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .drawBehind {
-                    val p = phase(intro.value, 0f, 0.8f)
-                    if (p <= 0f || p >= 1f) return@drawBehind
-                    val center = Offset(size.width / 2f, size.height * 0.36f)
-                    val radius = p * size.height
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            0.5f to Color.Transparent,
-                            0.8f to colors.primary.copy(alpha = 0.3f * (1f - p)),
-                            1f to Color.Transparent,
-                            center = center,
-                            radius = radius,
-                        ),
-                        radius = radius,
-                        center = center,
-                    )
-                }
+                .lightRing(
+                    color = colors.primary,
+                    progress = { phase(intro.value, 0f, 0.8f) },
+                    center = { Offset(it.width / 2f, it.height * 0.36f) },
+                )
                 .statusBarsPadding()
                 .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -280,21 +321,12 @@ private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, on
                 tint = colors.onSurface,
                 modifier = Modifier
                     .size(144.dp)
-                    .graphicsLayer {
-                        val p = phase(intro.value, 0.1f, 0.6f)
-                        alpha = p
-                        scaleX = 0.85f + 0.15f * p
-                        scaleY = 0.85f + 0.15f * p
-                    }
+                    .introIcon { intro.value }
                     .brushTint(nameBrush),
             )
             BasicText(
                 text = stringResource(R.string.app_name),
-                modifier = Modifier.graphicsLayer {
-                    val p = phase(intro.value, 0.3f, 0.8f)
-                    alpha = p
-                    translationY = (1f - p) * 30.dp.toPx()
-                },
+                modifier = Modifier.introText { intro.value },
                 style = TextStyle(
                     brush = nameBrush,
                     fontSize = 40.sp,
@@ -305,7 +337,7 @@ private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, on
             Spacer(Modifier.weight(4f))
             Box(
                 modifier = Modifier
-                    .graphicsLayer { alpha = phase(intro.value, 0.65f, 1f) }
+                    .introButton { intro.value }
                     .size(64.dp)
                     .onGloballyPositioned { onButtonPlaced(it.boundsInRoot()) }
                     .clip(CircleShape)
@@ -325,19 +357,35 @@ private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, on
     }
 }
 
-/** The last page: the same light behind a check mark, and the button that opens the app. */
+/**
+ * The last page: the same light behind a check mark, and the button that opens the app. [closing]
+ * plays the start page's intro backwards down to the plain background, then calls [onClosed].
+ */
 @Composable
-private fun DonePage(onOpen: () -> Unit) {
+private fun DonePage(closing: Boolean, onOpen: () -> Unit, onClosed: () -> Unit) {
     val colors = MiuixTheme.colorScheme
+    val visible = remember { Animatable(1f) }
+    var iconCenter by remember { mutableStateOf(Offset.Unspecified) }
+    LaunchedEffect(closing) {
+        if (!closing) return@LaunchedEffect
+        visible.animateTo(0f, tween(OUTRO_MS, easing = LinearEasing))
+        onClosed()
+    }
     BgEffectBackground(
         isDark = isSystemInDarkTheme(),
         surface = colors.surface,
         modifier = Modifier.fillMaxSize(),
+        alpha = { phase(visible.value, 0f, 0.7f) },
         settings = rememberFullScreenTexture(),
     ) { _ ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .lightRing(
+                    color = colors.primary,
+                    progress = { phase(visible.value, 0f, 0.8f) },
+                    center = { if (iconCenter == Offset.Unspecified) Offset(it.width / 2f, it.height * 0.4f) else iconCenter },
+                )
                 .statusBarsPadding()
                 .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -351,12 +399,17 @@ private fun DonePage(onOpen: () -> Unit) {
                     icon = R.drawable.ic_check_circle_24,
                     title = stringResource(R.string.onboarding_done_title),
                     subtitle = stringResource(R.string.onboarding_done_text),
+                    iconModifier = Modifier
+                        .onGloballyPositioned { iconCenter = it.boundsInRoot().center }
+                        .introIcon { visible.value },
+                    textModifier = Modifier.introText { visible.value },
                 )
             }
             TextButton(
                 text = stringResource(R.string.onboarding_open),
                 onClick = onOpen,
                 modifier = Modifier
+                    .introButton { visible.value }
                     .widthIn(max = 460.dp)
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp, vertical = 18.dp),
@@ -564,16 +617,23 @@ private fun StepScaffold(
 }
 
 @Composable
-private fun StepHeading(@DrawableRes icon: Int, title: String, subtitle: String?) {
+private fun StepHeading(
+    @DrawableRes icon: Int,
+    title: String,
+    subtitle: String?,
+    iconModifier: Modifier = Modifier,
+    textModifier: Modifier = Modifier,
+) {
     Icon(
         imageVector = ImageVector.vectorResource(icon),
         contentDescription = null,
         tint = MiuixTheme.colorScheme.primary,
-        modifier = Modifier.size(70.dp),
+        modifier = iconModifier.size(70.dp),
     )
     Spacer(Modifier.height(18.dp))
     Text(
         text = title,
+        modifier = textModifier,
         style = MiuixTheme.textStyles.title1,
         textAlign = TextAlign.Center,
     )
@@ -581,7 +641,7 @@ private fun StepHeading(@DrawableRes icon: Int, title: String, subtitle: String?
         Spacer(Modifier.height(8.dp))
         Text(
             text = subtitle,
-            modifier = Modifier.widthIn(max = 460.dp),
+            modifier = textModifier.widthIn(max = 460.dp),
             style = MiuixTheme.textStyles.body1,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             textAlign = TextAlign.Center,

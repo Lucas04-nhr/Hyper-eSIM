@@ -13,8 +13,9 @@ import io.github.local.esimh4ui.UiKit;
  * First-run pages (see {@link Onboarding}): a setup wizard like the one of a new Xiaomi phone
  * ({@code OnboardingScreen.kt}). Declining closes the app. Agreeing needs the code shown in the
  * statement and is saved before the setup steps are shown. The About page can
- * open the pages again. The last one reloads the app. For tests, {@link #EXTRA_ASK_CODE} asks for
- * the code again although the user agreed already; the saved agreement stays as it is.
+ * open the pages again. The last one plays the intro backwards and reloads the app. For tests,
+ * {@link #EXTRA_ASK_CODE} asks for the code again although the user agreed already; the saved
+ * agreement stays as it is.
  */
 public final class OnboardingActivity extends ThemedActivity {
     static final String EXTRA_ASK_CODE = "ask_code";
@@ -66,7 +67,7 @@ public final class OnboardingActivity extends ThemedActivity {
     }
 
     void previous() {
-        if (step > Onboarding.STEP_START) showStep(step - 1);
+        if (step > Onboarding.STEP_START && !composeState.getClosing()) showStep(step - 1);
     }
 
     /** The main button of every step; the statement goes on only after {@link #agree}. */
@@ -76,7 +77,11 @@ public final class OnboardingActivity extends ThemedActivity {
             showStep(step + 1);
             return;
         }
-        // Rebuilds the whole app with its launch animation, like a language change
+        composeState.close();
+    }
+
+    /** Rebuilds the whole app with its launch animation, like a language change. */
+    void openApp() {
         AppRestart.restart(this);
     }
 

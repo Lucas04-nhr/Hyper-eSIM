@@ -11,6 +11,7 @@ The release workflow publishes the section of the tagged version as the release 
 - The app icon and name on the first first-run page now use the same gradient as on the About page.
 - The code for agreeing to the legal and privacy statement is now at the end of the statement.
 - The button on the last first-run page now reloads the app with its launch animation, like changing the language.
+- The last first-run page now closes with the opening animation played backwards.
 - The update dialog now shows what is new, in the language of the app.
 - Updating the module no longer asks for a reboot when the hooks and system files have not changed. This works on KernelSU, SukiSU Ultra and KernelSU Next versions that support hot install, starting with the first update after this version.
 
