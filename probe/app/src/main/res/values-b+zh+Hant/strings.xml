@@ -264,6 +264,7 @@
     <string name="update_notification_required">請在系統設定中允許通知，然後重新檢查更新，以使用下載控制並安裝。</string>
     <string name="update_download">下載</string>
     <string name="update_install">安裝</string>
+    <string name="update_background">背景下載</string>
     <string name="update_checking">正在檢查更新…</string>
     <string name="update_current">暫無更新的版本</string>
     <string name="update_download_started">下載中...</string>

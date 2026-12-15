@@ -215,45 +215,52 @@ public final class UpdateChecker {
         }
     }
 
-    private static void download(Activity activity, Download update) {
+    /** Starts the download and returns its progress, or null when it could not start; a message says why. */
+    private static UpdateProgress download(Activity activity, Download update) {
         Context app = activity.getApplicationContext();
         if (autoInstall(app) && !app.getSystemService(android.app.NotificationManager.class).areNotificationsEnabled()) {
             activity.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4101);
             toast(app, app.getString(R.string.update_notification_required));
-            return;
+            return null;
         }
         if (!autoInstall(app)) {
             try {
                 android.app.DownloadManager manager = app.getSystemService(android.app.DownloadManager.class);
                 if (manager == null) throw new IOException("Download Manager unavailable");
-                manager.enqueue(new android.app.DownloadManager.Request(Uri.parse(update.url))
+                long id = manager.enqueue(new android.app.DownloadManager.Request(Uri.parse(update.url))
                         .setTitle(update.name)
                         .setMimeType("application/zip")
                         .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                         .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, update.name));
-                toast(app, app.getString(R.string.update_download_started));
+                return new UpdateProgress(id);
             } catch (Exception e) {
                 toast(app, app.getString(R.string.update_failed, e.getMessage()));
+                return null;
             }
-            return;
         }
         String managerPackage = selectedManager(app);
         if (installedManagers(app).stream()
                 .noneMatch(manager -> manager.packageName.equals(managerPackage))) {
             toast(app, app.getString(R.string.update_manager_select));
-            return;
+            return null;
         }
         if (!DOWNLOADING.compareAndSet(false, true)) {
-            toast(app, app.getString(R.string.update_download_started));
-            return;
+            UpdateProgress running = UpdateProgress.getCurrent();
+            if (running == null) toast(app, app.getString(R.string.update_download_started));
+            return running;
         }
+        UpdateProgress progress = new UpdateProgress(-1);
+        UpdateProgress.setCurrent(progress);
         try {
             app.startForegroundService(new Intent(app, UpdateDownloadService.class)
                     .putExtra("url", update.url).putExtra("name", update.name)
                     .putExtra("sha256", update.sha256).putExtra("manager", managerPackage));
+            return progress;
         } catch (Exception e) {
+            UpdateProgress.setCurrent(null);
             DOWNLOADING.set(false);
             toast(app, app.getString(R.string.update_failed, e.getMessage()));
+            return null;
         }
     }
 
@@ -261,6 +268,16 @@ public final class UpdateChecker {
     static void cancelDownload(Context context) {
         if (!DOWNLOADING.get()) return;
         context.startService(new Intent(context, UpdateDownloadService.class).setAction("cancel"));
+    }
+
+    /** Stops the download that the update dialog shows. */
+    static void cancel(Context context, UpdateProgress progress) {
+        if (progress.getDownloadId() < 0) {
+            cancelDownload(context);
+            return;
+        }
+        context.getSystemService(android.app.DownloadManager.class).remove(progress.getDownloadId());
+        toast(context.getApplicationContext(), context.getString(R.string.update_cancelled));
     }
 
     static Intent installIntent(Context app, File file, String managerPackage) {

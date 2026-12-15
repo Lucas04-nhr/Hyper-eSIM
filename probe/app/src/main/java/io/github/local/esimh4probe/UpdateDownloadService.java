@@ -63,7 +63,7 @@ public final class UpdateDownloadService extends Service {
                 lock.notifyAll();
             }
             if (paused || cancelled) disconnectAsync();
-            if (!cancelled) notifications.notify(ID, progress());
+            if (!cancelled) showProgress();
             return START_NOT_STICKY;
         }
         if (started) return START_NOT_STICKY;
@@ -96,6 +96,13 @@ public final class UpdateDownloadService extends Service {
                         control(paused ? "resume" : "pause")).build())
                 .addAction(new Notification.Action.Builder(null, getString(android.R.string.cancel), control("cancel")).build())
                 .build();
+    }
+
+    /** Updates the notification and the update dialog. */
+    private void showProgress() {
+        notifications.notify(ID, progress());
+        UpdateProgress shown = UpdateProgress.getCurrent();
+        if (shown != null) shown.update(received, total, paused);
     }
 
     private void disconnectAsync() {
@@ -163,7 +170,7 @@ public final class UpdateDownloadService extends Service {
                             long now = SystemClock.elapsedRealtime();
                             if (now - lastNotice >= 500) {
                                 lastNotice = now;
-                                main.post(() -> { if (!finished && !cancelled) notifications.notify(ID, progress()); });
+                                main.post(() -> { if (!finished && !cancelled) showProgress(); });
                             }
                         }
                     }
@@ -234,6 +241,9 @@ public final class UpdateDownloadService extends Service {
         } catch (Exception e) {
             Toast.makeText(this, getString(R.string.update_failed, e.getMessage()), Toast.LENGTH_LONG).show();
         } finally {
+            UpdateProgress shown = UpdateProgress.getCurrent();
+            if (shown != null) shown.finish();
+            UpdateProgress.setCurrent(null);
             UpdateChecker.DOWNLOADING.set(false);
             stopSelf();
         }

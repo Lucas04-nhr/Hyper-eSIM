@@ -13,6 +13,7 @@ The release workflow publishes the section of the tagged version as the release 
 - The button on the last first-run page now reloads the app with its launch animation, like changing the language.
 - The last first-run page now closes with the opening animation played backwards.
 - The update dialog now shows what is new, in the language of the app.
+- The update dialog now shows a progress bar while the update downloads. It can be closed without stopping the download.
 - Updating the module no longer asks for a reboot when the hooks and system files have not changed. This works on KernelSU, SukiSU Ultra and KernelSU Next versions that support hot install, starting with the first update after this version.
 
 ## 1.0.2

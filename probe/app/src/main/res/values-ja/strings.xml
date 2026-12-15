@@ -264,6 +264,7 @@
     <string name="update_notification_required">システム設定で通知を許可してから、もう一度更新を確認してください。ダウンロードの操作とインストールができるようになります。</string>
     <string name="update_download">ダウンロード</string>
     <string name="update_install">インストール</string>
+    <string name="update_background">バックグラウンド</string>
     <string name="update_checking">更新を確認中…</string>
     <string name="update_current">新しい更新はありません</string>
     <string name="update_download_started">ダウンロード中…</string>
