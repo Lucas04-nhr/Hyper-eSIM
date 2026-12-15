@@ -53,6 +53,8 @@ public abstract class InfoPageActivity extends ThemedActivity {
     public static final class Section {
         final String title;
         String note;
+        /** Hidden gesture on the note text; null for most sections. Runs on the UI thread. */
+        Runnable onNoteTap;
         final List<Line> lines = new ArrayList<>();
         final List<Action> actions = new ArrayList<>();
 
@@ -62,6 +64,11 @@ public abstract class InfoPageActivity extends ThemedActivity {
 
         Section note(String text) {
             note = text;
+            return this;
+        }
+
+        Section onNoteTap(Runnable onTap) {
+            onNoteTap = onTap;
             return this;
         }
 

@@ -369,6 +369,8 @@
     <string name="consent_withdrawing">オフにしています…</string>
     <string name="consent_withdrawn">同意を撤回し、eSIM ブリッジをオフにしました。再起動すると完了します。</string>
     <string name="consent_withdrawn_bridge_on">同意を撤回しましたが、eSIM ブリッジをオフにできませんでした。Root マネージャーでモジュールを無効にしてください。</string>
+    <string name="onboarding_test_taps_remaining">あと %1$d 回タップすると初期ガイドをテストします</string>
+    <string name="onboarding_test_opened">初期ガイドのテストを開いています</string>
     <string name="consent_withdraw_confirm">撤回して終了</string>
     <string name="onboarding_about_title">できること</string>
     <string name="onboarding_about_text">SIM スロット 2 の取り外し可能な eSIM カードを、HyperOS の eSIM 管理機能（Xiaomi LPA）に接続します。システム設定からプロファイルをインストール、管理できます。</string>

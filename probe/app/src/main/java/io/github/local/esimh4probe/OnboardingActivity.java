@@ -13,19 +13,24 @@ import io.github.local.esimh4ui.UiKit;
  * First-run pages (see {@link Onboarding}): a setup wizard like the one of a new Xiaomi phone
  * ({@code OnboardingScreen.kt}). Declining closes the app. Agreeing needs the code shown in the
  * statement and is saved before the setup steps are shown. The About page opens the pages again
- * with {@link #EXTRA_REVIEW}; the last one then returns there.
+ * with {@link #EXTRA_REVIEW}; the last one then returns there. For tests, {@link #EXTRA_ASK_CODE}
+ * asks for the code again although the user agreed already; the saved agreement stays as it is.
  */
 public final class OnboardingActivity extends ThemedActivity {
     static final String EXTRA_REVIEW = "review";
+    static final String EXTRA_ASK_CODE = "ask_code";
     private static final String STATE_STEP = "step";
     private static final String STATE_CODE = "code";
     private static final String STATE_READ = "read";
+    private static final String STATE_AGREED = "agreed";
 
     private int step = Onboarding.STEP_START;
     /** Shown inside the statement until the user agreed. */
     private String code;
     /** The user scrolled to the end of the statement. */
     private boolean statementRead;
+    /** The user typed the code on this run. */
+    private boolean agreed;
     private OnboardingState composeState;
     private final OnBackPressedCallback backToPrevious = new OnBackPressedCallback(false) {
         @Override
@@ -41,6 +46,7 @@ public final class OnboardingActivity extends ThemedActivity {
             step = savedInstanceState.getInt(STATE_STEP, Onboarding.STEP_START);
             code = savedInstanceState.getString(STATE_CODE);
             statementRead = savedInstanceState.getBoolean(STATE_READ);
+            agreed = savedInstanceState.getBoolean(STATE_AGREED);
         }
         if (code == null) code = AgreementCode.random();
         getOnBackPressedDispatcher().addCallback(this, backToPrevious);
@@ -57,6 +63,7 @@ public final class OnboardingActivity extends ThemedActivity {
         outState.putInt(STATE_STEP, step);
         outState.putString(STATE_CODE, code);
         outState.putBoolean(STATE_READ, statementRead);
+        outState.putBoolean(STATE_AGREED, agreed);
     }
 
     void previous() {
@@ -65,7 +72,7 @@ public final class OnboardingActivity extends ThemedActivity {
 
     /** The main button of every step; the statement goes on only after {@link #agree}. */
     void next() {
-        if (step == Onboarding.STEP_LEGAL && !Onboarding.isAccepted(this)) return;
+        if (step == Onboarding.STEP_LEGAL && !isAccepted()) return;
         if (step < Onboarding.STEP_DONE) {
             showStep(step + 1);
             return;
@@ -85,6 +92,7 @@ public final class OnboardingActivity extends ThemedActivity {
     /** Saves the agreement and goes on when {@code input} is the code from the statement. */
     boolean agree(CharSequence input) {
         if (step != Onboarding.STEP_LEGAL || !statementRead || !AgreementCode.matches(code, input)) return false;
+        agreed = true;
         Onboarding.accept(this);
         next();
         return true;
@@ -94,10 +102,14 @@ public final class OnboardingActivity extends ThemedActivity {
         finishAndRemoveTask();
     }
 
+    private boolean isAccepted() {
+        return agreed || (!getIntent().getBooleanExtra(EXTRA_ASK_CODE, false) && Onboarding.isAccepted(this));
+    }
+
     private void showStep(int newStep) {
         step = newStep;
         backToPrevious.setEnabled(step > Onboarding.STEP_START);
-        composeState.setAccepted(Onboarding.isAccepted(this));
+        composeState.setAccepted(isAccepted());
         composeState.moveTo(step);
     }
 }

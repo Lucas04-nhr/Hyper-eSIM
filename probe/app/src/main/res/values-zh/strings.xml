@@ -369,6 +369,8 @@
     <string name="consent_withdrawing">正在关闭…</string>
     <string name="consent_withdrawn">已撤回同意并关闭 eSIM 桥接，重启后完成。</string>
     <string name="consent_withdrawn_bridge_on">已撤回同意，但无法关闭 eSIM 桥接。请在 Root 管理器中停用模块。</string>
+    <string name="onboarding_test_taps_remaining">再点击 %1$d 次即可测试引导页</string>
+    <string name="onboarding_test_opened">正在打开引导页测试</string>
     <string name="consent_withdraw_confirm">撤回并退出</string>
     <string name="onboarding_about_title">功能</string>
     <string name="onboarding_about_text">Hyper eSIM 将卡槽 2 的可插拔 eSIM 卡接入 HyperOS 自带的 eSIM 管理程序（小米 LPA），让你可以在系统设置中安装和管理套餐。</string>
