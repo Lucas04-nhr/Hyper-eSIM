@@ -314,10 +314,7 @@ internal fun AboutPage(
                                 ArrowPreference(
                                     title = stringResource(R.string.onboarding_show_again),
                                     onClick = {
-                                        activity.startActivity(
-                                            Intent(activity, OnboardingActivity::class.java)
-                                                .putExtra(OnboardingActivity.EXTRA_REVIEW, true),
-                                        )
+                                        activity.startActivity(Intent(activity, OnboardingActivity::class.java))
                                     },
                                 )
                                 ArrowPreference(

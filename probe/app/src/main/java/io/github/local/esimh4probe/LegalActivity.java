@@ -26,7 +26,6 @@ public final class LegalActivity extends InfoPageActivity {
     private void onIndependentTap() {
         if (!onboardingGesture.tap(this, R.string.onboarding_test_taps_remaining, R.string.onboarding_test_opened)) return;
         startActivity(new Intent(this, OnboardingActivity.class)
-                .putExtra(OnboardingActivity.EXTRA_REVIEW, true)
                 .putExtra(OnboardingActivity.EXTRA_ASK_CODE, true));
     }
 }

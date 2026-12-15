@@ -352,7 +352,7 @@
     <string name="onboarding_decline">Decline and exit</string>
     <string name="onboarding_open">Open Hyper eSIM</string>
     <string name="onboarding_previous">Back</string>
-    <string name="onboarding_legal_subtitle">Read it to the end. You need the code in the text to continue.</string>
+    <string name="onboarding_legal_subtitle">Read it to the end. You need the code at the end to continue.</string>
     <string name="onboarding_setup_subtitle">Three steps to get your eSIM card working</string>
     <string name="onboarding_scroll_hint">Scroll to the end to continue</string>
     <string name="onboarding_code_title">Verification code</string>

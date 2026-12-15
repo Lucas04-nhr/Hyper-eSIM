@@ -3,21 +3,20 @@
 
 package io.github.local.esimh4probe;
 
-import android.content.Intent;
 import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;
+import io.github.local.esimh4ui.AppRestart;
 import io.github.local.esimh4ui.ThemedActivity;
 import io.github.local.esimh4ui.UiKit;
 
 /**
  * First-run pages (see {@link Onboarding}): a setup wizard like the one of a new Xiaomi phone
  * ({@code OnboardingScreen.kt}). Declining closes the app. Agreeing needs the code shown in the
- * statement and is saved before the setup steps are shown. The About page opens the pages again
- * with {@link #EXTRA_REVIEW}; the last one then returns there. For tests, {@link #EXTRA_ASK_CODE}
- * asks for the code again although the user agreed already; the saved agreement stays as it is.
+ * statement and is saved before the setup steps are shown. The About page can
+ * open the pages again. The last one reloads the app. For tests, {@link #EXTRA_ASK_CODE} asks for
+ * the code again although the user agreed already; the saved agreement stays as it is.
  */
 public final class OnboardingActivity extends ThemedActivity {
-    static final String EXTRA_REVIEW = "review";
     static final String EXTRA_ASK_CODE = "ask_code";
     private static final String STATE_STEP = "step";
     private static final String STATE_CODE = "code";
@@ -77,10 +76,8 @@ public final class OnboardingActivity extends ThemedActivity {
             showStep(step + 1);
             return;
         }
-        if (!getIntent().getBooleanExtra(EXTRA_REVIEW, false)) {
-            startActivity(new Intent(this, MainActivity.class));
-        }
-        finish();
+        // Rebuilds the whole app with its launch animation, like a language change
+        AppRestart.restart(this);
     }
 
     /** The end of the statement came into view. */

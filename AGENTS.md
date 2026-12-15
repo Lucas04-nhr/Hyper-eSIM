@@ -28,7 +28,8 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     `OnboardingActivity` (first launch) and `LegalActivity` (About page). Keep the statement true:
     update it with any change to network access, stored data or permissions, and raise
     `STATEMENT_VERSION` when users have to agree again. Agreeing needs scrolling to the end and
-    typing the code (`AgreementCode`) shown between the network and permissions sections; the About
+    typing the code (`AgreementCode`) shown below the last section; the last first-run page
+    reloads the app like a language change (`AppRestart`); the About
     page shows the statement without the code, opens the first-run pages again, and can withdraw
     the agreement (`Onboarding.withdraw`), which also turns the eSIM bridge off
     and soft-reboots (restarts zygote, so that temporary root survives; seven taps on

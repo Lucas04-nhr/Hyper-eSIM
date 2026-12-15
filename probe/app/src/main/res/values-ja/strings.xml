@@ -352,7 +352,7 @@
     <string name="onboarding_decline">同意せずに終了</string>
     <string name="onboarding_open">Hyper eSIM を開く</string>
     <string name="onboarding_previous">戻る</string>
-    <string name="onboarding_legal_subtitle">最後までお読みください。続けるには文中の確認コードが必要です</string>
+    <string name="onboarding_legal_subtitle">最後までお読みください。続けるには文末の確認コードが必要です</string>
     <string name="onboarding_setup_subtitle">3 つの手順で eSIM カードを使えるようになります</string>
     <string name="onboarding_scroll_hint">最後までスクロールしてください</string>
     <string name="onboarding_code_title">確認コード</string>

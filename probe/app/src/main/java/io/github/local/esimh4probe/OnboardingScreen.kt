@@ -395,8 +395,8 @@ private fun InfoStep(activity: OnboardingActivity, step: Int) {
 }
 
 /**
- * The statement, with the code between its network and permissions sections. The agree button works
- * once the end was reached and then asks for the code.
+ * The statement, with the code below its last section. The agree button works once the end was
+ * reached and then asks for the code.
  */
 @Composable
 private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
@@ -434,7 +434,7 @@ private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
             }
         },
     ) {
-        SectionCards(remember { Onboarding.legalBeforeCode(activity) })
+        SectionCards(remember { Onboarding.legal(activity) })
         if (!accepted) {
             SmallTitle(text = stringResource(R.string.onboarding_code_title))
             MiuixCard {
@@ -451,7 +451,6 @@ private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
                 )
             }
         }
-        SectionCards(remember { Onboarding.legalAfterCode(activity) })
     }
     CodeDialog(
         show = askCode,

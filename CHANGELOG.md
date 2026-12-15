@@ -8,6 +8,9 @@ The release workflow publishes the section of the tagged version as the release 
 - Withdrawing your agreement now restarts Android right after the eSIM bridge is turned off. The phone does not fully reboot, so that temporary root is kept. The confirm button can be tapped after 10 seconds.
 - Fixed the confirm button of that dialog wrapping onto two lines in English.
 - On the About page, showing the first-run pages again and withdrawing your agreement are now on their own card at the bottom, and the authors come before the open source licenses.
+- The app icon and name on the first first-run page now use the same gradient as on the About page.
+- The code for agreeing to the legal and privacy statement is now at the end of the statement.
+- The button on the last first-run page now reloads the app with its launch animation, like changing the language.
 
 ## 1.0.2
 

@@ -352,7 +352,7 @@
     <string name="onboarding_decline">不同意并退出</string>
     <string name="onboarding_open">进入 Hyper eSIM</string>
     <string name="onboarding_previous">上一步</string>
-    <string name="onboarding_legal_subtitle">请完整阅读，继续时需要输入文中的验证码</string>
+    <string name="onboarding_legal_subtitle">请完整阅读，继续时需要输入文末的验证码</string>
     <string name="onboarding_setup_subtitle">完成以下三步，即可使用 eSIM 卡</string>
     <string name="onboarding_scroll_hint">请滑动到底部后继续</string>
     <string name="onboarding_code_title">验证码</string>

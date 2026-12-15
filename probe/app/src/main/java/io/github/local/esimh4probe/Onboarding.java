@@ -10,7 +10,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.widget.Toast;
 import io.github.local.esimh4probe.InfoPageActivity.Section;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -103,25 +102,13 @@ final class Onboarding {
 
     /** The legal and privacy statement; the About page shows it too ({@link LegalActivity}). */
     static List<Section> legal(Context context) {
-        List<Section> sections = new ArrayList<>(legalBeforeCode(context));
-        sections.addAll(legalAfterCode(context));
-        return sections;
-    }
-
-    /** The statement up to the network section; the first-run page shows the code after it. */
-    static List<Section> legalBeforeCode(Context context) {
         return List.of(
                 section(context, R.string.legal_independent_title, R.string.legal_independent_text),
                 section(context, R.string.legal_risk_title, R.string.legal_risk_text),
                 section(context, R.string.legal_lpa_title, R.string.legal_lpa_text),
                 section(context, R.string.legal_license_title, R.string.legal_license_text),
                 section(context, R.string.privacy_device_title, R.string.privacy_device_text),
-                section(context, R.string.privacy_network_title, R.string.privacy_network_text));
-    }
-
-    /** The rest of the statement, from the permissions section on. */
-    static List<Section> legalAfterCode(Context context) {
-        return List.of(
+                section(context, R.string.privacy_network_title, R.string.privacy_network_text),
                 section(context, R.string.privacy_permissions_title, R.string.privacy_permissions_text),
                 section(context, R.string.privacy_contact_title, R.string.privacy_contact_text));
     }
