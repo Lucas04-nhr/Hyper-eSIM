@@ -71,6 +71,8 @@ final class LicenseData {
                 "https://github.com/wxxsfxyzm/InstallerX-Revived"));
         data.sources.add(entry("KernelSU", "GPL-3.0-only",
                 "Copyright (C) KernelSU contributors", "https://github.com/tiann/KernelSU"));
+        data.sources.add(entry("HyperIsland", "GPL-3.0-only",
+                "Copyright (C) 2026 1812z and HyperIsland contributors", "https://github.com/1812z/HyperIsland"));
         data.sources.add(entry("Miuix", "Apache-2.0",
                 "Copyright 2026 compose-miuix-ui contributors", "https://github.com/compose-miuix-ui/miuix"));
         data.sources.add(entry("AndroidLiquidGlass", "Apache-2.0",

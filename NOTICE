@@ -27,6 +27,10 @@ Third-party source code
   https://github.com/wxxsfxyzm/InstallerX-Revived
   Some of these files contain code from KernelSU, Copyright (C) KernelSU
   contributors. https://github.com/tiann/KernelSU
+- HyperIsland, Copyright (C) 2026 1812z and HyperIsland contributors,
+  GPL-3.0-only. The step pages in OnboardingScreen.kt are adapted from its
+  OnboardingPage.kt (commit c70211152757e41819b2ccb93a55f9a06d3c5690).
+  https://github.com/1812z/HyperIsland
 - Miuix, Copyright 2026 compose-miuix-ui contributors, Apache-2.0.
   BgEffect.kt and files in probe/ui/src/main/java/io/github/local/esimh4ui/liquid.
   https://github.com/compose-miuix-ui/miuix

@@ -1,100 +1,602 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Lucas04-nhr
+// The step pages (heading, centered column, button row) are adapted from HyperIsland
+// (1812z/HyperIsland, compose/page/onboarding/OnboardingPage.kt).
+// Copyright (C) 2026 1812z and HyperIsland contributors, GPL-3.0-only.
+// Modified by Lucas04-nhr, 2026: own steps, page transitions, and start and finish pages;
+// agreeing needs the code shown in the statement.
+// SPDX-License-Identifier: GPL-3.0-only
 
 @file:JvmName("OnboardingScreen")
 
 package io.github.local.esimh4probe
 
 import androidx.activity.compose.setContent
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.local.esimh4ui.AppMiuixTheme
 import io.github.local.esimh4ui.MiuixCard
-import io.github.local.esimh4ui.MiuixPage
 import io.github.local.esimh4ui.ThemeConfig
-import top.yukonga.miuix.kmp.basic.Button
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlinx.coroutines.flow.first
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
+import top.yukonga.miuix.kmp.window.WindowDialog
 
-/** The step [OnboardingActivity] shows in the Miuix style; the activity writes it on the UI thread. */
-class OnboardingState(initialStep: Int) {
+private const val INTRO_MS = 1800
+private const val REVEAL_MS = 600
+private const val SLIDE_MS = 400
+
+/**
+ * What [OnboardingActivity] shows; the activity writes it on the UI thread.
+ *
+ * @param code the code shown inside the statement until the user agreed.
+ * @param introPlayed true when the activity was rebuilt: the start page then skips its animation.
+ */
+class OnboardingState(initialStep: Int, val code: String, var introPlayed: Boolean) {
     var step by mutableIntStateOf(initialStep)
+        private set
+
+    /** The last step change opened or closed the circle around the start page's button. */
+    var revealing by mutableStateOf(false)
+        private set
+
+    /** The user scrolled to the end of the statement. */
+    var statementRead by mutableStateOf(false)
+
+    /** The user agreed already and only came back to the statement. */
+    var accepted by mutableStateOf(false)
+
+    fun moveTo(target: Int) {
+        if (target == step) return
+        revealing = step == Onboarding.STEP_START || target == Onboarding.STEP_START
+        step = target
+    }
 }
 
-/** The Miuix style of [OnboardingActivity]: the step's cards, with its buttons fixed below them. */
+/** The page of [OnboardingActivity]: a setup wizard like the one of a new Xiaomi phone. */
 fun setOnboardingContent(activity: OnboardingActivity, state: OnboardingState) {
     activity.setContent {
         val controller = remember {
             ThemeController(if (ThemeConfig.dynamicColor) ColorSchemeMode.MonetSystem else ColorSchemeMode.System)
         }
         AppMiuixTheme(controller = controller) {
-            val step = state.step
-            val colors = MiuixTheme.colorScheme
-            Column(Modifier.fillMaxSize().background(colors.surface)) {
-                Box(Modifier.weight(1f)) {
-                    // Each step starts at the top with its own scroll state
-                    key(step) {
-                        val sections = remember { Onboarding.sections(activity, step) }
-                        MiuixPage(
-                            title = Onboarding.title(activity, step),
-                            onBack = if (step > Onboarding.STEP_WELCOME) ({ activity.previous() }) else null,
-                        ) {
-                            sections.forEachIndexed { index, section ->
-                                item(key = "title$index") { SmallTitle(text = section.title) }
-                                item(key = "card$index") {
-                                    MiuixCard {
-                                        Text(
-                                            text = section.note,
-                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                            color = colors.onSurfaceVariantSummary,
-                                            fontSize = 14.sp,
-                                        )
-                                    }
-                                }
-                            }
+            // Center of the start page's button, where the next page opens from
+            var revealCenter by remember { mutableStateOf(Offset.Unspecified) }
+            AnimatedContent(
+                targetState = state.step,
+                modifier = Modifier.fillMaxSize().background(MiuixTheme.colorScheme.surface),
+                transitionSpec = { stepTransition() },
+                label = "onboardingStep",
+            ) { step ->
+                when (step) {
+                    Onboarding.STEP_START -> StartPage(
+                        state = state,
+                        onButtonPlaced = { revealCenter = it.center },
+                        onNext = { activity.next() },
+                    )
+                    Onboarding.STEP_DONE -> DonePage(onOpen = { activity.next() })
+                    else -> Box(circularReveal(state.revealing) { revealCenter }) {
+                        if (step == Onboarding.STEP_LEGAL) {
+                            LegalStep(activity, state)
+                        } else {
+                            InfoStep(activity, step)
                         }
-                    }
-                }
-                Column(
-                    Modifier
-                        .navigationBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                ) {
-                    Button(
-                        onClick = { activity.next() },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColorsPrimary(),
-                    ) {
-                        Text(text = stringResource(OnboardingActivity.nextLabel(step)), color = colors.onPrimary)
-                    }
-                    if (step == Onboarding.STEP_LEGAL) {
-                        TextButton(
-                            text = stringResource(R.string.onboarding_decline),
-                            onClick = { activity.decline() },
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        )
                     }
                 }
             }
         }
     }
+}
+
+/** The start page stays under the circle, the finish page fades in, all others slide. */
+private fun AnimatedContentTransitionScope<Int>.stepTransition(): ContentTransform {
+    val from = initialState
+    val to = targetState
+    return when {
+        from == Onboarding.STEP_START || to == Onboarding.STEP_START -> ContentTransform(
+            targetContentEnter = EnterTransition.None,
+            // Practically opaque: keeps the old page until the circle is done
+            initialContentExit = fadeOut(tween(REVEAL_MS), targetAlpha = 0.999f),
+            targetContentZIndex = to.toFloat(),
+            sizeTransform = null,
+        )
+        from == Onboarding.STEP_DONE || to == Onboarding.STEP_DONE -> ContentTransform(
+            targetContentEnter = fadeIn(tween(SLIDE_MS)),
+            initialContentExit = fadeOut(tween(SLIDE_MS)),
+            targetContentZIndex = to.toFloat(),
+            sizeTransform = null,
+        )
+        else -> {
+            val direction = if (to > from) 1 else -1
+            ContentTransform(
+                targetContentEnter = slideInHorizontally(tween(SLIDE_MS)) { it * direction },
+                initialContentExit = slideOutHorizontally(tween(SLIDE_MS)) { -it * direction },
+                targetContentZIndex = to.toFloat(),
+                sizeTransform = null,
+            )
+        }
+    }
+}
+
+/** Shows the page through a circle that grows from [center] on enter and shrinks on exit. */
+@OptIn(ExperimentalAnimationApi::class)
+@Composable
+private fun AnimatedContentScope.circularReveal(revealing: Boolean, center: () -> Offset): Modifier {
+    val progress = transition.animateFloat(
+        transitionSpec = { tween(if (revealing) REVEAL_MS else SLIDE_MS, easing = FastOutSlowInEasing) },
+        label = "onboardingReveal",
+    ) { if (it == EnterExitState.Visible) 1f else 0f }
+    if (!revealing) return Modifier
+    val path = remember { Path() }
+    return Modifier.drawWithContent {
+        val p = progress.value
+        if (p >= 1f) {
+            drawContent()
+            return@drawWithContent
+        }
+        val c = center().let { if (it == Offset.Unspecified) Offset(size.width / 2f, size.height * 0.8f) else it }
+        val radius = p * hypot(max(c.x, size.width - c.x), max(c.y, size.height - c.y))
+        path.reset()
+        path.addOval(Rect(c, radius))
+        clipPath(path) { this@drawWithContent.drawContent() }
+    }
+}
+
+/** Where [value] is between [from] and [to], as an eased 0..1. */
+private fun phase(value: Float, from: Float, to: Float): Float =
+    FastOutSlowInEasing.transform(((value - from) / (to - from)).coerceIn(0f, 1f))
+
+@Composable
+private fun rememberFullScreenTexture(): TextureSettings =
+    remember { TextureSettings().apply { fullScreen = true } }
+
+/** The first page: light spreads from the logo, then the name and the round button appear. */
+@Composable
+private fun StartPage(state: OnboardingState, onButtonPlaced: (Rect) -> Unit, onNext: () -> Unit) {
+    val colors = MiuixTheme.colorScheme
+    val intro = remember { Animatable(if (state.introPlayed) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        intro.animateTo(1f, tween(INTRO_MS, easing = LinearEasing))
+        state.introPlayed = true
+    }
+    val ready by remember { derivedStateOf { intro.value >= 0.85f } }
+    BgEffectBackground(
+        isDark = isSystemInDarkTheme(),
+        surface = colors.surface,
+        modifier = Modifier.fillMaxSize(),
+        alpha = { phase(intro.value, 0f, 0.7f) },
+        settings = rememberFullScreenTexture(),
+    ) { _ ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    val p = phase(intro.value, 0f, 0.8f)
+                    if (p <= 0f || p >= 1f) return@drawBehind
+                    val center = Offset(size.width / 2f, size.height * 0.36f)
+                    val radius = p * size.height
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            0.5f to Color.Transparent,
+                            0.8f to colors.primary.copy(alpha = 0.3f * (1f - p)),
+                            1f to Color.Transparent,
+                            center = center,
+                            radius = radius,
+                        ),
+                        radius = radius,
+                        center = center,
+                    )
+                }
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.weight(3f))
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_launcher_monochrome),
+                contentDescription = null,
+                tint = colors.onSurface,
+                modifier = Modifier
+                    .size(144.dp)
+                    .graphicsLayer {
+                        val p = phase(intro.value, 0.1f, 0.6f)
+                        alpha = p
+                        scaleX = 0.85f + 0.15f * p
+                        scaleY = 0.85f + 0.15f * p
+                    },
+            )
+            Text(
+                text = stringResource(R.string.app_name),
+                modifier = Modifier.graphicsLayer {
+                    val p = phase(intro.value, 0.3f, 0.8f)
+                    alpha = p
+                    translationY = (1f - p) * 30.dp.toPx()
+                },
+                color = colors.onSurface,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.weight(4f))
+            Box(
+                modifier = Modifier
+                    .graphicsLayer { alpha = phase(intro.value, 0.65f, 1f) }
+                    .size(64.dp)
+                    .onGloballyPositioned { onButtonPlaced(it.boundsInRoot()) }
+                    .clip(CircleShape)
+                    .background(colors.surfaceContainer.copy(alpha = 0.6f))
+                    .clickable(enabled = ready, role = Role.Button, onClick = onNext),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = ImageVector.vectorResource(io.github.local.esimh4ui.R.drawable.ic_chevron_right_24),
+                    contentDescription = stringResource(R.string.onboarding_next),
+                    tint = colors.onSurface,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** The last page: the same light behind a check mark, and the button that opens the app. */
+@Composable
+private fun DonePage(onOpen: () -> Unit) {
+    val colors = MiuixTheme.colorScheme
+    BgEffectBackground(
+        isDark = isSystemInDarkTheme(),
+        surface = colors.surface,
+        modifier = Modifier.fillMaxSize(),
+        settings = rememberFullScreenTexture(),
+    ) { _ ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                StepHeading(
+                    icon = R.drawable.ic_check_circle_24,
+                    title = stringResource(R.string.onboarding_done_title),
+                    subtitle = stringResource(R.string.onboarding_done_text),
+                )
+            }
+            TextButton(
+                text = stringResource(R.string.onboarding_open),
+                onClick = onOpen,
+                modifier = Modifier
+                    .widthIn(max = 460.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 18.dp),
+                colors = ButtonDefaults.textButtonColorsPrimary(),
+            )
+        }
+    }
+}
+
+/** The welcome and setup steps: cards to read, with back and continue below. */
+@Composable
+private fun InfoStep(activity: OnboardingActivity, step: Int) {
+    val setup = step == Onboarding.STEP_SETUP
+    StepScaffold(
+        icon = if (setup) R.drawable.ic_settings_24 else R.drawable.ic_sim_card_24,
+        title = Onboarding.title(activity, step),
+        subtitle = if (setup) stringResource(R.string.onboarding_setup_subtitle) else null,
+        controls = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(
+                    text = stringResource(R.string.onboarding_previous),
+                    onClick = { activity.previous() },
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    text = stringResource(R.string.onboarding_next),
+                    onClick = { activity.next() },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            }
+        },
+    ) {
+        SectionCards(remember { Onboarding.sections(activity, step) })
+    }
+}
+
+/**
+ * The statement, with the code between its network and permissions sections. The agree button works
+ * once the end was reached and then asks for the code.
+ */
+@Composable
+private fun LegalStep(activity: OnboardingActivity, state: OnboardingState) {
+    // Fixed while the page is shown, so that it does not change while it slides away after agreeing
+    val accepted = remember { state.accepted }
+    var askCode by remember { mutableStateOf(false) }
+    StepScaffold(
+        icon = R.drawable.ic_shield_24,
+        title = Onboarding.title(activity, Onboarding.STEP_LEGAL),
+        subtitle = if (accepted) null else stringResource(R.string.onboarding_legal_subtitle),
+        onEndReached = { activity.onStatementRead() },
+        controls = {
+            if (accepted) {
+                TextButton(
+                    text = stringResource(R.string.onboarding_next),
+                    onClick = { activity.next() },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            } else {
+                TextButton(
+                    text = stringResource(
+                        if (state.statementRead) R.string.onboarding_agree else R.string.onboarding_scroll_hint,
+                    ),
+                    onClick = { askCode = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = state.statementRead,
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+                TextButton(
+                    text = stringResource(R.string.onboarding_decline),
+                    onClick = { activity.decline() },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
+        },
+    ) {
+        SectionCards(remember { Onboarding.legalBeforeCode(activity) })
+        if (!accepted) {
+            SmallTitle(text = stringResource(R.string.onboarding_code_title))
+            MiuixCard {
+                CardText(stringResource(R.string.onboarding_code_text))
+                Text(
+                    text = state.code,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    color = MiuixTheme.colorScheme.primary,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 6.sp,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        SectionCards(remember { Onboarding.legalAfterCode(activity) })
+    }
+    CodeDialog(
+        show = askCode,
+        code = state.code,
+        onDismiss = { askCode = false },
+        onConfirm = { input ->
+            askCode = false
+            activity.agree(input)
+        },
+    )
+}
+
+@Composable
+private fun CodeDialog(show: Boolean, code: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    // Empty again each time the dialog opens
+    var input by remember(show) { mutableStateOf("") }
+    val matches = AgreementCode.matches(code, input)
+    WindowDialog(
+        show = show,
+        title = stringResource(R.string.onboarding_code_dialog_title),
+        summary = stringResource(R.string.onboarding_code_dialog_text),
+        onDismissRequest = onDismiss,
+    ) {
+        Column {
+            TextField(
+                value = input,
+                onValueChange = { text -> input = text.filter { it in '0'..'9' }.take(AgreementCode.LENGTH) },
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(R.string.onboarding_code_title),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+            )
+            if (!matches && input.length == AgreementCode.LENGTH) {
+                Text(
+                    text = stringResource(R.string.onboarding_code_wrong),
+                    modifier = Modifier.padding(top = 8.dp),
+                    color = MiuixTheme.colorScheme.error,
+                    fontSize = 14.sp,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TextButton(
+                    text = stringResource(android.R.string.cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(
+                    text = stringResource(R.string.onboarding_next),
+                    onClick = { onConfirm(input) },
+                    modifier = Modifier.weight(1f),
+                    enabled = matches,
+                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                )
+            }
+        }
+    }
+}
+
+/** A step: icon, title and [content] in a scrolling column, with [controls] fixed below it. */
+@Composable
+private fun StepScaffold(
+    @DrawableRes icon: Int,
+    title: String,
+    subtitle: String?,
+    controls: @Composable ColumnScope.() -> Unit,
+    onEndReached: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val scroll = rememberScrollState()
+    if (onEndReached != null) {
+        LaunchedEffect(scroll) {
+            // maxValue is Int.MAX_VALUE until the column has been measured
+            snapshotFlow { scroll.maxValue != Int.MAX_VALUE && scroll.value >= scroll.maxValue }.first { it }
+            onEndReached()
+        }
+    }
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MiuixTheme.colorScheme.surface)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        val contentWidth = if (maxWidth >= 600.dp) maxWidth * 0.6f else maxWidth
+        Column(Modifier.width(contentWidth)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = 6.dp),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 56.dp, bottom = 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    StepHeading(icon, title, subtitle)
+                }
+                content()
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 18.dp),
+                content = controls,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StepHeading(@DrawableRes icon: Int, title: String, subtitle: String?) {
+    Icon(
+        imageVector = ImageVector.vectorResource(icon),
+        contentDescription = null,
+        tint = MiuixTheme.colorScheme.primary,
+        modifier = Modifier.size(70.dp),
+    )
+    Spacer(Modifier.height(18.dp))
+    Text(
+        text = title,
+        style = MiuixTheme.textStyles.title1,
+        textAlign = TextAlign.Center,
+    )
+    if (subtitle != null) {
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = subtitle,
+            modifier = Modifier.widthIn(max = 460.dp),
+            style = MiuixTheme.textStyles.body1,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun SectionCards(sections: List<InfoPageActivity.Section>) {
+    for (section in sections) {
+        SmallTitle(text = section.title)
+        MiuixCard { CardText(section.note.orEmpty()) }
+    }
+}
+
+@Composable
+private fun CardText(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        fontSize = 14.sp,
+    )
 }

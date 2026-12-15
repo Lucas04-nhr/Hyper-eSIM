@@ -368,6 +368,17 @@
     <string name="onboarding_agree">Agree and continue</string>
     <string name="onboarding_decline">Decline and exit</string>
     <string name="onboarding_open">Open Hyper eSIM</string>
+    <string name="onboarding_previous">Back</string>
+    <string name="onboarding_legal_subtitle">Read it to the end. You need the code in the text to continue.</string>
+    <string name="onboarding_setup_subtitle">Three steps to get your eSIM card working</string>
+    <string name="onboarding_scroll_hint">Scroll to the end to continue</string>
+    <string name="onboarding_code_title">Verification code</string>
+    <string name="onboarding_code_text">Enter these 6 digits to agree to this statement.</string>
+    <string name="onboarding_code_dialog_title">Enter the code</string>
+    <string name="onboarding_code_dialog_text">Enter the 6-digit code shown in the statement to confirm that you have read it and agree to it.</string>
+    <string name="onboarding_code_wrong">The code does not match</string>
+    <string name="onboarding_done_title">All set</string>
+    <string name="onboarding_done_text">Once you have finished the setup steps and rebooted, you can manage your eSIM card here.</string>
     <string name="onboarding_about_title">What it does</string>
     <string name="onboarding_about_text">Hyper eSIM connects a removable eSIM card in SIM slot 2 to the Xiaomi LPA, the eSIM manager of HyperOS, so that you can install and manage profiles in system settings.</string>
     <string name="onboarding_need_title">What you need</string>

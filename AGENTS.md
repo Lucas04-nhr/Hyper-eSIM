@@ -17,8 +17,8 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
     `PhoneHooks.java` (`com.android.phone`, control IPC) and `LpaHooks.java` (Xiaomi LPA);
     `OmapiBridge.java` is the APDU bridge. Install hooks through `HookHealth` so that the
     troubleshooting page can report the ones that fail.
-  - `Apdu`, `IsdrAid`, `EuiccInfo`, `ActivationCode`, `Versions`, `SimTextRewriter`,
-    `Troubleshooting`: logic without Android imports, covered by the JVM unit tests in
+  - `Apdu`, `IsdrAid`, `EuiccInfo`, `ActivationCode`, `AgreementCode`, `Versions`,
+    `SimTextRewriter`, `Troubleshooting`: logic without Android imports, covered by the JVM unit tests in
     `probe/app/src/test`. Keep them free of Android imports and update the tests with them.
   - `CardTypeGuard.java`: fail-closed ISD-R detection and switch-state cache.
   - `MainActivity.java` (Material 3) and `MainScreen.kt` (Miuix Compose) render the same pages;
@@ -27,7 +27,9 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
   - `Onboarding.java`: first-run pages and the legal and privacy statement, shown by
     `OnboardingActivity` (first launch) and `LegalActivity` (About page). Keep the statement true:
     update it with any change to network access, stored data or permissions, and raise
-    `STATEMENT_VERSION` when users have to agree again.
+    `STATEMENT_VERSION` when users have to agree again. Agreeing needs scrolling to the end and
+    typing the code (`AgreementCode`) shown between the network and permissions sections; the About
+    page shows the statement without the code.
   - Secondary pages come in pairs: `*Activity.java` plus a Compose `*Screen.kt` for Miuix.
     Read-only information pages extend `InfoPageActivity`, which renders both styles
     (`InfoPageScreen.kt` for Miuix).

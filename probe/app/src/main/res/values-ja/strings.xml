@@ -368,6 +368,17 @@
     <string name="onboarding_agree">同意して続ける</string>
     <string name="onboarding_decline">同意せずに終了</string>
     <string name="onboarding_open">Hyper eSIM を開く</string>
+    <string name="onboarding_previous">戻る</string>
+    <string name="onboarding_legal_subtitle">最後までお読みください。続けるには文中の確認コードが必要です</string>
+    <string name="onboarding_setup_subtitle">3 つの手順で eSIM カードを使えるようになります</string>
+    <string name="onboarding_scroll_hint">最後までスクロールしてください</string>
+    <string name="onboarding_code_title">確認コード</string>
+    <string name="onboarding_code_text">この 6 桁の数字を入力すると、本文書に同意したことになります。</string>
+    <string name="onboarding_code_dialog_title">確認コードを入力</string>
+    <string name="onboarding_code_dialog_text">本文書を読み、同意したことを確認するため、文中にある 6 桁の確認コードを入力してください。</string>
+    <string name="onboarding_code_wrong">確認コードが一致しません</string>
+    <string name="onboarding_done_title">準備ができました</string>
+    <string name="onboarding_done_text">セットアップの手順を終えて再起動すると、ここで eSIM カードを管理できます。</string>
     <string name="onboarding_about_title">できること</string>
     <string name="onboarding_about_text">SIM スロット 2 の取り外し可能な eSIM カードを、HyperOS の eSIM 管理機能（Xiaomi LPA）に接続します。システム設定からプロファイルをインストール、管理できます。</string>
     <string name="onboarding_need_title">必要なもの</string>

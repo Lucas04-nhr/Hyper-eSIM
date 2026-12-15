@@ -368,6 +368,17 @@
     <string name="onboarding_agree">同意並繼續</string>
     <string name="onboarding_decline">不同意並退出</string>
     <string name="onboarding_open">進入 Hyper eSIM</string>
+    <string name="onboarding_previous">上一步</string>
+    <string name="onboarding_legal_subtitle">請完整閱讀，繼續時需要輸入文中的驗證碼</string>
+    <string name="onboarding_setup_subtitle">完成以下三個步驟，即可使用 eSIM 卡</string>
+    <string name="onboarding_scroll_hint">請捲動到底部後繼續</string>
+    <string name="onboarding_code_title">驗證碼</string>
+    <string name="onboarding_code_text">輸入以下 6 位數字，即可同意本聲明。</string>
+    <string name="onboarding_code_dialog_title">輸入驗證碼</string>
+    <string name="onboarding_code_dialog_text">請輸入聲明中的 6 位驗證碼，確認你已閱讀並同意本聲明。</string>
+    <string name="onboarding_code_wrong">驗證碼不正確</string>
+    <string name="onboarding_done_title">一切就緒</string>
+    <string name="onboarding_done_text">完成啟用步驟並重新啟動後，即可在這裡管理你的 eSIM 卡。</string>
     <string name="onboarding_about_title">功能</string>
     <string name="onboarding_about_text">Hyper eSIM 將卡槽 2 的可插拔 eSIM 卡接入 HyperOS 內建的 eSIM 管理程式（小米 LPA），讓你可以在系統設定中安裝和管理方案。</string>
     <string name="onboarding_need_title">使用條件</string>
