@@ -63,7 +63,7 @@ Profiles on the card are not affected. App settings such as the theme are not ca
 ## Installation
 
 1. On KernelSU or SukiSU, enable Hybrid Mount or meta-overlayfs and reboot.
-2. Download `XiaomiEsimLPA-HyperOS4-<version>.zip` from [Releases](https://github.com/Lucas04-nhr/Hyper-eSIM/releases), flash it in your root manager, and reboot. It installs the app too. A new installation starts switched off.
+2. Download `XiaomiEsimLPA-HyperOS4-<version>.zip` from [Releases](https://github.com/Lucas04-nhr/Hyper-eSIM/releases), flash it in your root manager, and reboot. It installs the app too. Later updates need a reboot only if the manager offers one. A new installation starts switched off.
 3. In LSPosed, enable **Hyper eSIM** with the scopes `com.android.phone` and `com.miui.euicc`.
 4. Insert the eSIM card into SIM slot 2, open Hyper eSIM, turn on the eSIM bridge, and reboot when asked.
 

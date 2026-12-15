@@ -41,6 +41,10 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
   effects, bottom bar, language setting, the message dialog (`UiKit.java`), `MiuixKit.kt`.
 - `module_src/`: shell scripts and configuration of the flashable module. CI runs ShellCheck on them.
 - `build_module.py`: packages the flashable module from `module_src/` (ships the arm64-v8a APK of the ABI split).
+  It also writes `reboot.sha256`, a hash of what only a reboot loads: the code of `CompatModule` and every
+  class it uses, the Xposed metadata, `system/` and `post-fs-data.sh`. When it equals that of the running
+  module, `customize.sh` asks the manager for a hot install without a reboot. Keep UI code out of the
+  classes that the hooks use, or every UI change needs a reboot again.
 - `finalize_release.py`: checks the outputs and writes SHA-256 sums.
 - `.github/workflows/nightly.yml`: nightly CI build, and stable builds started by hand.
 

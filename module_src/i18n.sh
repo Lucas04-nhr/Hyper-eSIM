@@ -103,6 +103,11 @@ msg() {
       "- 已备份系统原始设置，未改动卡内的 eSIM 配置。" \
       "- 已備份系統原始設定，未變更卡片內的 eSIM 設定檔。" \
       "- 元の設定をバックアップしました。eSIM プロファイルは変更していません。" ;;
+    no_reboot) pick \
+      "- The hooks and system files have not changed, so this update needs no reboot." \
+      "- hook 和系统文件没有变化，本次更新无需重启。" \
+      "- hook 和系統檔案沒有變化，本次更新無需重新啟動。" \
+      "- フックとシステムファイルに変更がないため、今回の更新では再起動は不要です。" ;;
 
     # action.sh and restore.sh
     turned_off) pick \

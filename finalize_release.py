@@ -5,6 +5,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import xml.etree.ElementTree as ET
 import zipfile
@@ -39,6 +40,7 @@ with zipfile.ZipFile(module) as z:
     assert b'author=Lucas04-nhr\n' in mod_prop
     assert f'version=v{version_name}\n'.encode() in mod_prop
     assert f'versionCode={version_code}\n'.encode() in mod_prop
+    assert re.fullmatch(rb'[0-9a-f]{64}\n', z.read('reboot.sha256'))
     assert z.read('compat.apk') == apk.read_bytes()
     assert {'LICENSE', 'LICENSE-APACHE', 'NOTICE'} <= set(z.namelist())
     assert sha(z.read('system/product/priv-app/MIUIEsimLPA/MIUIEsimLPA.apk')) == original_sha

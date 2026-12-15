@@ -79,6 +79,50 @@ shutil.copy2(COMPAT_APK, MOD / 'compat.apk')
 for name in ('LICENSE', 'LICENSE-APACHE', 'NOTICE'):
     shutil.copy2(BASE / name, MOD / name)
 
+HOOK_PACKAGE = BASE / 'probe/app/src/main/java/io/github/local/esimh4probe'
+XPOSED_META = BASE / 'probe/app/src/main/resources/META-INF/xposed'
+HOOK_ENTRY = 'CompatModule'
+# String, text block and character literals are matched too, so that "//" inside them is kept
+JAVA_TOKEN = re.compile(r'''"""(?:\\.|[^\\])*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|//[^\n]*|/\*.*?\*/''', re.S)
+
+
+def java_code(source: Path) -> str:
+    """A Java file without comments, blank lines and indentation."""
+    code = JAVA_TOKEN.sub(lambda m: ' ' if m[0].startswith('/') else m[0], source.read_text(encoding='utf-8'))
+    return '\n'.join(line.strip() for line in code.splitlines() if line.strip())
+
+
+def hook_sources() -> dict[str, str]:
+    """The code of the LSPosed entry point and of every class of the app that it uses."""
+    available = {p.stem: p for p in HOOK_PACKAGE.iterdir() if p.suffix in ('.java', '.kt')}
+    found: dict[str, str] = {}
+    pending = [HOOK_ENTRY]
+    while pending:
+        name = pending.pop()
+        if name in found:
+            continue
+        found[name] = java_code(available[name])
+        if 'io.github.local.esimh4ui' in found[name]:
+            raise SystemExit(f'{name} is used by the hooks and must not use probe/ui: reboot.sha256 does not cover it.')
+        pending += sorted(set(re.findall(r'\w+', found[name])) & available.keys())
+    return found
+
+
+def reboot_fingerprint() -> str:
+    """SHA-256 of all that only a reboot loads: the hooks, the mounted files and post-fs-data.sh.
+
+    customize.sh compares it with that of the running module. If they are equal, the update needs
+    no reboot."""
+    parts = {f'hook/{name}': code.encode() for name, code in hook_sources().items()}
+    parts |= {f'xposed/{p.name}': p.read_bytes() for p in XPOSED_META.iterdir() if p.is_file()}
+    parts |= {p.relative_to(MOD).as_posix(): p.read_bytes() for p in (MOD / 'system').rglob('*') if p.is_file()}
+    parts['post-fs-data.sh'] = (MOD / 'post-fs-data.sh').read_bytes()
+    lines = ''.join(f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name, data in sorted(parts.items()))
+    return hashlib.sha256(lines.encode()).hexdigest()
+
+
+(MOD / 'reboot.sha256').write_text(reboot_fingerprint() + '\n', encoding='utf-8', newline='\n')
+
 zip_path = OUT / f'XiaomiEsimLPA-HyperOS4-v{VERSION_NAME}.zip'
 with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
     for p in sorted(MOD.rglob('*')):
