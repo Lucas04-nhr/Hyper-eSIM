@@ -8,16 +8,19 @@ import android.text.format.Formatter;
 import io.github.local.esimh4ui.UiKit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Details of the eUICC in SIM2 and its pending notifications, read through the LPA process
  * (see {@link LpaHooks}). For eSTK.me cards it adds the product details ({@link EstkInfo}). The EIDs
- * are masked until the user asks for them; they are not stored or logged. It never receives an ICCID.
+ * are masked until the user taps them; they are not stored or logged. It never receives an ICCID.
  */
 public final class EuiccInfoActivity extends InfoPageActivity {
     /** The last answer, to show or hide the EIDs without reading the card again. */
     private volatile Bundle lastAnswer;
-    private volatile boolean showEid;
+    /** The EIDs that the user tapped to see in full. */
+    private final Set<String> shownEids = ConcurrentHashMap.newKeySet();
 
     @Override
     String pageTitle() {
@@ -80,13 +83,14 @@ public final class EuiccInfoActivity extends InfoPageActivity {
         return section;
     }
 
-    /** Adds the EID and the button that shows or hides the EIDs of the page. */
+    /** Adds the EID; tapping it shows or hides its middle part. */
     private void addEid(Section section, String eid) {
-        section.line(getString(R.string.euicc_section_eid), showEid ? eid : EuiccInfo.maskEid(eid), null, true);
-        section.action(getString(showEid ? R.string.euicc_eid_hide : R.string.euicc_eid_show), () -> {
-            showEid = !showEid;
-            show(sections(lastAnswer));
-        });
+        boolean shown = shownEids.contains(eid);
+        section.tappableLine(getString(R.string.euicc_section_eid), shown ? eid : EuiccInfo.maskEid(eid), true,
+                getString(shown ? R.string.euicc_eid_hide : R.string.euicc_eid_show), () -> {
+                    if (!shownEids.remove(eid)) shownEids.add(eid);
+                    show(sections(lastAnswer));
+                });
     }
 
     private Section estk(EstkInfo info) {

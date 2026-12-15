@@ -10,6 +10,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -273,9 +274,19 @@ fun MiuixRowIcon(@DrawableRes id: Int) {
     )
 }
 
-/** A label / value line; [valueColor] null uses the summary color. */
+/**
+ * A label / value line; [valueColor] null uses the summary color, or the primary color when the
+ * value can be tapped.
+ */
 @Composable
-fun MiuixInfoLine(label: String, value: String, valueColor: Color? = null, mono: Boolean = false) {
+fun MiuixInfoLine(
+    label: String,
+    value: String,
+    valueColor: Color? = null,
+    mono: Boolean = false,
+    onValueClickLabel: String? = null,
+    onValueClick: (() -> Unit)? = null,
+) {
     val colors = MiuixTheme.colorScheme
     Row(
         modifier = Modifier
@@ -291,8 +302,17 @@ fun MiuixInfoLine(label: String, value: String, valueColor: Color? = null, mono:
         )
         Text(
             text = value,
-            modifier = Modifier.weight(1f),
-            color = valueColor ?: colors.onSurfaceVariantSummary,
+            modifier = Modifier
+                .weight(1f)
+                .then(
+                    if (onValueClick == null) Modifier else Modifier.clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClickLabel = onValueClickLabel,
+                        onClick = onValueClick,
+                    ),
+                ),
+            color = valueColor ?: if (onValueClick != null) colors.primary else colors.onSurfaceVariantSummary,
             fontSize = 14.sp,
             fontFamily = if (mono) FontFamily.Monospace else null,
             textAlign = TextAlign.End,

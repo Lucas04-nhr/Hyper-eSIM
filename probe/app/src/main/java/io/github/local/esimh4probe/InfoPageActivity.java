@@ -29,6 +29,10 @@ public abstract class InfoPageActivity extends ThemedActivity {
         final Boolean ok;
         /** Monospace value (versions, IDs). */
         final boolean mono;
+        /** Runs on the UI thread when the value is tapped; null for most lines. */
+        Runnable onValueTap;
+        /** What the tap does, for screen readers. */
+        String tapLabel;
 
         Line(String label, String value, Boolean ok, boolean mono) {
             this.label = label;
@@ -74,6 +78,15 @@ public abstract class InfoPageActivity extends ThemedActivity {
 
         Section line(String label, String value, Boolean ok, boolean mono) {
             lines.add(new Line(label, value, ok, mono));
+            return this;
+        }
+
+        /** A line whose value can be tapped. */
+        Section tappableLine(String label, String value, boolean mono, String tapLabel, Runnable onTap) {
+            Line line = new Line(label, value, null, mono);
+            line.tapLabel = tapLabel;
+            line.onValueTap = onTap;
+            lines.add(line);
             return this;
         }
 
