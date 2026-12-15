@@ -48,7 +48,7 @@ Tested with:
 
 | Device | HyperOS version | eSIM card |
 | --- | --- | --- |
-| _TODO_ | _TODO_ | _TODO_ |
+| Xiaomi 17 Pro | 4.0.10.0 | eSTK.me Max |
 
 ## Moving from the original app
 
