@@ -92,6 +92,11 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 - Pushes to every branch build a nightly. Pushing a version tag (`v1.0.1`) makes a stable build, which the
   `release` job publishes as a GitHub Release. The tag must match `versionName`, and `CHANGELOG.md`
   must have a section for that version (`## 1.0.1`): it becomes the release notes.
+- Version names follow `1.1.0-nightly` < `1.1.0-stable` < `1.2.0-nightly` < `1.2.0-stable`. `versionName` in
+  `probe/app/build.gradle.kts` is the next stable version, without a suffix; Gradle adds `-stable` to
+  builds made from a version tag and `-nightly` to all others. Tags and changelog headings have
+  no suffix. Raise `versionName` in the first commit after a release, or CI stops the nightly. Nightlies
+  have no tag and no changelog section of their own: their changes go under the heading of the stable version.
 - The update dialog reads `CHANGELOG.md` and its translations (`CHANGELOG.zh-CN.md`, `CHANGELOG.zh-TW.md`,
   `CHANGELOG.ja.md`) from GitHub, at the release tag or the nightly's commit. Update all four together and
   keep the `## <version>` headings the same; a version without a translation is shown in English.

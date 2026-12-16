@@ -17,6 +17,9 @@ name: Nightly Build
 #   for new commits.
 # - A pushed version tag (v1.0.1) makes a stable build of the tagged commit; every other build is
 #   a nightly. The tag must match versionName in probe/app/build.gradle.kts.
+# - versionName is the next stable version, without a suffix, and nightlies come before it:
+#   1.1.0-nightly < 1.1.0-stable < 1.2.0-nightly < 1.2.0-stable. Raise it after each release; a nightly of a version
+#   that is already released stops with an error.
 # - The build number (versionCode) is the last one plus one, for nightly and stable builds alike.
 #   Numbers are stored as git refs, refs/build-number/<number>, which point to the commit that was
 #   built. Skipped runs take no number; a failed build keeps the one it took. To go on from a
@@ -118,6 +121,7 @@ jobs:
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          DEBUG_BUILD: ${{ inputs.debug }}
         run: |
           # One line per module artifact, newest first: kind, build number, expired, commit.
           # Builds named after their date (older workflow versions) do not match.
@@ -148,6 +152,23 @@ jobs:
             echo "$message" >> "$GITHUB_STEP_SUMMARY"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+
+          # A nightly must not follow the stable build of its version. Debug builds are never offered as updates.
+          version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' probe/app/build.gradle.kts)"
+          released="$(git rev-parse --quiet --verify "refs/tags/v$version^{commit}" || true)"
+          if [ "$RELEASE_BUILD" != "true" ] && [ "$DEBUG_BUILD" != "true" ] && [ -n "$released" ] \
+              && git merge-base --is-ancestor "$released" HEAD; then
+            if [ "$released" = "$(git rev-parse HEAD)" ] \
+                && { [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; }; then
+              message="Skipped: ${GITHUB_SHA:0:7} is the stable version $version."
+              echo "$message"
+              echo "$message" >> "$GITHUB_STEP_SUMMARY"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error title=Version already released::Raise versionName in probe/app/build.gradle.kts: $version is already released."
+            exit 1
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
 
@@ -180,7 +201,7 @@ jobs:
     env:
       # Scheduled runs have no inputs, so they always build the release
       BUILD_TYPE: ${{ inputs.debug && 'debug' || 'release' }}
-      # A version tag makes a stable build
+      # A version tag makes a stable build; Gradle ends its version name in "-stable", all others in "-nightly"
       RELEASE_BUILD: ${{ github.ref_type == 'tag' && !inputs.debug }}
       BUILD_VERSION_CODE: ${{ needs.prepare.outputs.number }}
     steps:
@@ -283,10 +304,10 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
           # The app's update check reads nightly and stable names, but not debug ones.
-          suffix="nightly"
-          [ "$BUILD_TYPE" = "debug" ] && suffix="nightly-debug"
-          [ "$RELEASE_BUILD" = "true" ] && suffix="stable"
-          echo "name=v${version}-${suffix}.${code}" >> "$GITHUB_OUTPUT"
+          # The version name ends in "-nightly" or "-stable" already.
+          suffix=""
+          [ "$BUILD_TYPE" = "debug" ] && suffix="-debug"
+          echo "name=v${version}${suffix}.${code}" >> "$GITHUB_OUTPUT"
 
       - name: Package module
         id: package
@@ -322,7 +343,7 @@ jobs:
             {
               echo "# v$VERSION"
               echo
-              .github/scripts/release_notes.sh "$VERSION"
+              .github/scripts/release_notes.sh "${VERSION%-stable}"
             } > "$dist/changelog.md"
             echo "update_json=$dist/update.json" >> "$GITHUB_OUTPUT"
             echo "changelog=$dist/changelog.md" >> "$GITHUB_OUTPUT"

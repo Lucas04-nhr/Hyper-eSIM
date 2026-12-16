@@ -66,7 +66,12 @@ android {
         minSdk = 35
         targetSdk = 37
         versionCode = providers.environmentVariable("BUILD_VERSION_CODE").orNull?.toInt() ?: 1000
-        versionName = "1.2.0"
+        // The next stable version, without a suffix. Raise it right after a release: every build that is
+        // not stable is a nightly of this version (1.2.0-stable < 1.2.1-nightly < 1.2.1-stable).
+        // CI sets RELEASE_BUILD for version tags.
+        versionName = "1.2.1"
+        val stable = providers.environmentVariable("RELEASE_BUILD").orNull == "true"
+        versionNameSuffix = if (stable) "-stable" else "-nightly"
     }
     signingConfigs {
         if (signingStoreFile != null) {

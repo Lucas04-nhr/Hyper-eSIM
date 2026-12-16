@@ -47,6 +47,13 @@ public class ChangelogTest {
     }
 
     @Test
+    public void nightlyShowsTheSectionOfItsStableVersion() {
+        List<Changelog.Section> sections = Changelog.sinceBuild(ENGLISH, null, null, null, "1.0.10-nightly");
+        assertEquals(1, sections.size());
+        assertEquals("1.0.10", sections.get(0).version);
+    }
+
+    @Test
     public void nightlyWithoutNewEntriesShowsTheWholeSection() {
         List<Changelog.Section> sections = Changelog.sinceBuild(ENGLISH, null, ENGLISH, null, "1.0.10");
         assertEquals(1, sections.size());

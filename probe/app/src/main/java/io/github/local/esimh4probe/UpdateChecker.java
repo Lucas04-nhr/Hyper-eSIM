@@ -188,15 +188,11 @@ public final class UpdateChecker {
         JSONObject release = get(API + AboutInfo.PROJECT_REPO + "/releases/latest");
         if (release == null || release.optBoolean("draft") || release.optBoolean("prerelease")) return null;
         String tag = release.getString("tag_name");
+        if (!Versions.isNewer(tag, installed.versionName, installed.versionCode)) return null;
         Download update = asset(release.getJSONArray("assets"));
-        // A nightly of the same version has the same version name, so its build number decides.
-        // Build numbers of forks and local builds (no commit) are not comparable.
-        boolean laterBuild = update != null && installed.commit != null
-                && AboutInfo.PROJECT_REPO.equals(installed.repo)
-                && Versions.isLaterBuild(update.name, installed.versionName, installed.versionCode);
-        if (!laterBuild && !Versions.isNewer(tag, installed.versionName, installed.versionCode)) return null;
         if (update == null) throw new IOException("No compatible release asset in " + AboutInfo.PROJECT_REPO);
-        update.version = Versions.label(tag);
+        Versions.Build build = Versions.parseBuild(update.name);
+        update.version = build != null ? build.label() : Versions.label(tag);
         update.repository = AboutInfo.PROJECT_REPO;
         update.ref = tag;
         update.details = release.getString("html_url");

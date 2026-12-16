@@ -7,14 +7,20 @@ import java.math.BigInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Version rules of the update check. No Android imports, so the JVM unit tests cover it. */
+/**
+ * Version rules of the update check. A nightly comes before the stable version of the same name:
+ * 1.1.0-nightly < 1.1.0-stable < 1.2.0-nightly < 1.2.0-stable. Nightlies of one version differ in their build number.
+ * A version without a suffix, such as a release tag, is a stable one.
+ * No Android imports, so the JVM unit tests cover it.
+ */
 final class Versions {
-    private static final Pattern VERSION = Pattern.compile("^[vV]?(\\d+(?:\\.\\d+)*)(?:\\+[A-Za-z0-9.-]+)?$");
+    private static final Pattern VERSION =
+            Pattern.compile("^[vV]?(\\d+(?:\\.\\d+)*)(-nightly|-stable)?(?:\\+[A-Za-z0-9.-]+)?$");
     /** Release tags of the form "601-v0.6.1", with the version code in front. */
     private static final Pattern CODED_TAG = Pattern.compile("^(\\d+)-[vV]?(\\d+(?:\\.\\d+)*)$");
     /** At most 7 digits: older builds used the date (20261127) instead of a build number. */
     private static final Pattern BUILD =
-            Pattern.compile("^XiaomiEsimLPA-HyperOS4-v(.+)-(?:nightly|stable)\\.(\\d{1,7})\\.zip$");
+            Pattern.compile("^XiaomiEsimLPA-HyperOS4-v(.+-(?:nightly|stable))\\.(\\d{1,7})\\.zip$");
 
     /** A nightly or stable module file; the build number in its name is the APK's version code. */
     static final class Build {
@@ -46,21 +52,12 @@ final class Versions {
         return coded.matches() ? coded.group(2) + "(" + coded.group(1) + ")" : tag;
     }
 
-    /** "0.6.1" for "v0.6.1" or "601-v0.6.1"; null when the tag is not a version. */
+    /** "0.6.1" for "v0.6.1", "0.6.1-nightly" or "601-v0.6.1"; null when the tag is not a version. */
     static String name(String tag) {
         Matcher coded = CODED_TAG.matcher(tag);
         if (coded.matches()) return coded.group(2);
         Matcher version = VERSION.matcher(tag);
         return version.matches() ? version.group(1) : null;
-    }
-
-    /**
-     * Whether the module {@code fileName} is a later build of the installed version, such as the
-     * stable build of a commit that had a nightly before. Both must come from the same repository.
-     */
-    static boolean isLaterBuild(String fileName, String installedName, long installedCode) {
-        Build build = parseBuild(fileName);
-        return build != null && build.version.equals(installedName) && build.code > installedCode;
     }
 
     /** Whether the release {@code tag} is newer than the installed build. */
@@ -82,6 +79,7 @@ final class Versions {
             int comparison = a.compareTo(b);
             if (comparison != 0) return comparison > 0;
         }
-        return false;
+        // The same numbers: only a stable version is newer, and only than its nightlies
+        return !"-nightly".equals(candidate.group(2)) && "-nightly".equals(current.group(2));
     }
 }

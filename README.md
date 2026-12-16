@@ -99,7 +99,7 @@ python finalize_release.py
 
 `build_module.py` needs the Xiaomi LPA at `prebuilt/<SHA-256 of the file>.apk`. This repository does not provide it. The module was made for version 5.1.2.1 from the official global HyperOS 4 firmware of the Xiaomi 17 Ultra (`OS4.0.6.0.XPAMIXM`), where it is in `product/priv-app/MIUIEsimLPA` of the `mi_ext` partition. The APK of the app can be built without it.
 
-The [Nightly Build](.github/workflows/nightly.yml) workflow downloads the file from the address in the `LPA_APK_URL` secret, which must end in `<SHA-256>.apk`, and checks it against that name. Every pushed commit gets a nightly build. Pushing a version tag such as `v1.0.1`, which must match `versionName` in `probe/app/build.gradle.kts`, builds and publishes a stable release, with the notes of that version from [CHANGELOG.md](CHANGELOG.md). Nightly and stable builds share one build number, which goes up by one with each build.
+The [Nightly Build](.github/workflows/nightly.yml) workflow downloads the file from the address in the `LPA_APK_URL` secret, which must end in `<SHA-256>.apk`, and checks it against that name. Every pushed commit gets a nightly build. Nightlies are named after the next stable version and come before it: `1.1.0-nightly` < `1.1.0-stable` < `1.2.0-nightly` < `1.2.0-stable`. Pushing a version tag such as `v1.0.1`, which must match `versionName` in `probe/app/build.gradle.kts`, builds and publishes a stable release, with the notes of that version from [CHANGELOG.md](CHANGELOG.md). Nightly and stable builds share one build number, which goes up by one with each build.
 
 ## License
 

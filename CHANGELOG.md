@@ -6,6 +6,7 @@ The release workflow publishes the section of the tagged version as the release 
 
 - Fixed update checks not finding the stable build when a nightly of the same version is installed, for example 1020 after 1019. Nightly update checks now also offer stable builds with a higher build number.
 - The troubleshooting page now opens with seven taps on the status card of the home page, in place of the diagnostic report, and is no longer listed in Settings. It now checks with root by itself when it opens and when you pull down.
+- Nightly builds are now named after the next version, for example 1.2.1-nightly before 1.2.1-stable. The stable version counts as newer than its nightlies.
 
 ## 1.2.0
 

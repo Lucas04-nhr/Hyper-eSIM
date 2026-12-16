@@ -16,24 +16,33 @@ public class VersionsTest {
     public void readsTheBuildNumberOfNightlies() {
         Versions.Build nightly = Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.657.zip");
         assertEquals(657L, nightly.code);
-        assertEquals("0.6.1(657)", nightly.label());
+        assertEquals("0.6.1-nightly(657)", nightly.label());
     }
 
     @Test
     public void readsTheBuildNumberOfStableBuilds() {
         Versions.Build stable = Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v1.2.0-stable.1020.zip");
         assertEquals(1020L, stable.code);
-        assertEquals("1.2.0(1020)", stable.label());
+        assertEquals("1.2.0-stable(1020)", stable.label());
     }
 
     @Test
-    public void findsLaterBuildsOfTheSameVersion() {
-        String stable = "XiaomiEsimLPA-HyperOS4-v1.2.0-stable.1020.zip";
-        assertTrue(Versions.isLaterBuild(stable, "1.2.0", 1019));
-        assertFalse(Versions.isLaterBuild(stable, "1.2.0", 1020));
-        assertFalse(Versions.isLaterBuild(stable, "1.2.0", 1021));
-        assertFalse(Versions.isLaterBuild(stable, "1.3.0", 1019));
-        assertFalse(Versions.isLaterBuild("XiaomiEsimLPA-HyperOS4-v1.2.0.zip", "1.2.0", 1019));
+    public void nightliesComeBeforeTheirStableVersion() {
+        String[] ascending = {"1.1.0-nightly", "1.1.0-stable", "1.2.0-nightly", "1.2.0-stable"};
+        for (int i = 0; i < ascending.length; i++) {
+            for (int j = 0; j < ascending.length; j++) {
+                assertEquals(ascending[i] + " > " + ascending[j],
+                        i > j, Versions.isNewer("v" + ascending[i], ascending[j], 1000));
+            }
+        }
+    }
+
+    @Test
+    public void versionsWithoutASuffixAreStable() {
+        assertTrue(Versions.isNewer("v1.2.1", "1.2.1-nightly", 1024));
+        assertFalse(Versions.isNewer("v1.2.1", "1.2.1-stable", 1030));
+        assertFalse(Versions.isNewer("1.2.1-stable", "1.2.1", 1030));
+        assertTrue(Versions.isNewer("v1.2.1", "1.2.0-stable", 1020));
     }
 
     @Test
@@ -64,6 +73,8 @@ public class VersionsTest {
     public void readsTheVersionNameOfTags() {
         assertEquals("0.7.0", Versions.name("700-v0.7.0"));
         assertEquals("0.7.0", Versions.name("v0.7.0"));
+        assertEquals("0.7.0", Versions.name("v0.7.0-nightly"));
+        assertEquals("0.7.0", Versions.name("v0.7.0-stable"));
         assertNull(Versions.name("nightly"));
     }
 
