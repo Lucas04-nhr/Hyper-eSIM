@@ -72,7 +72,7 @@ If you installed only the APK, for example from the LSPosed module repository, y
 ## Usage
 
 - Tap **Manage eSIM** in the app, or open Settings > Mobile network > eSIM, to install and manage profiles.
-- If something does not work, open Settings > Troubleshooting in the app. It checks each step in order and can export logs.
+- If something does not work, tap the status card on the home page of the app seven times to open the troubleshooting page. It checks each step in order and can export logs.
 - The Test tab checks the install flow with the mock code `LPA:1$test.esim.local$MOCK-TEST-001`. Codes with `test.esim.local` are never written to the card.
 - To remove the module, uninstall it in the root manager and reboot. The system settings it changed are restored, and profiles on the card stay.
 

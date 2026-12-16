@@ -101,7 +101,7 @@ import io.github.local.esimh4ui.R as UiR
  * The main screen, written with the Miuix Compose components: home, the
  * optional Test tab and settings in a pager, with the Miuix bottom bar and, on each page, a
  * large-title top bar and Miuix's pull to refresh. [MainActivity] calls this and keeps the logic.
- * Dialogs (diagnostics, root) are the shared View dialogs of [UiKit].
+ * Dialogs (root) are the shared View dialogs of [UiKit].
  */
 fun setMainContent(activity: MainActivity, state: MainUiState) {
     activity.setContent {
@@ -232,7 +232,6 @@ private fun HomePage(activity: MainActivity, state: MainUiState, bottom: Dp, onO
     val palette = activity.paletteColors()
     var refreshing by remember { mutableStateOf(false) }
     val refreshedText = stringResource(R.string.snack_refreshed)
-    val showDiagnostics: () -> Unit = { activity.showDiagnosticsDialog() }
     MiuixPage(
         title = stringResource(R.string.app_name),
         bottomPadding = bottom,
@@ -263,7 +262,6 @@ private fun HomePage(activity: MainActivity, state: MainUiState, bottom: Dp, onO
                     actionText = model.bannerActionText,
                     onAction = when (model.bannerAction) {
                         DashboardModel.BannerAction.OPEN_SETTINGS -> onOpenSettings
-                        DashboardModel.BannerAction.DIAGNOSTICS -> showDiagnostics
                         else -> null
                     },
                 )
@@ -607,7 +605,6 @@ private fun SettingsPage(activity: MainActivity, state: MainUiState, bottom: Dp,
                         Triple("personalize", R.string.section_personalize, UiR.drawable.ic_palette_24),
                         Triple("status", R.string.row_device_status, R.drawable.ic_monitor_heart_24),
                         Triple("euicc", R.string.row_euicc_info, R.drawable.ic_sim_card_24),
-                        Triple("troubleshoot", R.string.row_troubleshoot, R.drawable.ic_error_24),
                     ).forEach { (route, label, icon) ->
                         ArrowPreference(
                             title = stringResource(label),
@@ -627,7 +624,6 @@ private fun SettingsPage(activity: MainActivity, state: MainUiState, bottom: Dp,
                                 when (route) {
                                     "status" -> activity.openDeviceStatus()
                                     "euicc" -> activity.openEuiccInfo()
-                                    "troubleshoot" -> activity.openTroubleshoot()
                                     else -> navigator.push(SettingsRoute(route))
                                 }
                             },

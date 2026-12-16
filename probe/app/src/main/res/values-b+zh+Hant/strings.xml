@@ -54,7 +54,6 @@
     <string name="btn_manage_esim">管理 eSIM</string>
     <string name="btn_mobile_network">行動網路</string>
     <string name="btn_reprobe">重新檢測</string>
-    <string name="btn_diagnostics">診斷報告</string>
     <string name="info_device">裝置</string>
     <string name="info_android">Android</string>
     <string name="info_android_value">%1$s (API %2$d)</string>
@@ -122,7 +121,6 @@
     <string name="snack_tester_on">已顯示測試分頁</string>
     <string name="snack_tester_off">已隱藏測試分頁</string>
     <string name="snack_pref_failed">無法儲存，請確認模組已開啟且 LSPosed 作用域已生效。</string>
-    <string name="snack_diag_copied">報告已複製</string>
     <string name="dialog_esim_off_title">系統 eSIM 已關閉</string>
     <string name="dialog_esim_off_message">管理 eSIM 前需要開啟卡槽 2 的 eSIM。現在開啟嗎？</string>
     <string name="dialog_esim_off_confirm">開啟</string>
@@ -140,10 +138,6 @@
     <string name="dialog_root_title">需要 Root 權限</string>
     <string name="dialog_root_message">此設定需要 Root 權限。請在 KernelSU、SukiSU、Magisk 或 APatch 中為「%1$s」授予 Root 後再試。</string>
     <string name="dialog_got_it">好</string>
-    <string name="diag_title">診斷報告</string>
-    <string name="diag_copy">複製</string>
-    <string name="diag_close">關閉</string>
-    <string name="diag_read_failed">無法讀取診斷資訊：%1$s</string>
     <string name="bridge_toast_detecting">仍在檢測卡槽 2 的卡片，請稍後再試。</string>
     <string name="bridge_toast_unavailable">卡槽 2 沒有可用的 eSIM，或模組未開啟</string>
     <string name="bridge_toast_launch_failed">無法開啟小米 eSIM 寫卡頁：%1$s</string>
@@ -230,8 +224,8 @@
     <string name="log_view_failed">無法開啟 LPA:// 連結（可能已在設定中關閉連結接管）：%1$s</string>
     <string name="log_start_activation">呼叫 ACTION_START_EUICC_ACTIVATION…</string>
     <string name="log_activation_failed">標準啟用呼叫失敗：%1$s</string>
-    <string name="diag_taps_remaining">再點擊 %1$d 次即可開啟診斷報告</string>
-    <string name="diag_opened">正在開啟診斷報告</string>
+    <string name="troubleshoot_taps_remaining">再點擊 %1$d 次即可開啟疑難排解</string>
+    <string name="troubleshoot_opened">正在開啟疑難排解</string>
     <string name="log_taps_remaining">再點擊 %1$d 次即可顯示回呼日誌</string>
     <string name="log_shown">已開啟回呼日誌顯示</string>
     <string name="export_taps_remaining">再點擊 %1$d 次即可匯出模組日誌</string>
@@ -339,7 +333,7 @@
     <string name="ts_unknown">尚未確定</string>
     <string name="ts_blocked">待前項解決</string>
     <string name="ts_all_ok">一切正常。如仍有問題，請匯出日誌並隨回報附上。</string>
-    <string name="ts_fix_module">請在設定中開啟 eSIM 橋接，並依提示重新啟動。如已開啟，請點按「使用 Root 檢查」查明未啟動的原因。</string>
+    <string name="ts_fix_module">請在設定中開啟 eSIM 橋接，並依提示重新啟動。如已開啟，請授予本應用程式 Root 權限，再下拉重新整理以查明未啟動的原因。</string>
     <string name="ts_fix_metamodule">KernelSU 或 SukiSU 未啟用掛載元模組。請安裝並啟用 Hybrid Mount 或 meta-overlayfs，然後重新啟動。</string>
     <string name="ts_fix_mount">小米 LPA 未作為系統應用程式掛載。請先重新啟動。如仍無效，請確認 Root 管理器中已啟用本模組；KernelSU 或 SukiSU 請使用 Hybrid Mount 或 meta-overlayfs。</string>
     <string name="ts_fix_phone_hook">請在 LSPosed 中啟用本應用程式並勾選作用域 com.android.phone，然後重新啟動。</string>
@@ -353,8 +347,6 @@
     <string name="ts_hooks_count">已安裝 %1$d / %2$d</string>
     <string name="ts_hooks_unknown">無回應</string>
     <string name="ts_hooks_note">部分 Hook 與目前的 ROM 或 LPA 版本不相符，相關功能無法使用。回報問題時請附上此清單。</string>
-    <string name="ts_check_root">使用 Root 檢查</string>
-    <string name="ts_checking">正在檢查…</string>
     <string name="ts_root_failed">Root 權限被拒絕，或模組未安裝</string>
     <string name="ts_export_logs">匯出日誌</string>
 
@@ -406,7 +398,7 @@
     <string name="onboarding_scope_title">2. 啟用 LSPosed 作用域</string>
     <string name="onboarding_scope_text">在 LSPosed 中啟用 Hyper eSIM，並勾選 com.android.phone 和 com.miui.euicc。</string>
     <string name="onboarding_enable_title">3. 開啟橋接</string>
-    <string name="onboarding_enable_text">在設定中開啟 eSIM 橋接，並依提示重新啟動。如果無法正常運作，請查看「設定 > 疑難排解」。</string>
+    <string name="onboarding_enable_text">在設定中開啟 eSIM 橋接，並依提示重新啟動。如果無法正常運作，請連續點按首頁的狀態卡片 7 次，開啟疑難排解頁面。</string>
     <string name="legal_independent_title">獨立專案</string>
     <string name="legal_independent_text">Hyper eSIM 是第三方模組，並非由小米、HyperOS、任何卡片廠商或電信業者開發、認可或提供支援。所有商標歸各自權利人所有。</string>
     <string name="legal_risk_title">使用風險</string>

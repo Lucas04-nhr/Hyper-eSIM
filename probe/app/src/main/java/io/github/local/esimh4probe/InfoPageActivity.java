@@ -46,10 +46,13 @@ public abstract class InfoPageActivity extends ThemedActivity {
     public static final class Action {
         final String label;
         final Runnable onClick;
+        /** Filled with the accent color. */
+        final boolean primary;
 
-        Action(String label, Runnable onClick) {
+        Action(String label, Runnable onClick, boolean primary) {
             this.label = label;
             this.onClick = onClick;
+            this.primary = primary;
         }
     }
 
@@ -91,7 +94,13 @@ public abstract class InfoPageActivity extends ThemedActivity {
         }
 
         Section action(String label, Runnable onClick) {
-            actions.add(new Action(label, onClick));
+            actions.add(new Action(label, onClick, false));
+            return this;
+        }
+
+        /** A button filled with the accent color. */
+        Section primaryAction(String label, Runnable onClick) {
+            actions.add(new Action(label, onClick, true));
             return this;
         }
     }

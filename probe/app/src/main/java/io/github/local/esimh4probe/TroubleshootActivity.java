@@ -17,13 +17,28 @@ import java.util.Map;
  */
 public final class TroubleshootActivity extends InfoPageActivity {
     private final AboutLogExport logExport = new AboutLogExport(this);
-    // Known only after "Check with root"; null before.
+    /** Guards against parallel root checks; touched on the UI thread only. */
+    private boolean checkingRoot;
+    // Read by the root check; null until it succeeded.
     private volatile Boolean modeOn;
     private volatile Boolean metamoduleMissing;
 
     @Override
     String pageTitle() {
         return getString(R.string.row_troubleshoot);
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        checkWithRoot();
+    }
+
+    @Override
+    void refresh(boolean pulled) {
+        super.refresh(pulled);
+        // Not on every resume: a root prompt pauses the page, so a refusal would ask again at once.
+        if (pulled) checkWithRoot();
     }
 
     @Override
@@ -50,8 +65,7 @@ public final class TroubleshootActivity extends InfoPageActivity {
         List<Section> out = new ArrayList<>();
         out.add(new Section(getString(R.string.ts_section_next))
                 .note(getString(remedy(Troubleshooting.nextProblem(states), facts)))
-                .action(getString(R.string.ts_check_root), this::checkWithRoot)
-                .action(getString(R.string.ts_export_logs), logExport::export));
+                .primaryAction(getString(R.string.ts_export_logs), logExport::export));
         Section steps = new Section(getString(R.string.ts_section_steps));
         for (Map.Entry<Step, State> entry : states.entrySet()) {
             State state = entry.getValue();
@@ -84,16 +98,17 @@ public final class TroubleshootActivity extends InfoPageActivity {
         return !failures.isEmpty();
     }
 
+    /** Reads what needs root in the background, then updates the page. */
     private void checkWithRoot() {
-        toast(R.string.ts_checking);
+        if (checkingRoot) return;
+        checkingRoot = true;
         runInBackground(() -> {
             RootShell.Result result = RootShell.run("sh " + RootShell.MODULE_DIR + "/diagnostics.sh");
             boolean answered = result.output.contains("\nmode=");
-            if (answered) {
-                modeOn = result.output.contains("\nmode=on\n");
-                metamoduleMissing = result.output.contains("\nmetamodule_missing=true\n");
-            }
+            modeOn = answered ? result.output.contains("\nmode=on\n") : null;
+            metamoduleMissing = answered ? result.output.contains("\nmetamodule_missing=true\n") : null;
             runOnUiThread(() -> {
+                checkingRoot = false;
                 if (isFinishing() || isDestroyed()) return;
                 if (!answered) {
                     toast(result.status == RootShell.Status.TIMEOUT

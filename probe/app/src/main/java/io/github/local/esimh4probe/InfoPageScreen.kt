@@ -28,6 +28,7 @@ import io.github.local.esimh4ui.MiuixCard
 import io.github.local.esimh4ui.MiuixInfoLine
 import io.github.local.esimh4ui.MiuixPage
 import io.github.local.esimh4ui.ThemeConfig
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -104,6 +105,7 @@ fun setInfoPageContent(activity: InfoPageActivity, state: InfoPageState) {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    colors = if (action.primary) ButtonDefaults.textButtonColorsPrimary() else ButtonDefaults.textButtonColors(),
                                 )
                             }
                         }

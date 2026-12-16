@@ -54,7 +54,6 @@
     <string name="btn_manage_esim">Manage eSIM</string>
     <string name="btn_mobile_network">Mobile network</string>
     <string name="btn_reprobe">Re-detect</string>
-    <string name="btn_diagnostics">Diagnostics</string>
     <string name="info_device">Device</string>
     <string name="info_android">Android</string>
     <string name="info_android_value">%1$s (API %2$d)</string>
@@ -122,7 +121,6 @@
     <string name="snack_tester_on">Test tab shown</string>
     <string name="snack_tester_off">Test tab hidden</string>
     <string name="snack_pref_failed">Could not save. Check that the module is on and the LSPosed scope is active.</string>
-    <string name="snack_diag_copied">Report copied</string>
     <string name="dialog_esim_off_title">System eSIM is off</string>
     <string name="dialog_esim_off_message">eSIM management needs the eSIM in slot 2 to be on. Turn it on now?</string>
     <string name="dialog_esim_off_confirm">Turn on</string>
@@ -140,10 +138,6 @@
     <string name="dialog_root_title">Root access needed</string>
     <string name="dialog_root_message">This setting needs root. Grant root to \"%1$s\" in KernelSU, SukiSU, Magisk or APatch, then try again.</string>
     <string name="dialog_got_it">OK</string>
-    <string name="diag_title">Diagnostic report</string>
-    <string name="diag_copy">Copy</string>
-    <string name="diag_close">Close</string>
-    <string name="diag_read_failed">Could not read diagnostics: %1$s</string>
     <string name="bridge_toast_detecting">Still detecting the card in slot 2. Try again in a moment.</string>
     <string name="bridge_toast_unavailable">No usable eSIM in slot 2, or the module is off</string>
     <string name="bridge_toast_launch_failed">Could not open the Xiaomi eSIM installer: %1$s</string>
@@ -230,8 +224,8 @@
     <string name="log_view_failed">Could not open the LPA:// link (link handling may be off in Settings): %1$s</string>
     <string name="log_start_activation">Calling ACTION_START_EUICC_ACTIVATION…</string>
     <string name="log_activation_failed">Standard activation failed: %1$s</string>
-    <string name="diag_taps_remaining">%1$d more taps to open diagnostics</string>
-    <string name="diag_opened">Opening diagnostics</string>
+    <string name="troubleshoot_taps_remaining">%1$d more taps to open troubleshooting</string>
+    <string name="troubleshoot_opened">Opening troubleshooting</string>
     <string name="log_taps_remaining">%1$d more taps to show callback logs</string>
     <string name="log_shown">Callback logs enabled</string>
     <string name="export_taps_remaining">%1$d more taps to export module logs</string>
@@ -339,7 +333,7 @@
     <string name="ts_unknown">Not known yet</string>
     <string name="ts_blocked">After the step above</string>
     <string name="ts_all_ok">Everything works. If you still see a problem, export the logs and attach them to your report.</string>
-    <string name="ts_fix_module">Turn on the eSIM bridge in Settings and reboot if asked. If it is already on, tap \"Check with root\" to find out why it did not start.</string>
+    <string name="ts_fix_module">Turn on the eSIM bridge in Settings and reboot if asked. If it is already on, grant this app root access and pull down to find out why it did not start.</string>
     <string name="ts_fix_metamodule">KernelSU or SukiSU has no mount metamodule enabled. Install and enable Hybrid Mount or meta-overlayfs, then reboot.</string>
     <string name="ts_fix_mount">The Xiaomi LPA is not mounted as a system app. Reboot first. If that does not help, check that the module is enabled in the root manager, and on KernelSU or SukiSU use Hybrid Mount or meta-overlayfs.</string>
     <string name="ts_fix_phone_hook">In LSPosed, enable this app with the scope com.android.phone, then reboot.</string>
@@ -353,8 +347,6 @@
     <string name="ts_hooks_count">%1$d of %2$d installed</string>
     <string name="ts_hooks_unknown">No answer</string>
     <string name="ts_hooks_note">Some hooks do not fit this ROM or LPA version, so the related features do not work. Include this list in your report.</string>
-    <string name="ts_check_root">Check with root</string>
-    <string name="ts_checking">Checking…</string>
     <string name="ts_root_failed">Root access was refused or the module is not installed</string>
     <string name="ts_export_logs">Export logs</string>
 
@@ -406,7 +398,7 @@
     <string name="onboarding_scope_title">2. Enable the LSPosed scope</string>
     <string name="onboarding_scope_text">In LSPosed, enable Hyper eSIM and select com.android.phone and com.miui.euicc.</string>
     <string name="onboarding_enable_title">3. Turn on the bridge</string>
-    <string name="onboarding_enable_text">Turn on the eSIM bridge in Settings and reboot when asked. If something does not work, open Settings > Troubleshooting.</string>
+    <string name="onboarding_enable_text">Turn on the eSIM bridge in Settings and reboot when asked. If something does not work, tap the status card on the home page seven times to open troubleshooting.</string>
     <string name="legal_independent_title">Independent project</string>
     <string name="legal_independent_text">Hyper eSIM is a third-party module. It is not made, approved or supported by Xiaomi, HyperOS, any card maker or any carrier. All trademarks belong to their owners.</string>
     <string name="legal_risk_title">Risks</string>

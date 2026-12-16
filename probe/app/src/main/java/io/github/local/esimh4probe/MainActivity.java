@@ -3,8 +3,6 @@
 
 package io.github.local.esimh4probe;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -132,10 +130,6 @@ public final class MainActivity extends ThemedActivity {
         startActivity(new Intent(this, EuiccInfoActivity.class));
     }
 
-    void openTroubleshoot() {
-        startActivity(new Intent(this, TroubleshootActivity.class));
-    }
-
     void openAbout() {
         startActivity(new Intent(this, AboutActivity.class));
     }
@@ -173,11 +167,12 @@ public final class MainActivity extends ThemedActivity {
         super.onDestroy();
     }
 
-    private final HiddenEntryGesture diagnosticsGesture = new HiddenEntryGesture();
+    private final HiddenEntryGesture troubleshootGesture = new HiddenEntryGesture();
 
+    /** Seven taps on the status card open the troubleshooting page. */
     void onProbeStatusTap() {
-        if (diagnosticsGesture.tap(this, R.string.diag_taps_remaining, R.string.diag_opened)) {
-            showDiagnosticsDialog();
+        if (troubleshootGesture.tap(this, R.string.troubleshoot_taps_remaining, R.string.troubleshoot_opened)) {
+            startActivity(new Intent(this, TroubleshootActivity.class));
         }
     }
 
@@ -470,34 +465,6 @@ public final class MainActivity extends ThemedActivity {
 
     private void showInfoDialog(String title, String message) {
         UiKit.showDialog(this, palette, title, message, false, null, null, null);
-    }
-
-    void showDiagnosticsDialog() {
-        String pretty;
-        try {
-            JSONObject obj = lastReport != null
-                    ? lastReport
-                    : new JSONObject(ProbeInspector.inspect(this));
-            pretty = obj.toString(2);
-        } catch (Throwable e) {
-            pretty = getString(R.string.diag_read_failed, String.valueOf(e.getMessage()));
-        }
-        final String reportText = pretty;
-        UiKit.showDialog(
-                this,
-                palette,
-                getString(R.string.diag_title),
-                reportText,
-                true,
-                getString(R.string.diag_copy),
-                () -> {
-                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                    if (cm != null) {
-                        cm.setPrimaryClip(ClipData.newPlainText("EsimH4Diagnostics", reportText));
-                        showToast(getString(R.string.snack_diag_copied));
-                    }
-                },
-                getString(R.string.diag_close));
     }
 
     private void setBusy(boolean busy) {

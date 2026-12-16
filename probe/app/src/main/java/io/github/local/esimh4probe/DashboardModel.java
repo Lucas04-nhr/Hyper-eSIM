@@ -17,7 +17,7 @@ import org.json.JSONObject;
  */
 public final class DashboardModel {
     /** The status banner's action button. */
-    public enum BannerAction { NONE, OPEN_SETTINGS, DIAGNOSTICS }
+    public enum BannerAction { NONE, OPEN_SETTINGS }
 
     /** A health tile: green when ok, grey when muted (module off), red otherwise. */
     public static final class Tile {

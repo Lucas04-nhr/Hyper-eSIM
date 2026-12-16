@@ -54,7 +54,6 @@
     <string name="btn_manage_esim">eSIM を管理</string>
     <string name="btn_mobile_network">モバイルネットワーク</string>
     <string name="btn_reprobe">再検出</string>
-    <string name="btn_diagnostics">診断</string>
     <string name="info_device">デバイス</string>
     <string name="info_android">Android</string>
     <string name="info_android_value">%1$s（API %2$d）</string>
@@ -122,7 +121,6 @@
     <string name="snack_tester_on">テストタブを表示しました</string>
     <string name="snack_tester_off">テストタブを非表示にしました</string>
     <string name="snack_pref_failed">保存できませんでした。モジュールがオンで、LSPosed のスコープが有効か確認してください。</string>
-    <string name="snack_diag_copied">レポートをコピーしました</string>
     <string name="dialog_esim_off_title">システム eSIM がオフです</string>
     <string name="dialog_esim_off_message">eSIM を管理するには、スロット 2 の eSIM をオンにする必要があります。今すぐオンにしますか？</string>
     <string name="dialog_esim_off_confirm">オンにする</string>
@@ -140,10 +138,6 @@
     <string name="dialog_root_title">root 権限が必要です</string>
     <string name="dialog_root_message">この設定には root 権限が必要です。KernelSU、SukiSU、Magisk または APatch で「%1$s」に root 権限を許可してからやり直してください。</string>
     <string name="dialog_got_it">OK</string>
-    <string name="diag_title">診断レポート</string>
-    <string name="diag_copy">コピー</string>
-    <string name="diag_close">閉じる</string>
-    <string name="diag_read_failed">診断情報を読み込めませんでした: %1$s</string>
     <string name="bridge_toast_detecting">スロット 2 のカードを検出中です。しばらくしてからやり直してください。</string>
     <string name="bridge_toast_unavailable">スロット 2 に利用可能な eSIM がないか、モジュールがオフです</string>
     <string name="bridge_toast_launch_failed">Xiaomi eSIM インストーラーを開けませんでした: %1$s</string>
@@ -230,8 +224,8 @@
     <string name="log_view_failed">LPA:// リンクを開けませんでした（設定でリンクの処理がオフになっている可能性があります）: %1$s</string>
     <string name="log_start_activation">ACTION_START_EUICC_ACTIVATION を呼び出しています…</string>
     <string name="log_activation_failed">標準アクティベーションに失敗しました: %1$s</string>
-    <string name="diag_taps_remaining">あと %1$d 回タップすると診断を開きます</string>
-    <string name="diag_opened">診断を開いています</string>
+    <string name="troubleshoot_taps_remaining">あと %1$d 回タップするとトラブルシューティングを開きます</string>
+    <string name="troubleshoot_opened">トラブルシューティングを開いています</string>
     <string name="log_taps_remaining">あと %1$d 回タップするとコールバックログを表示します</string>
     <string name="log_shown">コールバックログを有効にしました</string>
     <string name="export_taps_remaining">あと %1$d 回タップするとモジュールログをエクスポートします</string>
@@ -339,7 +333,7 @@
     <string name="ts_unknown">未確認</string>
     <string name="ts_blocked">前の項目の解決後</string>
     <string name="ts_all_ok">すべて正常です。問題が続く場合は、ログを書き出して報告に添付してください。</string>
-    <string name="ts_fix_module">設定で eSIM ブリッジをオンにし、求められたら再起動してください。すでにオンの場合は「root で確認」をタップして原因を調べてください。</string>
+    <string name="ts_fix_module">設定で eSIM ブリッジをオンにし、求められたら再起動してください。すでにオンの場合は、このアプリに root 権限を許可し、下に引いて更新すると原因を確認できます。</string>
     <string name="ts_fix_metamodule">KernelSU または SukiSU でマウント用メタモジュールが有効になっていません。Hybrid Mount または meta-overlayfs をインストールして有効にし、再起動してください。</string>
     <string name="ts_fix_mount">Xiaomi LPA がシステムアプリとしてマウントされていません。まず再起動してください。解決しない場合は、root マネージャーでモジュールが有効か確認し、KernelSU または SukiSU では Hybrid Mount または meta-overlayfs を使用してください。</string>
     <string name="ts_fix_phone_hook">LSPosed でこのアプリを有効にし、スコープ com.android.phone を選択してから再起動してください。</string>
@@ -353,8 +347,6 @@
     <string name="ts_hooks_count">%2$d 個中 %1$d 個を設定済み</string>
     <string name="ts_hooks_unknown">応答なし</string>
     <string name="ts_hooks_note">一部のフックがこの ROM または LPA のバージョンに合わないため、関連する機能は動作しません。報告にはこの一覧を含めてください。</string>
-    <string name="ts_check_root">root で確認</string>
-    <string name="ts_checking">確認中…</string>
     <string name="ts_root_failed">root 権限が拒否されたか、モジュールがインストールされていません</string>
     <string name="ts_export_logs">ログを書き出す</string>
 
@@ -406,7 +398,7 @@
     <string name="onboarding_scope_title">2. LSPosed のスコープを有効化</string>
     <string name="onboarding_scope_text">LSPosed で Hyper eSIM を有効にし、com.android.phone と com.miui.euicc を選択します。</string>
     <string name="onboarding_enable_title">3. ブリッジをオンにする</string>
-    <string name="onboarding_enable_text">設定で eSIM ブリッジをオンにし、案内に従って再起動します。動作しない場合は「設定 > トラブルシューティング」を確認してください。</string>
+    <string name="onboarding_enable_text">設定で eSIM ブリッジをオンにし、案内に従って再起動します。動作しない場合はホームのステータスカードを 7 回続けてタップし、トラブルシューティングを開いてください。</string>
     <string name="legal_independent_title">独立したプロジェクト</string>
     <string name="legal_independent_text">Hyper eSIM はサードパーティ製のモジュールです。Xiaomi、HyperOS、カードメーカー、通信事業者が開発、承認、サポートするものではありません。商標はそれぞれの権利者に帰属します。</string>
     <string name="legal_risk_title">リスク</string>
