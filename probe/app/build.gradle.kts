@@ -69,7 +69,7 @@ android {
         // The next stable version, without a suffix. Raise it right after a release: every build that is
         // not stable is a nightly of this version (1.2.0-stable < 1.2.1-nightly < 1.2.1-stable).
         // CI sets RELEASE_BUILD for version tags.
-        versionName = "1.2.1"
+        versionName = "1.2.3"
         val stable = providers.environmentVariable("RELEASE_BUILD").orNull == "true"
         versionNameSuffix = if (stable) "-stable" else "-nightly"
     }
