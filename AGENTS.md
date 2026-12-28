@@ -61,11 +61,33 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 - `MIUIEsimLPA.apk` is proprietary. Never commit it: CI downloads it from the `LPA_APK_URL` secret and
   checks it against the SHA-256 in its file name. Do not write the hash or the address into the repository.
 
+## Local builds
+
+- Do not build or test locally unless the user explicitly asks for it. This covers every Gradle task,
+  including unit tests and the packaging scripts. Permission for one build does not cover later ones.
+  Otherwise, stop at the edits, say clearly that the change has not been built or tested, and leave it to CI.
+- Do not download or install a toolchain (JDK, Gradle, Android SDK packages) without asking first.
+- The build number follows the same rule as CI: the highest `refs/build-number/<number>` on `origin`
+  plus one, the number that CI would take for the next commit. Read it, but never create the ref locally:
+
+  ```sh
+  git ls-remote origin 'refs/build-number/*' | sed 's|.*/||' | sort -n | tail -n 1
+  ```
+
+  Pass the next number in `BUILD_VERSION_CODE`.
+- The version name of a local build always ends in `-debug`, never in `-nightly` or `-stable`.
+  `probe/app/build.gradle.kts` does not do this yet: it adds `-nightly` outside CI too. Before the first
+  local build, make it add `-debug` when `GITHUB_ACTIONS` is not `true`, and let `Versions.java` accept that
+  suffix and treat it like a nightly, because the update check rejects it now. HyperBackport has both changes.
+- Name a copy of the module `XiaomiEsimLPA-HyperOS4-v<version>-debug.<number>.zip`, such as
+  `XiaomiEsimLPA-HyperOS4-v1.2.3-debug.1026.zip`.
+- Sign local builds, debug builds included, with the release key, so that they can replace an installed CI
+  build. Gradle reads it from `signing.*` in `probe/local.properties`, which Git ignores. Without these entries it
+  falls back to the debug key: stop and tell the user instead. Never commit or print signing material.
+
 ## Building and verification
 
-- **Do not build or verify locally.** The machine has no Android SDK or Gradle. Do not search for
-  them or try to install them. After code changes, stop at the edits and say clearly that the
-  changes have not been compiled yet. The user builds through CI.
+- The user builds through CI. Build locally only as described in "Local builds".
 - CI command: `gradle -p probe clean assembleRelease` (or `assembleDebug`), then
   `python build_module.py [--debug]` and `python finalize_release.py [--debug]`.
 - CI runs the unit tests first: `gradle -p probe :app:testDebugUnitTest`.
@@ -94,7 +116,7 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
   must have a section for that version (`## 1.0.1`): it becomes the release notes.
 - Version names follow `1.1.0-nightly` < `1.1.0-stable` < `1.2.0-nightly` < `1.2.0-stable`. `versionName` in
   `probe/app/build.gradle.kts` is the next stable version, without a suffix; Gradle adds `-stable` to
-  builds made from a version tag and `-nightly` to all others. Tags and changelog headings have
+  CI builds made from a version tag and `-nightly` to all other CI builds. Tags and changelog headings have
   no suffix. Raise `versionName` in the first commit after a release, or CI stops the nightly. Nightlies
   have no tag and no changelog section of their own: their changes go under the heading of the stable version.
 - The update dialog reads `CHANGELOG.md` and its translations (`CHANGELOG.zh-CN.md`, `CHANGELOG.zh-TW.md`,
