@@ -76,7 +76,7 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 ## Dependencies and toolchain
 
 - Versions live in [probe/gradle/libs.versions.toml](probe/gradle/libs.versions.toml). AGP and
-  Kotlin follow the `compose-miuix-ui/miuix` main branch; Miuix is on a `0.9.5` beta. Keep code
+  Kotlin follow the `compose-miuix-ui/miuix` main branch; Miuix is on a `0.9.5` release candidate. Keep code
   easy to move to later Miuix releases.
 - AGP 9 compiles Kotlin itself. Modules must not apply `org.jetbrains.kotlin.android`; it is only
   declared at the root to pin the Kotlin version.

@@ -4,25 +4,32 @@
 package io.github.local.esimh4ui
 
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.ChevronBackward
-import top.yukonga.miuix.kmp.icon.glass.Back
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
-import top.yukonga.miuix.kmp.icon.glass.Edashcard
+import top.yukonga.miuix.kmp.icon.symbol.Back
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ECard
+import top.yukonga.miuix.kmp.symbol.VariableSymbol
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
-/** Select the same icon family; never substitute another symbol for a missing original. */
+/** Miuix symbols as image vectors: 28 dp with the glass appearance, 24 dp without it. */
 object AppIcons {
-    private fun select(glass: ImageVector, original: ImageVector? = null): ImageVector =
-        if (ThemeConfig.useGlass()) glass else original ?: glass
+    private class SizedIcon(symbol: VariableSymbol) {
+        private val glass by lazy { symbol.toImageVector(defaultSize = 28.dp) }
+        private val original by lazy { symbol.toImageVector(defaultSize = 24.dp) }
+
+        fun select(): ImageVector = if (ThemeConfig.useGlass()) glass else original
+    }
+
+    private val back = SizedIcon(MiuixIcons.Symbol.Back)
+    private val chevronBackward = SizedIcon(MiuixIcons.Symbol.ChevronBackward)
 
     val Back: ImageVector
-        get() = select(MiuixIcons.Glass.Back, MiuixIcons.Back)
+        get() = back.select()
 
     val ChevronBackward: ImageVector
-        get() = select(MiuixIcons.Glass.ChevronBackward, MiuixIcons.ChevronBackward)
+        get() = chevronBackward.select()
 
-    // This Miuix version only provides Edashcard in the Glass package.
-    val Edashcard: ImageVector
-        get() = select(MiuixIcons.Glass.Edashcard)
+    // Miuix calls this symbol ECard since 0.9.5-rc03. It is 28 dp with both appearances.
+    val Edashcard: ImageVector by lazy { MiuixIcons.Symbol.ECard.toImageVector(defaultSize = 28.dp) }
 }

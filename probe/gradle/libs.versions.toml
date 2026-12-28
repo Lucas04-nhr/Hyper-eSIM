@@ -7,10 +7,10 @@
 # targetSdk stays in the module build files: raising it changes runtime behavior.
 compileSdk = "37"
 compileSdkMinor = "2"
-agp = "9.5.2"
-kotlin = "2.4.21"
-miuix = "0.9.5-beta03"
-androidx-activity = "1.13.0"
+agp = "9.5.3"
+kotlin = "2.5.0"
+miuix = "0.9.5-rc06"
+androidx-activity = "1.13.1"
 libxposed-api = "101.0.1"
 # Open source licenses page: the plugin collects the dependencies and their licenses at build time
 aboutlibraries = "15.3.0"
@@ -19,18 +19,17 @@ junit = "4.13.2"
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "miuix" }
-miuix-icons = { module = "top.yukonga.miuix.kmp:miuix-icons-android", version.ref = "miuix" }
+miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol-android", version.ref = "miuix" }
 miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference-android", version.ref = "miuix" }
 miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
 miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass-android", version.ref = "miuix" }
-miuix-glass-icons = { module = "top.yukonga.miuix.kmp:miuix-glass-icons-android", version.ref = "miuix" }
 miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav-android", version.ref = "miuix" }
 libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposed-api" }
 junit = { module = "junit:junit", version.ref = "junit" }
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }
 
 [bundles]
-miuix = ["miuix-ui", "miuix-icons", "miuix-preference", "miuix-blur", "miuix-glass", "miuix-glass-icons", "miuix-nav"]
+miuix = ["miuix-ui", "miuix-icons-symbol", "miuix-preference", "miuix-blur", "miuix-glass", "miuix-nav"]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
