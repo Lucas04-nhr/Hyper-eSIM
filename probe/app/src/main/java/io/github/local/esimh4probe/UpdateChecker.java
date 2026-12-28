@@ -320,7 +320,7 @@ public final class UpdateChecker {
                 }
             }
             if (newest != null) {
-                if (newestBuild.code <= installed.versionCode) return null;
+                if (!Versions.isNewerBuild(newestBuild.code, installed.versionName, installed.versionCode)) return null;
                 Download update = new Download(newest.getString("name"), "https://nightly.link/"
                         + repository + "/actions/artifacts/" + newest.getLong("id") + ".zip");
                 update.sha256 = newest.optString("digest", "");

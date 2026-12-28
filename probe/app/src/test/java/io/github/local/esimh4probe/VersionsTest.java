@@ -46,7 +46,26 @@ public class VersionsTest {
     }
 
     @Test
+    public void localBuildsComeBeforeTheirStableVersion() {
+        assertTrue(Versions.isNewer("v1.0.0", "1.0.0-debug", 1003));
+        assertFalse(Versions.isNewer("v1.0.0", "1.0.1-debug", 1003));
+        assertFalse(Versions.isNewer("v1.0.0-debug", "1.0.0-stable", 1003));
+    }
+
+    @Test
+    public void publishedBuildsReplaceLocalBuildsWithTheSameNumber() {
+        assertTrue(Versions.isNewerBuild(1003, "1.0.0-debug", 1003));
+        assertTrue(Versions.isNewerBuild(1004, "1.0.0-debug", 1003));
+        assertFalse(Versions.isNewerBuild(1002, "1.0.0-debug", 1003));
+        assertFalse(Versions.isNewerBuild(1003, "1.0.0-nightly", 1003));
+        assertFalse(Versions.isNewerBuild(1003, "1.0.0-stable", 1003));
+        assertTrue(Versions.isNewer("1003-v1.0.0", "1.0.0-debug", 1003));
+        assertFalse(Versions.isNewer("1003-v1.0.0", "1.0.0-nightly", 1003));
+    }
+
+    @Test
     public void ignoresOtherArtifacts() {
+        assertNull(Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v1.0.0-debug.1003.zip"));
         assertNull(Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly-debug.657.zip"));
         assertNull(Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.20261201.dad834a.zip"));
         assertNull(Versions.parseBuild("XiaomiEsimLPA-HyperOS4-v0.6.1-nightly.20261201.zip"));

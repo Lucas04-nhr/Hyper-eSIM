@@ -76,9 +76,8 @@ stock Xiaomi LPA (`MIUIEsimLPA.apk`, unmodified) on HyperOS 4 (Android 15-17). I
 
   Pass the next number in `BUILD_VERSION_CODE`.
 - The version name of a local build always ends in `-debug`, never in `-nightly` or `-stable`.
-  `probe/app/build.gradle.kts` does not do this yet: it adds `-nightly` outside CI too. Before the first
-  local build, make it add `-debug` when `GITHUB_ACTIONS` is not `true`, and let `Versions.java` accept that
-  suffix and treat it like a nightly, because the update check rejects it now. HyperBackport has both changes.
+  `probe/app/build.gradle.kts` adds the suffix to every build outside GitHub Actions. The update check treats such a build
+  like a nightly, but also offers it the published build with the same number.
 - Name a copy of the module `XiaomiEsimLPA-HyperOS4-v<version>-debug.<number>.zip`, such as
   `XiaomiEsimLPA-HyperOS4-v1.2.3-debug.1026.zip`.
 - Sign local builds, debug builds included, with the release key, so that they can replace an installed CI
