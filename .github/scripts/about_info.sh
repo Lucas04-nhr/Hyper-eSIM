@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Lucas04-nhr
 # Writes the data for the About section of the compat app into its assets, before Gradle builds it:
-# - about.json: the repository, the commit, the build year and the contributors
+# - about.json: the repository, the commit and the contributors
 # - avatars/<login>.png: each contributor's GitHub avatar
 #
 # Contributors are listed by commit count, as GitHub's contributors API returns them, except that
@@ -50,12 +50,11 @@ for login in "${logins[@]}"; do
     <<< "$user" >> "$people"
 done
 
-jq -n --argjson repo "$repo" --arg commit "$GITHUB_SHA" --argjson year "$(date +%Y)" \
+jq -n --argjson repo "$repo" --arg commit "$GITHUB_SHA" \
   --slurpfile people "$people" '{
     repository: $repo.full_name,
     url: $repo.html_url,
     commit: $commit,
-    year: $year,
     contributors: $people
   }' > "$out/about.json"
 

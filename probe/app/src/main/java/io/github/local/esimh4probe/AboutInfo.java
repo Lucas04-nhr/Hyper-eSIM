@@ -16,7 +16,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * What the About page shows: version, repository, authors and the copyright years.
+ * What the About page shows: version, repository and authors.
  *
  * <p>The nightly workflow writes {@code assets/about/about.json} and the contributors' avatars
  * (.github/scripts/about_info.sh). A build without them (a local build) falls back to the project
@@ -29,7 +29,6 @@ public final class AboutInfo {
     private static final String GITHUB = "https://github.com/";
     static final String PROJECT_REPO = "Lucas04-nhr/Hyper-eSIM";
     private static final String MAINTAINER = "Lucas04-nhr";
-    private static final int FIRST_YEAR = 2026;
 
     public static final class Person {
         public String login;
@@ -43,7 +42,6 @@ public final class AboutInfo {
     public String repo = PROJECT_REPO;
     public String repoUrl = GITHUB + PROJECT_REPO;
     public String commit;
-    public int year = FIRST_YEAR;
     public final List<Person> people = new ArrayList<>();
 
     /** "1.0.0 (1000)" */
@@ -59,11 +57,6 @@ public final class AboutInfo {
 
     public String commitUrl() {
         return repoUrl + "/commit/" + commit;
-    }
-
-    /** "2026" or "2026–2027" */
-    public String years() {
-        return year > FIRST_YEAR ? FIRST_YEAR + "–" + year : String.valueOf(FIRST_YEAR);
     }
 
     /** The app's version name, for the settings row (no workflow data needed). */
@@ -96,7 +89,6 @@ public final class AboutInfo {
             info.repo = json.optString("repository", info.repo);
             info.repoUrl = json.optString("url", GITHUB + info.repo);
             info.commit = json.optString("commit", null);
-            info.year = Math.max(FIRST_YEAR, json.optInt("year", FIRST_YEAR));
             JSONArray arr = json.optJSONArray("contributors");
             for (int i = 0; arr != null && i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
