@@ -2,6 +2,11 @@
 
 The release workflow publishes the section of the tagged version as the release notes.
 
+## 1.2.3
+
+- The copyright notice on the About page now shows only the current year, based on the device’s date.
+- Local builds now use the `-debug` suffix. You can update to a published build with the same build number.
+
 ## 1.2.1
 
 - Fixed update checks not finding the stable build when a nightly of the same version is installed, for example 1020 after 1019. Nightly update checks now also offer stable builds with a higher build number.
